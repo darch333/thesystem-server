@@ -1,13 +1,36 @@
 import fs from "node:fs";
 import http from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { createApp } from "./app.ts";
 import { loadConfig } from "./config.ts";
+import { startRunner } from "./runner.ts";
 
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, "..");
 const cfg = loadConfig();
 const pool = new pg.Pool({ connectionString: cfg.databaseUrl, max: 20 });
-const meta = JSON.parse(fs.readFileSync(new URL("../db/entities.json", import.meta.url), "utf8"));
-const rls = JSON.parse(fs.readFileSync(new URL("../db/rls.json", import.meta.url), "utf8"));
-const app = createApp({ cfg, db: { query: (s, p) => pool.query(s, p) as any }, meta, rls });
+const meta = JSON.parse(fs.readFileSync(path.join(root, "db/entities.json"), "utf8"));
+const rls = JSON.parse(fs.readFileSync(path.join(root, "db/rls.json"), "utf8"));
+
+// In safe mode no backend function runs unless it is named in SAFE_FUNCTIONS (comma list).
+// This is on top of the fact that the broker, Telegram and email secrets are simply not on this server yet.
+const safeList = new Set((process.env.SAFE_FUNCTIONS || "").split(",").map((s) => s.trim()).filter(Boolean));
+let runner: ReturnType<typeof startRunner> | null = null;
+const app: any = createApp({
+  cfg, db: { query: (s, p) => pool.query(s, p) as any }, meta, rls,
+  runFunction: async (name, req) => {
+    if (!cfg.liveMode && !safeList.has(name))
+      return { status: 503, headers: { "Content-Type": "application/json" }, body: Buffer.from(JSON.stringify({ error: `safe mode: function ${name} is not switched on`, safeMode: true })) };
+    return runner!.run(name, req);
+  },
+});
+runner = startRunner({
+  functionsDir: path.join(root, "app/functions"), denoBin: process.env.DENO_BIN || "/usr/local/bin/deno",
+  hostScript: path.join(root, "server/functionHost.ts"), importMap: path.join(root, "app/import_map.json"),
+  apiUrl: `http://127.0.0.1:${cfg.port}`, hostPort: Number(process.env.HOST_PORT || 8081), signServiceToken: app.signServiceToken, env: process.env,
+});
 http.createServer(app.handler).listen(cfg.port, "127.0.0.1", () =>
-  console.log(`[server] listening on 127.0.0.1:${cfg.port} · ${cfg.liveMode ? "LIVE" : "SAFE MODE (nothing leaves this server)"}`));
+  console.log(`[server] listening on 127.0.0.1:${cfg.port} · ${cfg.liveMode ? "LIVE" : "SAFE MODE (no function runs, nothing leaves this server)"}`));
+process.on("SIGTERM", () => { runner?.stop(); process.exit(0); });
