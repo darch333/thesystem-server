@@ -79,7 +79,7 @@ async function withLock<T>(key: string, fn: () => Promise<T>): Promise<T> {
 }
 
 export class Entity {
-  constructor(private db: Db, private name: string, private meta: EntityMeta, private rls: Record<string, any>, private actor: Actor, private hooks?: { onChange?: (e: string, type: string, row: any) => void }) {}
+  constructor(private db: Db, private name: string, private meta: EntityMeta, private rls: Record<string, any>, private actor: Actor, private hooks?: { onChange?: (e: string, type: string, row: any, old?: any) => void }) {}
   private get t() { const m = this.meta[this.name]; if (!m) throw new Error(`unknown entity ${this.name}`); return m.table; }
   private rule(op: string, p: any[]) { return compileRule(this.rls?.[op], this.actor, p); }
 
@@ -137,9 +137,9 @@ export class Entity {
   }
   async update(id: string, patch: any) {
     const p: any[] = [id, JSON.stringify(stripMeta(patch || {}))]; const r = compileRule(this.rls?.update, this.actor, p);
-    const { rows } = await this.db.query(`UPDATE ${this.t} SET data = data || $2::jsonb, updated_date = now() WHERE id=$1 AND ${r.sql} RETURNING *`, r.params);
+    const { rows } = await this.db.query(`WITH old AS (SELECT data FROM ${this.t} WHERE id=$1) UPDATE ${this.t} SET data = data || $2::jsonb, updated_date = now() WHERE id=$1 AND ${r.sql} RETURNING *, (SELECT data FROM old) AS old_data`, r.params);
     if (!rows[0]) throw Object.assign(new Error("Not found or permission denied"), { status: 404 });
-    const row = toRow(rows[0]); this.hooks?.onChange?.(this.name, "update", row); return row;
+    const row = toRow(rows[0]); this.hooks?.onChange?.(this.name, "update", row, rows[0].old_data); return row;
   }
   async delete(id: string) {
     const p: any[] = [id]; const r = compileRule(this.rls?.delete, this.actor, p);

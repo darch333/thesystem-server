@@ -1,4 +1,1 @@
-{ "name": "thesystem-server", "private": true, "type": "module",
-  "scripts": { "start": "tsx server/main.ts", "test": "tsx server/store.test.mts && tsx server/e2e.test.mts" },
-  "dependencies": { "pg": "^8.13.0", "tsx": "^4.19.0" },
-  "devDependencies": { "@base44/sdk": "0.8.52", "@electric-sql/pglite": "^0.2.0" } }
+{"name":"thesystem-server","private":true,"type":"module","scripts":{"start":"tsx server/main.ts","test":"tsx server/store.test.mts && tsx server/e2e.test.mts"},"dependencies":{"croner":"^9.1.0","pg":"^8.13.0","tsx":"^4.19.0"},"devDependencies":{"@base44/sdk":"0.8.52","@electric-sql/pglite":"^0.2.0"}}

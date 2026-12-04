@@ -11,6 +11,7 @@ export type Deps = {
   cfg: Config; db: Db; meta: EntityMeta; rls: Record<string, any>;
   runFunction?: (name: string, req: { method: string; headers: Record<string, string>; body: Buffer }) => Promise<{ status: number; headers: Record<string, string>; body: Buffer }>;
   sendResetEmail?: (email: string, token: string) => Promise<void>;
+  hooks?: { onChange?: (e: string, type: string, row: any, old?: any) => void; onAuth?: (event: "signup" | "login", user: { user_id: string; email: string }) => void };
 };
 
 // User records are not public: members read and edit themselves, admins everything.
@@ -65,7 +66,7 @@ export function createApp(d: Deps) {
       if (rest[0] === "entities" && rest[1]) {
         const name = rest[1];
         if (!d.meta[name]) return send(404, { error: `unknown entity ${name}` });
-        const ent = makeEntities(d.db, d.meta, rls, actor)[name];
+        const ent = makeEntities(d.db, d.meta, rls, actor, d.hooks)[name];
         const tail = rest.slice(2); const method = req.method;
         const query = () => (q.q ? JSON.parse(q.q) : {});
         if (name === "User" && tail[0] === "me") {
@@ -95,12 +96,13 @@ export function createApp(d: Deps) {
       // ---- sign-in ----
       if (rest[0] === "auth") {
         const b = req.method === "POST" ? json() : {};
-        const svc = makeEntities(d.db, d.meta, rls, { service: true });
+        const svc = makeEntities(d.db, d.meta, rls, { service: true }, d.hooks);
         if (rest[1] === "login") {
           const email = String(b.email || "").trim().toLowerCase();
           const { rows } = await d.db.query(`SELECT * FROM auth_credentials WHERE lower(email)=$1`, [email]);
           if (!rows[0] || !checkPassword(String(b.password || ""), rows[0].password_hash)) return send(401, { error: "Invalid email or password", message: "Invalid email or password" });
           const user = await svc.User.get(rows[0].user_id);
+          d.hooks?.onAuth?.("login", { user_id: user.id, email });
           return send(200, { access_token: signToken({ sub: user.id }, d.cfg.jwtSecret, 60 * 60 * 24 * 30), user });
         }
         if (rest[1] === "register") {
@@ -111,6 +113,7 @@ export function createApp(d: Deps) {
           if (exists.rows[0]) return send(409, { error: "An account with that email already exists" });
           const user = await svc.User.create({ email, full_name: b.full_name || b.name || email.split("@")[0], role: "user" });
           await d.db.query(`INSERT INTO auth_credentials(user_id,email,password_hash) VALUES ($1,$2,$3)`, [user.id, email, hashPassword(pw)]);
+          d.hooks?.onAuth?.("signup", { user_id: user.id, email });
           return send(200, { access_token: signToken({ sub: user.id }, d.cfg.jwtSecret, 60 * 60 * 24 * 30), user });
         }
         if (rest[1] === "reset-password-request") {
