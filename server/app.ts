@@ -6,10 +6,12 @@ import { checkPassword, hashPassword, randomToken, signToken, verifyToken } from
 import { createHash } from "node:crypto";
 import type { Config } from "./config.ts";
 import type { Actor } from "./rls.ts";
+import type { createIntegrations } from "./integrations.ts";
 
 export type Deps = {
   cfg: Config; db: Db; meta: EntityMeta; rls: Record<string, any>;
   runFunction?: (name: string, req: { method: string; headers: Record<string, string>; body: Buffer }) => Promise<{ status: number; headers: Record<string, string>; body: Buffer }>;
+  integrations?: ReturnType<typeof createIntegrations>;
   sendResetEmail?: (email: string, token: string) => Promise<void>;
   hooks?: { onChange?: (e: string, type: string, row: any, old?: any) => void; onAuth?: (event: "signup" | "login", user: { user_id: string; email: string }) => void };
 };
@@ -22,7 +24,8 @@ const USER_RLS = {
   delete: { user_condition: { role: "admin" } },
 };
 
-const readBody = (req: http.IncomingMessage) => new Promise<Buffer>((res, rej) => { const c: Buffer[] = []; req.on("data", (d) => c.push(d)); req.on("end", () => res(Buffer.concat(c))); req.on("error", rej); });
+const MAX_BODY = 30 * 1024 * 1024;
+const readBody = (req: http.IncomingMessage) => new Promise<Buffer>((res, rej) => { const c: Buffer[] = []; let n = 0; req.on("data", (d) => { n += d.length; if (n > MAX_BODY) { rej(Object.assign(new Error("request is too large"), { status: 413 })); req.destroy(); } else c.push(d); }); req.on("end", () => res(Buffer.concat(c))); req.on("error", rej); });
 const toList = (v: any) => (typeof v === "string" && v ? v.split(",") : undefined);
 const num = (v: any) => (v === undefined || v === "" ? undefined : Number(v));
 const safeUser = (u: any) => (u ? { ...u } : u);
@@ -54,6 +57,12 @@ export function createApp(d: Deps) {
     const send = (status: number, body: any) => { res.statusCode = status; res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(body)); };
     try {
       if (url.pathname === "/health") { await d.db.query("select 1"); return send(200, { ok: true, safeMode: !d.cfg.liveMode }); }
+      if (url.pathname.startsWith("/files/") && d.integrations) {
+        const f = d.integrations.serve(url.pathname, url.searchParams);
+        if (f.status !== 200) return send(f.status, { error: "not available" });
+        res.statusCode = 200; res.setHeader("Content-Type", f.type!); res.setHeader("Content-Length", String(f.size)); res.setHeader("X-Content-Type-Options", "nosniff"); res.setHeader("Cache-Control", "private, max-age=300");
+        return f.stream!.pipe(res) && undefined;
+      }
       const m = url.pathname.match(/^\/api\/apps\/([^/]+)\/(.*)$/);
       if (!m) return send(404, { error: "not found" });
       const rest = m[2].split("/").filter(Boolean).map(decodeURIComponent);
@@ -136,6 +145,12 @@ export function createApp(d: Deps) {
           return send(200, { success: true });
         }
         return send(404, { error: "not found" });
+      }
+
+      // ---- built-in services ----
+      if (rest[0] === "integration-endpoints" && rest[1] === "Core" && rest[2]) {
+        if (!d.integrations) return send(501, { error: "integrations not connected" });
+        return send(200, await d.integrations.handle(rest[2], actor, { body: raw, contentType: String(req.headers["content-type"] || "application/json") }));
       }
 
       // ---- backend functions ----

@@ -8,6 +8,7 @@ import { loadConfig } from "./config.ts";
 import { startRunner } from "./runner.ts";
 import { createWorkflowEngine } from "./workflows.ts";
 import { attachRealtime } from "./realtime.ts";
+import { createIntegrations } from "./integrations.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
@@ -30,9 +31,12 @@ const gatedRun = async (name: string, req: any) => {
 const enabledRaw = (process.env.WORKFLOWS_ENABLED || "").trim();
 const engine = createWorkflowEngine({ dir: path.join(root, "app/workflows"), run: gatedRun, enabled: enabledRaw === "all" ? "all" : enabledRaw.split(",").map((s) => s.trim()).filter(Boolean) });
 let rt: ReturnType<typeof attachRealtime> | null = null;
+const integrations = createIntegrations({ cfg, filesDir: process.env.FILES_DIR || "/var/lib/thesystem/files", env: process.env });
+const appUrl = (process.env.APP_URL || cfg.publicUrl).replace(/\/$/, "");
 const app: any = createApp({
   cfg, db: { query: (s, p) => pool.query(s, p) as any }, meta, rls,
-  runFunction: gatedRun,
+  runFunction: gatedRun, integrations,
+  sendResetEmail: async (email, token) => { if (cfg.liveMode || process.env.ALLOW_EMAIL === "true") await integrations.sendEmail(email, "Reset your password", `Use this link to choose a new password. It works for one hour.\n\n${appUrl}/reset-password?token=${token}\n\nIf you did not ask for this, ignore this email.`); },
   hooks: { onChange: (e: string, t: string, row: any, old?: any) => { engine.onEntity(e, t as any, row, old); rt?.publish(e, t, row); }, onAuth: engine.onAuth },
 });
 runner = startRunner({
