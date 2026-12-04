@@ -9,6 +9,9 @@ import { parse } from "csv-parse";
 type Q = { query: (sql: string, params?: any[]) => Promise<{ rows: any[] }> };
 const META_COLS = new Set(["id", "created_date", "updated_date", "created_by", "created_by_id", "is_sample"]);
 
+// Flags Base44 adds to every member record that the entity file doesn't declare: keep them true/false, not the text "false".
+const PLATFORM_BOOLS = new Set(["is_service", "is_verified", "force_password_reset", "disabled"]);
+
 function coerce(type: string | undefined, raw: string): { skip: boolean; value?: any } {
   if (raw === "") return { skip: true };                                  // Base44 writes missing values as empty cells
   if (type === "number" || type === "integer") { const n = Number(raw); return Number.isFinite(n) ? { skip: false, value: n } : { skip: false, value: raw }; }
@@ -35,7 +38,7 @@ export async function importCsv(db: Q, meta: Record<string, any>, entity: string
     read++;
     if (!row.id) throw new Error(`row ${read}: no id column. Is this an export of ${entity}?`);
     const data: Record<string, any> = {};
-    for (const [k, raw] of Object.entries(row)) { if (META_COLS.has(k)) continue; const c = coerce(m.fields?.[k]?.type, raw); if (!c.skip) data[k] = c.value; }
+    for (const [k, raw] of Object.entries(row)) { if (META_COLS.has(k)) continue; const c = coerce(m.fields?.[k]?.type ?? (PLATFORM_BOOLS.has(k) ? "boolean" : undefined), raw); if (!c.skip) data[k] = c.value; }
     const ts = (v?: string) => (v ? (/(Z|[+-]\d\d:?\d\d)$/.test(v) ? v : `${v}Z`) : null); // exports omit the zone; they are UTC
     batch.push({ id: row.id, created_date: ts(row.created_date), updated_date: ts(row.updated_date), created_by: row.created_by || null, created_by_id: row.created_by_id || null, is_sample: row.is_sample === "true", data });
     if (batch.length >= size) { await flush(); opts.onProgress?.(read); }
