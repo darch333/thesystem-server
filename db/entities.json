@@ -1,0 +1,7267 @@
+{
+ "AccessAudit": {
+  "table": "e_access_audit",
+  "required": [
+   "action",
+   "actor_user_id",
+   "target_user_id"
+  ],
+  "fields": {
+   "action": {
+    "type": "string",
+    "enum": [
+     "revoke",
+     "restore",
+     "assign",
+     "move",
+     "unassign",
+     "approve"
+    ],
+    "default": null
+   },
+   "actor_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "actor_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "actor_role": {
+    "type": "string",
+    "enum": [
+     "owner",
+     "admin"
+    ],
+    "default": null
+   },
+   "target_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "target_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "group_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "group_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "detail": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "AchievementAward": {
+  "table": "e_achievement_award",
+  "required": [
+   "award_key",
+   "achievement_key",
+   "owner_user_id"
+  ],
+  "fields": {
+   "award_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "achievement_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "earned_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "month_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "AdminAuditLog": {
+  "table": "e_admin_audit_log",
+  "required": [
+   "action",
+   "at"
+  ],
+  "fields": {
+   "actor_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "actor_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "actor_email": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "actor_role": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "action": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "target_type": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "target_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "target_label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "before": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "after": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "detail": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "AdminInvite": {
+  "table": "e_admin_invite",
+  "required": [
+   "email"
+  ],
+  "fields": {
+   "email": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "group_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "used"
+    ],
+    "default": "pending"
+   },
+   "consumed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "AutoCopyAccount": {
+  "table": "e_auto_copy_account",
+  "required": [
+   "owner_user_id",
+   "mt5_server",
+   "mt5_login",
+   "mt5_password",
+   "status"
+  ],
+  "fields": {
+   "owner_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "label": {
+    "type": "string",
+    "enum": null,
+    "default": "Autocopier MT5"
+   },
+   "mt5_server": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_login": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_password": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "risk_percent": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "fx_session_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "session_error": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "session_synced_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "proxy_host": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "proxy_port": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "blocked_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_retry_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "probe_fails": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "connected",
+     "blocked",
+     "error"
+    ],
+    "default": "pending"
+   },
+   "synced_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "balance": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "equity": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "currency": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "AutoCopyOrder": {
+  "table": "e_auto_copy_order",
+  "required": [
+   "owner_user_id",
+   "pair",
+   "direction",
+   "status"
+  ],
+  "fields": {
+   "signal_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "tag": {
+    "type": "string",
+    "enum": [
+     "Signal copy",
+     "Reconciled"
+    ],
+    "default": null
+   },
+   "owner_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "account_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "intent_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "intent_retired": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "close_intent_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "broker_ticket": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "pair": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": [
+     "buy",
+     "sell"
+    ],
+    "default": null
+   },
+   "order_type": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "volume": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "partial_closes": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "entry_min": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "entry_max": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "stop_loss": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "orig_stop": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "be_prev_stop": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "be_on": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "tp1": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "tp2": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "tp3": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "tp4": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "tp5": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "target_tp": {
+    "type": "string",
+    "enum": [
+     "tp1",
+     "tp2",
+     "tp3",
+     "tp4",
+     "tp5"
+    ],
+    "default": null
+   },
+   "target_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "breakeven": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "broker_account_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "queued",
+     "sent",
+     "closed",
+     "failed",
+     "cancelled"
+    ],
+    "default": "queued"
+   },
+   "swipe_received_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "order_sent_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "broker_confirmed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "confirm_latency_ms": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "manual_timing": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "realised_pnl": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "exit_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "closed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "message": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "AutoExecAccount": {
+  "table": "e_auto_exec_account",
+  "required": [
+   "key",
+   "owner_user_id"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "login_enc": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "password_enc": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "server_enc": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "saved_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "saved_by": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "saved_count": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "AutoExecEvent": {
+  "table": "e_auto_exec_event",
+  "required": [
+   "key",
+   "kind"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "kind": {
+    "type": "string",
+    "enum": [
+     "channel_close",
+     "daily_halt",
+     "daily_close"
+    ],
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "day": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "chat_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "telegram_message_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "reply_to_message_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "signal_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "order_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "pips": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "reason": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "legs_closed": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "loss_pct": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "note": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "closed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "AutoExecOrder": {
+  "table": "e_auto_exec_order",
+  "required": [
+   "owner_user_id",
+   "signal_id",
+   "signal_key",
+   "status"
+  ],
+  "fields": {
+   "owner_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "signal_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "signal_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "fingerprint": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "fingerprint_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "pair": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "broker_symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": [
+     "buy",
+     "sell"
+    ],
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "waiting",
+     "sent",
+     "dry_run",
+     "failed",
+     "missed",
+     "skipped"
+    ],
+    "default": "pending"
+   },
+   "reason": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "entry_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "quote_bid": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "quote_ask": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "zone_lo": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "zone_hi": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "stop_loss": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "tp1": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "tp2": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "legs": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "leg_a_ticket": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "leg_b_ticket": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "leg_b_entry": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "half_filled": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "b_attempts": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "urgent_unprotected": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "urgent_ticket": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "urgent_note": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "urgent_alert_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "breakeven_status": {
+    "type": "string",
+    "enum": [
+     "waiting",
+     "moving",
+     "done",
+     "skipped",
+     "retrying",
+     "failed"
+    ],
+    "default": null
+   },
+   "breakeven_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "breakeven_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "breakeven_note": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "breakeven_attempts": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "breakeven_next_try_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "breakeven_intent_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "breakeven_prev_sl": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "comment": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "unqueued": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "unqueued_by": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "unqueued_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "signal_created_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "processed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "timings": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "closed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "AutoExecSetting": {
+  "table": "e_auto_exec_setting",
+  "required": [
+   "key",
+   "owner_user_id"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "state": {
+    "type": "string",
+    "enum": [
+     "off",
+     "dry",
+     "live"
+    ],
+    "default": "off"
+   },
+   "session_trades_on": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "gold_scalps_on": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "max_signal_age_minutes": {
+    "type": "number",
+    "enum": null,
+    "default": 30
+   },
+   "max_spread_pct": {
+    "type": "number",
+    "enum": null,
+    "default": 20
+   },
+   "max_open_positions": {
+    "type": "number",
+    "enum": null,
+    "default": 30
+   },
+   "daily_loss_limit_pct": {
+    "type": "number",
+    "enum": null,
+    "default": 5
+   },
+   "min_free_margin": {
+    "type": "number",
+    "enum": null,
+    "default": 150
+   },
+   "breakeven_buffer_points": {
+    "type": "number",
+    "enum": null,
+    "default": 0
+   },
+   "day_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "day_start_balance": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "day_cash_day": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "day_cash_deposits": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "day_cash_withdrawals": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "day_cash_net": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "day_cash_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "session_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "session_opened_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "session_verified_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "session_error": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "guard_ok": {
+    "type": "boolean",
+    "enum": null,
+    "default": null
+   },
+   "guard_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_check_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_run_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_result": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_error": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "lock_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "lock_token": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "loop_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "loop_owner": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "updated_by": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "updated_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "AutoReconnectSetting": {
+  "table": "e_auto_reconnect_setting",
+  "required": [
+   "key"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "enabled": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "maxPerRun": {
+    "type": "number",
+    "enum": null,
+    "default": 5
+   },
+   "gapSeconds": {
+    "type": "number",
+    "enum": null,
+    "default": 20
+   },
+   "maxAutoTriesPer24h": {
+    "type": "number",
+    "enum": null,
+    "default": 3
+   },
+   "cooldownMinutes": {
+    "type": "number",
+    "enum": null,
+    "default": 30
+   },
+   "notifyEnabled": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "quietStart": {
+    "type": "string",
+    "enum": null,
+    "default": "09:00"
+   },
+   "quietEnd": {
+    "type": "string",
+    "enum": null,
+    "default": "21:00"
+   },
+   "pausedUntil": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "updated_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "updated_by": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "BrokerAccount": {
+  "table": "e_broker_account",
+  "required": [
+   "sync_key"
+  ],
+  "fields": {
+   "label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "sync_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_login": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_server": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "awaiting_bridge",
+     "connected",
+     "error"
+    ],
+    "default": "awaiting_bridge"
+   },
+   "status_message": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "currency": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "leverage": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "balance": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "equity": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "margin_free": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "open_positions": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "trades_synced": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "last_sync": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "BrokerSymbol": {
+  "table": "e_broker_symbol",
+  "required": [
+   "name"
+  ],
+  "fields": {
+   "name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "digits": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "trade_mode": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "filling_mode": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "klass": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "internal_symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "synced_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "Challenge": {
+  "table": "e_challenge",
+  "required": [
+   "owner_user_id",
+   "month",
+   "status"
+  ],
+  "fields": {
+   "owner_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_email": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "group_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "month": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "starts_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ends_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "starting_balance": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "invested_amount": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "currency": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "target_multiple": {
+    "type": "number",
+    "enum": null,
+    "default": 10
+   },
+   "target_balance": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "max_drawdown_pct": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "mt5_login": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_server": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_password": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "fx_session_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "account_ref": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "copying": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "connection_status": {
+    "type": "string",
+    "enum": [
+     "not_connected",
+     "pending",
+     "connected",
+     "blocked",
+     "error"
+    ],
+    "default": "not_connected"
+   },
+   "connection_note": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "connected_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "not_started",
+     "in_progress",
+     "passed",
+     "failed",
+     "ended"
+    ],
+    "default": "not_started"
+   },
+   "result_reason": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "locked_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "balance": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "equity": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "floating_pnl": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "margin": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "free_margin": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "margin_level": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "open_positions": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "high_water_balance": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "low_water_equity": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "final_balance": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "achieved_multiple": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "audit": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "synced_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "ChallengeTrade": {
+  "table": "e_challenge_trade",
+  "required": [
+   "challenge_id",
+   "symbol",
+   "direction"
+  ],
+  "fields": {
+   "challenge_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "external_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ticket": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": [
+     "buy",
+     "sell"
+    ],
+    "default": null
+   },
+   "volume": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "entry_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "exit_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "stop_loss": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "take_profit": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "profit": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "pips": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "outcome": {
+    "type": "string",
+    "enum": [
+     "win",
+     "loss",
+     "breakeven"
+    ],
+    "default": null
+   },
+   "currency": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "opened_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "closed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "balance_after": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "source": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "ChartAvailability": {
+  "table": "e_chart_availability",
+  "required": [
+   "key",
+   "chart_ok"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "chart_ok": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "timeframes": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "broker": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "klass": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "digits": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "reason": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "checked_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "ChatMessage": {
+  "table": "e_chat_message",
+  "required": [
+   "body"
+  ],
+  "fields": {
+   "body": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "deleted_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "deleted_by_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "deleted_by_member": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "deleted_scope": {
+    "type": "string",
+    "enum": [
+     "member"
+    ],
+    "default": null
+   }
+  }
+ },
+ "ClientRequest": {
+  "table": "e_client_request",
+  "required": [
+   "group_id",
+   "ib_user_id",
+   "user_id",
+   "status"
+  ],
+  "fields": {
+   "group_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "group_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ib_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ownerless": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "email": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "phone": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_login": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_server": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "access_code": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "new",
+     "accepted",
+     "declined"
+    ],
+    "default": "new"
+   },
+   "decided_by": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "decided_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "CodeRoute": {
+  "table": "e_code_route",
+  "required": [
+   "key",
+   "group_id",
+   "ib_user_id"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "code": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "group_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ib_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "active": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "note": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "CommunityPost": {
+  "table": "e_community_post",
+  "required": [
+   "title",
+   "body",
+   "category"
+  ],
+  "fields": {
+   "title": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "body": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "category": {
+    "type": "string",
+    "enum": [
+     "markup",
+     "discussion",
+     "result"
+    ],
+    "default": null
+   },
+   "image_url": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "ConnectAttempt": {
+  "table": "e_connect_attempt",
+  "required": [
+   "account_id",
+   "source",
+   "outcome"
+  ],
+  "fields": {
+   "account_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "member_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "member_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "source": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "step": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "outcome": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "http_status": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "error_code": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "relay_body": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "proxy_label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "EconomicEvent": {
+  "table": "e_economic_event",
+  "required": [
+   "event_key",
+   "title",
+   "at"
+  ],
+  "fields": {
+   "event_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "title": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "country": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "currency": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "impact": {
+    "type": "string",
+    "enum": [
+     "high",
+     "medium",
+     "low",
+     "holiday"
+    ],
+    "default": null
+   },
+   "at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "forecast": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "previous": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "EnginePassLog": {
+  "table": "e_engine_pass_log",
+  "required": [
+   "at",
+   "trigger",
+   "ms"
+  ],
+  "fields": {
+   "at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "trigger": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "signal_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ms": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "ok": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "error": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "sent": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "waiting": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "slow": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   }
+  }
+ },
+ "FxAccount": {
+  "table": "e_fx_account",
+  "required": [
+   "mt5_server",
+   "mt5_login",
+   "mt5_password",
+   "status"
+  ],
+  "fields": {
+   "label": {
+    "type": "string",
+    "enum": null,
+    "default": "MT5 Account"
+   },
+   "owner_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "platform": {
+    "type": "string",
+    "enum": [
+     "mt5",
+     "mt4"
+    ],
+    "default": "mt5"
+   },
+   "mt5_server": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_login": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_password": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "fx_session_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "session_verified_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "probe_fails": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "session_error": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "session_synced_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "proxy_host": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "proxy_port": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "blocked_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_retry_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "connected",
+     "blocked",
+     "error"
+    ],
+    "default": "pending"
+   },
+   "active": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "balance": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "equity": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "floating_pnl": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "currency": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "synced_at": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "FxHistoryCache": {
+  "table": "e_fx_history_cache",
+  "required": [
+   "key"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "payload": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "synced_at": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "FxOpenLock": {
+  "table": "e_fx_open_lock",
+  "required": [
+   "key"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "locked_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "GapHeal": {
+  "table": "e_gap_heal",
+  "required": [
+   "key",
+   "symbol",
+   "timeframe"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "timeframe": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "from_ms": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "to_ms": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "note": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "healed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "reopened_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "reopen_count": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "Giveaway": {
+  "table": "e_giveaway",
+  "required": [
+   "name",
+   "prize",
+   "starts_at",
+   "ends_at",
+   "min_trades"
+  ],
+  "fields": {
+   "name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "prize": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "description": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "rules": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "cover_url": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "cover_alt": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "starts_local": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ends_local": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "timezone": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "starts_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ends_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "min_trades": {
+    "type": "number",
+    "enum": null,
+    "default": 3
+   },
+   "auto_enter": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "active": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "notes": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "board_frozen_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "winner_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "winner_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "winner_confirmed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "winner_confirmed_by": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "winner_pending": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "winner_pending_names": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "winner_notified_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "GiveawayBoard": {
+  "table": "e_giveaway_board",
+  "required": [
+   "key",
+   "giveaway_id"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "giveaway_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "computing_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "rows": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "waiting": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "flagged": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "frozen": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "reads": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "GiveawayEntry": {
+  "table": "e_giveaway_entry",
+  "required": [
+   "key",
+   "giveaway_id",
+   "user_id",
+   "status"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "giveaway_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "display_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "opted_in",
+     "opted_out"
+    ],
+    "default": "opted_in"
+   },
+   "opted_in_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "opted_out_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "chat_joined_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "Group": {
+  "table": "e_group",
+  "required": [
+   "name",
+   "code"
+  ],
+  "fields": {
+   "name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "description": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "code": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "extra_codes": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "code_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "active": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "admin_user": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "landing_listed": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "telegram_url": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "telegram_chat_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "signal_channels": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "admin_display_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "admin_instagram": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_photo_url": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_role_label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_bio": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_age": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "owner_country": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_base": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_style": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_markets": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_years": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "owner_instagram": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_telegram": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "HowToVideo": {
+  "table": "e_how_to_video",
+  "required": [
+   "slot",
+   "title"
+  ],
+  "fields": {
+   "slot": {
+    "type": "string",
+    "enum": [
+     "scanners",
+     "signals",
+     "journal"
+    ],
+    "default": null
+   },
+   "title": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "description": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "videoUrl": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "published": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "updatedAt": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "IbCapitalMovement": {
+  "table": "e_ib_capital_movement",
+  "required": [
+   "user_id",
+   "entry_key",
+   "kind",
+   "amount"
+  ],
+  "fields": {
+   "user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "entry_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "kind": {
+    "type": "string",
+    "enum": [
+     "withdrawal",
+     "deposit"
+    ],
+    "default": null
+   },
+   "amount": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "currency": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "moved_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "account_login": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "entry_label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "group_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "source": {
+    "type": "string",
+    "enum": [
+     "broker"
+    ],
+    "default": null
+   },
+   "stored_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ignored": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "ignore_rule": {
+    "type": "string",
+    "enum": [
+     "duplicate_key",
+     "mirror_pair"
+    ],
+    "default": null
+   },
+   "ignore_reason": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ignored_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ignored_duplicate_of": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "IbCapitalState": {
+  "table": "e_ib_capital_state",
+  "required": [
+   "user_id",
+   "status"
+  ],
+  "fields": {
+   "user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "complete",
+     "partial",
+     "waiting",
+     "none"
+    ],
+    "default": "none"
+   },
+   "complete": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "entries": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "withdrawn": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "deposited": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "earliest_moved_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "latest_moved_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "cursor": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "attempts": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "last_try_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_ok_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_error": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "source": {
+    "type": "string",
+    "enum": [
+     "broker",
+     "none"
+    ],
+    "default": null
+   },
+   "login": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "group_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "IbHistoryState": {
+  "table": "e_ib_history_state",
+  "required": [
+   "user_id",
+   "status"
+  ],
+  "fields": {
+   "user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "complete",
+     "partial",
+     "waiting",
+     "none"
+    ],
+    "default": "none"
+   },
+   "complete": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "source": {
+    "type": "string",
+    "enum": [
+     "broker",
+     "snapshot"
+    ],
+    "default": null
+   },
+   "positions": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "profit_all": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "days": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "earliest_closed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "latest_closed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "attempts": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "last_try_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_ok_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_error": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "cursor": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "IbPosition": {
+  "table": "e_ib_position",
+  "required": [
+   "user_id",
+   "position_key",
+   "symbol"
+  ],
+  "fields": {
+   "user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "position_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ticket": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "position_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": [
+     "buy",
+     "sell"
+    ],
+    "default": null
+   },
+   "volume": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "entry_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "exit_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "profit": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "pips": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "opened_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "closed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "currency": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "group_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "source": {
+    "type": "string",
+    "enum": [
+     "broker",
+     "snapshot"
+    ],
+    "default": null
+   },
+   "stored_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "IbProfile": {
+  "table": "e_ib_profile",
+  "required": [
+   "user_id",
+   "status"
+  ],
+  "fields": {
+   "user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "parent_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "parent_kind": {
+    "type": "string",
+    "enum": [
+     "owner",
+     "admin",
+     "ib"
+    ],
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "active",
+     "removed"
+    ],
+    "default": "active"
+   },
+   "marked_by": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "marked_by_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "marked_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "removed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "note": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "InstrumentState": {
+  "table": "e_instrument_state",
+  "required": [
+   "symbol",
+   "state",
+   "score"
+  ],
+  "fields": {
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "klass": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "digits": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "provider": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "provider_label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "provider_symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "asset_type": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "delayed": {
+    "type": "boolean",
+    "enum": null,
+    "default": null
+   },
+   "price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "timeframe": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "bars_analysed": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "frames_used": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "data_quality": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "quality_score": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "quality_issues": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "regime": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "regime_label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "regime_confidence": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "regime_notes": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "trend": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "htf_bias": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "alignment": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "atr": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "volatility": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "move": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "session": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "session_label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "state": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "grade": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "score": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "confidence": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "reasons": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "conflicts": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "no_trade_reasons": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "invalidation": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "invalidation_note": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "targets": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "rr": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "risk_distance": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "explanation": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mtf": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "factors": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "context_factors": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "context": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "structure_sequence": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "levels": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "fvgs": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "sweeps": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "liquidity_above": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "liquidity_below": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "session_profile": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "swing_labels": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "events": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "analysed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "LiquidityLevel": {
+  "table": "e_liquidity_level",
+  "required": [
+   "key",
+   "symbol",
+   "timeframe",
+   "kind",
+   "price",
+   "status"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "timeframe": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "kind": {
+    "type": "string",
+    "enum": [
+     "high",
+     "low"
+    ],
+    "default": null
+   },
+   "price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "pivot_time_ms": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "resting",
+     "swept"
+    ],
+    "default": "resting"
+   },
+   "swept_at_ms": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "swept_bar_ms": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "swept_reason": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "LivePosition": {
+  "table": "e_live_position",
+  "required": [
+   "owner_user_id",
+   "broker_account_id",
+   "ticket",
+   "symbol",
+   "direction"
+  ],
+  "fields": {
+   "owner_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "broker_account_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ticket": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": [
+     "buy",
+     "sell"
+    ],
+    "default": null
+   },
+   "volume": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "open_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "current_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "stop_loss": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "take_profit": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "swap": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "profit": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "open_time": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "LoungeCache": {
+  "table": "e_lounge_cache",
+  "required": [
+   "key"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "payload": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "computed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "LoungeWinner": {
+  "table": "e_lounge_winner",
+  "required": [
+   "period_key",
+   "board",
+   "period_label",
+   "user_id"
+  ],
+  "fields": {
+   "period_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "board": {
+    "type": "string",
+    "enum": [
+     "weekly",
+     "monthly"
+    ],
+    "default": null
+   },
+   "period_label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "starts_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ends_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "avatar_uri": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "profit_pct": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "trades": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "win_rate": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "recorded_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "MTAccessRequest": {
+  "table": "e_m_t_access_request",
+  "required": [
+   "mt5_server",
+   "mt5_login",
+   "mt5_password",
+   "status"
+  ],
+  "fields": {
+   "user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "account_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "email": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "phone": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "group_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "access_code": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "platform": {
+    "type": "string",
+    "enum": [
+     "mt5",
+     "mt4"
+    ],
+    "default": "mt5"
+   },
+   "mt5_server": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_login": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_password": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "fx_session_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "session_verified_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "probe_fails": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "session_error": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "session_synced_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "blocked_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_retry_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "approved",
+     "rejected",
+     "revoked"
+    ],
+    "default": "pending"
+   },
+   "submitted_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "reviewed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "MainAdmin": {
+  "table": "e_main_admin",
+  "required": [
+   "user_id"
+  ],
+  "fields": {
+   "user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "email": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "added_by": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "added_by_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "added_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "note": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "MarketCandle": {
+  "table": "e_market_candle",
+  "required": [
+   "key",
+   "symbol",
+   "timeframe"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "timeframe": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "source": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "source_label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "bars": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "bar_count": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "first_time": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_time": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_bar_ms": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "deep_done": {
+    "type": "boolean",
+    "enum": null,
+    "default": null
+   },
+   "quality_status": {
+    "type": "string",
+    "enum": [
+     "ok",
+     "degraded",
+     "stale"
+    ],
+    "default": null
+   },
+   "quality_score": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "quality_issues": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "MarketCandleBackup": {
+  "table": "e_market_candle_backup",
+  "required": [
+   "key",
+   "source_record_id",
+   "series_key",
+   "reason"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "source_record_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "series_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "timeframe": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "reason": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "bars": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "bar_count": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "first_time": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_time": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_bar_ms": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "source_updated_date": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "backed_up_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "restored_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "MarketContext": {
+  "table": "e_market_context",
+  "required": [
+   "symbol",
+   "direction"
+  ],
+  "fields": {
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "klass": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "provider": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "provider_symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "provider_label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "asset_type": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "data_status": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "delayed": {
+    "type": "boolean",
+    "enum": null,
+    "default": null
+   },
+   "price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "change_pct": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": [
+     "rising",
+     "falling",
+     "ranging"
+    ],
+    "default": null
+   },
+   "trend": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "momentum": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "rsi": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "volatility": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "regime": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "regime_label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "structure_shift": {
+    "type": "boolean",
+    "enum": null,
+    "default": null
+   },
+   "shift_note": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "timeframes": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "correlations": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "digits": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "bars": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "last_time": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_bar_ms": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "age_minutes": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "quality_status": {
+    "type": "string",
+    "enum": [
+     "ok",
+     "degraded",
+     "stale"
+    ],
+    "default": null
+   },
+   "quality_score": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "analysed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "MarketEvent": {
+  "table": "e_market_event",
+  "required": [
+   "event_key",
+   "symbol",
+   "event_type"
+  ],
+  "fields": {
+   "event_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "timeframe": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "event_type": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "strength": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "evidence": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "occurred_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "MemberLabel": {
+  "table": "e_member_label",
+  "required": [
+   "user_id"
+  ],
+  "fields": {
+   "user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "is_ib": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "set_by": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "set_by_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "set_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "NewsCache": {
+  "table": "e_news_cache",
+  "required": [
+   "key"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "events_json": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "fetched_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "source": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "source_stale": {
+    "type": "boolean",
+    "enum": null,
+    "default": null
+   },
+   "total": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "Notification": {
+  "table": "e_notification",
+  "required": [
+   "title",
+   "read"
+  ],
+  "fields": {
+   "title": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "body": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "kind": {
+    "type": "string",
+    "enum": [
+     "signal",
+     "trade",
+     "system"
+    ],
+    "default": "system"
+   },
+   "link": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "read": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "recipient_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "NotificationSetting": {
+  "table": "e_notification_setting",
+  "required": [
+   "owner_user_id"
+  ],
+  "fields": {
+   "owner_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "signals_desk": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "market_scanner": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "challenge_trades": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "trade_breakeven": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "trade_targets": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "trade_stop_risk": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "connection_alerts": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "updated_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "OnboardingConfig": {
+  "table": "e_onboarding_config",
+  "required": [
+   "puprime_referral_url"
+  ],
+  "fields": {
+   "puprime_referral_url": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "puprime_embeddable": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "onboarding_instructions": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_connection_instructions": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "autocopier_url": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "support_contact": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "step1_enabled": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "step2_enabled": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "step3_enabled": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "step4_enabled": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "step5_enabled": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "walkthrough_register_image_url": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "walkthrough_register_video_url": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "walkthrough_verify_image_url": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "walkthrough_verify_video_url": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "walkthrough_mt5_image_url": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "walkthrough_mt5_video_url": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "walkthrough_connect_image_url": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "walkthrough_connect_video_url": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "steel_profile_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "version": {
+    "type": "string",
+    "enum": null,
+    "default": "1.0"
+   }
+  }
+ },
+ "OnboardingProgress": {
+  "table": "e_onboarding_progress",
+  "required": [
+   "connection_status"
+  ],
+  "fields": {
+   "registration_completed": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "verification_completed": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "mt5_completed": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "connection_completed": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "onboarding_completed": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "current_step": {
+    "type": "integer",
+    "enum": null,
+    "default": 1
+   },
+   "mt5_account_number": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_server": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_broker": {
+    "type": "string",
+    "enum": null,
+    "default": "StarTrader"
+   },
+   "connection_status": {
+    "type": "string",
+    "enum": [
+     "not_connected",
+     "connecting",
+     "connected"
+    ],
+    "default": "not_connected"
+   },
+   "last_sync_time": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "OnboardingSetting": {
+  "table": "e_onboarding_setting",
+  "required": [
+   "key"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "goLiveAt": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "enabled": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   }
+  }
+ },
+ "OnboardingVideoProgress": {
+  "table": "e_onboarding_video_progress",
+  "required": [
+   "user_id"
+  ],
+  "fields": {
+   "user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "scanners_started_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "scanners_completed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "signals_started_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "signals_completed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "journal_started_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "journal_completed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "completed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "skipped_by_admin": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "skipped_by": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "skipped_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "OwnerSetting": {
+  "table": "e_owner_setting",
+  "required": [
+   "key"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "telegram_alert_chat_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "telegram_alert_test_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "telegram_alert_last_error": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "studio_chart_for_members": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "show_stocks": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "autocopier_setup_url": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "PaperPullback": {
+  "table": "e_paper_pullback",
+  "required": [
+   "key",
+   "strategy_key",
+   "symbol",
+   "direction",
+   "status"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "strategy_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "strategy": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": [
+     "buy",
+     "sell"
+    ],
+    "default": null
+   },
+   "candle_time": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "entry_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "stop_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "target_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "risk_distance": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "rr": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "stop_source": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "swing_extreme": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "atr_m5": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "zone_kind": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "zone_level": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "zone_low": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "zone_high": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "m15_sma50": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "m15_bias": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "session_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "session_label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "window_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "spread_used": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "spread_limit": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "active",
+     "won",
+     "lost",
+     "time_stop"
+    ],
+    "default": "active"
+   },
+   "exit_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "r_multiple": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "best_r": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "worst_r": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "bars_held": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "outcome": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "opened_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "closed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_seen": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "PlacedTrade": {
+  "table": "e_placed_trade",
+  "required": [
+   "channel",
+   "symbol",
+   "direction"
+  ],
+  "fields": {
+   "channel": {
+    "type": "string",
+    "enum": [
+     "chart",
+     "scanner"
+    ],
+    "default": null
+   },
+   "owner_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ticket": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": [
+     "buy",
+     "sell"
+    ],
+    "default": null
+   },
+   "volume": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "open_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "open_time": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "PnlCache": {
+  "table": "e_pnl_cache",
+  "required": [
+   "key"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "balance": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "equity": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "margin": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "floating_pnl": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "positions_count": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "positions": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "currency": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "synced_at": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "PortalHealthLog": {
+  "table": "e_portal_health_log",
+  "required": [
+   "at",
+   "kind"
+  ],
+  "fields": {
+   "at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "kind": {
+    "type": "string",
+    "enum": [
+     "check",
+     "action"
+    ],
+    "default": "check"
+   },
+   "user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "email": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "kind_of_member": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "action": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ok": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "status": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "ms": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "error": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "summary": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "PushSubscription": {
+  "table": "e_push_subscription",
+  "required": [
+   "owner_user_id",
+   "endpoint",
+   "p256dh",
+   "auth"
+  ],
+  "fields": {
+   "owner_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "endpoint": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "p256dh": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "auth": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "device_label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "platform": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "active": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "invalid_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "invalid_reason": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_ok_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "fail_count": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "enabled_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "QuoteCache": {
+  "table": "e_quote_cache",
+  "required": [
+   "symbol",
+   "bid",
+   "ask",
+   "mid"
+  ],
+  "fields": {
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "broker_symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "bid": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "ask": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "mid": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "quote_ts": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "market_open": {
+    "type": "boolean",
+    "enum": null,
+    "default": null
+   },
+   "synced_at": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "clock_offset_ms": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "QuoteSourceStat": {
+  "table": "e_quote_source_stat",
+  "required": [
+   "key"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "rest_calls_total": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "rest_per_min": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "window_started_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "window_start_total": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "sources": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "updated_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "ReconnectRun": {
+  "table": "e_reconnect_run",
+  "required": [
+   "key"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "running",
+     "done"
+    ],
+    "default": "done"
+   },
+   "armed": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "ticks": {
+    "type": "number",
+    "enum": null,
+    "default": 0
+   },
+   "started_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "finished_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_tick_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "wake_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "stop_reason": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "queue": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "RelayStreamStatus": {
+  "table": "e_relay_stream_status",
+  "required": [
+   "key"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "connected": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "last_message_ms": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "message_rate": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "reconnect_count": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "fallback_active": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "admission": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "symbols": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "close_code": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "last_error": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "run_started_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "updated_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "RepairLog": {
+  "table": "e_repair_log",
+  "required": [
+   "symbol",
+   "timeframe",
+   "action"
+  ],
+  "fields": {
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "timeframe": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "bar_time": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "action": {
+    "type": "string",
+    "enum": [
+     "filled",
+     "replaced",
+     "removed",
+     "moved",
+     "kept",
+     "no_data",
+     "restored"
+    ],
+    "default": null
+   },
+   "reason": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "old_value": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "new_value": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "bars": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "run_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "restored_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "RuntimeCache": {
+  "table": "e_runtime_cache",
+  "required": [
+   "key"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "payload": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "saved_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "ScannerRateStart": {
+  "table": "e_scanner_rate_start",
+  "required": [
+   "key",
+   "started_at"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "rule": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "started_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "ScannerSignal": {
+  "table": "e_scanner_signal",
+  "required": [
+   "signal_key",
+   "symbol",
+   "direction",
+   "status"
+  ],
+  "fields": {
+   "signal_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "timeframe": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "state": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "grade": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "score": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "confidence": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "regime": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "session": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "volatility": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "confluences": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "conflicts": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "mtf": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "move": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "digits": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "candle_time": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "entry_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "invalidation": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "targets": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "rr": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "risk_distance": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "current_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "r_multiple": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "best_r": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "worst_r": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "hit_targets": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "highest_target": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "active",
+     "won",
+     "lost",
+     "expired"
+    ],
+    "default": "active"
+   },
+   "outcome": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "exit_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "result_rule": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "time_stop_hours": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "misses": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "closed_while_called": {
+    "type": "boolean",
+    "enum": null,
+    "default": null
+   },
+   "opened_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_seen": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "closed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "data_quality": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "provider_label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "ScannerSignalShown": {
+  "table": "e_scanner_signal_shown",
+  "required": [
+   "key",
+   "signal_key",
+   "symbol",
+   "shown_at"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "signal_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "timeframe": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "shown_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "candle_time": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "entry_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "stop_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "targets": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "Setup": {
+  "table": "e_setup",
+  "required": [
+   "setup_key",
+   "name"
+  ],
+  "fields": {
+   "setup_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "description": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "enabled": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "mode": {
+    "type": "string",
+    "enum": [
+     "paper",
+     "live"
+    ],
+    "default": "paper"
+   },
+   "min_rr": {
+    "type": "number",
+    "enum": null,
+    "default": 2
+   },
+   "rules": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "disabled_symbols": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "protection_note": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "SetupRecord": {
+  "table": "e_setup_record",
+  "required": [
+   "setup_key",
+   "symbol",
+   "direction",
+   "status"
+  ],
+  "fields": {
+   "setup_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "timeframe": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "state": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "grade": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "score": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "confidence": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "regime": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "session": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "volatility": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "confluences": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "conflicts": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "entry_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "invalidation": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "targets": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "rr": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "data_quality": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "active",
+     "invalidated",
+     "triggered",
+     "target_reached",
+     "expired"
+    ],
+    "default": "active"
+   },
+   "first_seen": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_seen": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "outcome": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "outcome_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "r_multiple": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "Signal": {
+  "table": "e_signal",
+  "required": [
+   "telegram_message_id",
+   "pair",
+   "direction",
+   "entry_min",
+   "entry_max",
+   "stop_loss",
+   "status"
+  ],
+  "fields": {
+   "telegram_message_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "group_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "origin_chat_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "channel": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "origin_thread_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "source": {
+    "type": "string",
+    "enum": [
+     "session_trade",
+     "gold_scalp"
+    ],
+    "default": null
+   },
+   "allowed_clients": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "pair": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "broker_symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": [
+     "buy",
+     "sell"
+    ],
+    "default": null
+   },
+   "order_type": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "entry_min": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "entry_max": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "stop_loss": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "tp1": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "tp2": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "tp3": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "tp4": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "tp5": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "take_profit_labels": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "active",
+     "tp1_hit",
+     "tp2_hit",
+     "tp3_hit",
+     "tp4_hit",
+     "tp5_hit",
+     "closed_win",
+     "closed_loss",
+     "closed_breakeven",
+     "cancelled",
+     "expired",
+     "finished_unconfirmed"
+    ],
+    "default": "active"
+   },
+   "best_tp": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "peak_tp": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "peak_pips": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "closed_by": {
+    "type": "string",
+    "enum": [
+     "tp",
+     "stop",
+     "entry",
+     "client",
+     "expired"
+    ],
+    "default": null
+   },
+   "result_pips": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "last_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "tracked_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "entry_hit": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "board_day": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "archived": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "archived_day": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "SignalChannel": {
+  "table": "e_signal_channel",
+  "required": [
+   "chat_id",
+   "name"
+  ],
+  "fields": {
+   "chat_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "SignalIngestLog": {
+  "table": "e_signal_ingest_log",
+  "required": [
+   "at",
+   "reason"
+  ],
+  "fields": {
+   "at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "reason": {
+    "type": "string",
+    "enum": [
+     "duplicate_message",
+     "duplicate_ignored",
+     "edited"
+    ],
+    "default": null
+   },
+   "pair": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "entry_min": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "entry_max": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "fingerprint": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "kept_signal_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "incoming_message_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "channel": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "note": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "SignalLag": {
+  "table": "e_signal_lag",
+  "required": [
+   "signal_id",
+   "lag_ms"
+  ],
+  "fields": {
+   "signal_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "pair": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "channel": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "board_day": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "created_on_signal": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "detected_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "lag_ms": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "delivered": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "error": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "SignalPulse": {
+  "table": "e_signal_pulse",
+  "required": [
+   "key"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "rev": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "reason": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "signal_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "pair": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "SignalSource": {
+  "table": "e_signal_source",
+  "required": [
+   "key",
+   "chat_id",
+   "thread_id",
+   "source"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "chat_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "thread_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "source": {
+    "type": "string",
+    "enum": [
+     "session_trade",
+     "gold_scalp"
+    ],
+    "default": null
+   },
+   "topic_link": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "SupportReport": {
+  "table": "e_support_report",
+  "required": [
+   "description",
+   "status"
+  ],
+  "fields": {
+   "description": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "page_path": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "page_label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "screenshot_uri": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "user_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "user_email": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "reporter_role": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "device_label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "screen_label": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_masked": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "group_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "group_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "new",
+     "looking_into_it",
+     "fixed"
+    ],
+    "default": "new"
+   },
+   "sent_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "telegram_ok": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "telegram_chat": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "telegram_error": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "SymbolDataIssue": {
+  "table": "e_symbol_data_issue",
+  "required": [
+   "key",
+   "symbol",
+   "timeframe"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "timeframe": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "issue": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "hits": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "first_seen": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_seen": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "TelegramConfig": {
+  "table": "e_telegram_config",
+  "required": [
+   "config_key"
+  ],
+  "fields": {
+   "config_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "channel_chat_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "channel_enabled": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "dm_enabled": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "seen_chats": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "last_broadcast_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "TradeJournal": {
+  "table": "e_trade_journal",
+  "required": [
+   "symbol",
+   "direction",
+   "outcome",
+   "trade_date"
+  ],
+  "fields": {
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": [
+     "buy",
+     "sell"
+    ],
+    "default": null
+   },
+   "entry_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "exit_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "stop_loss": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "take_profit": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "pips": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "profit": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "volume": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "currency": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "outcome": {
+    "type": "string",
+    "enum": [
+     "win",
+     "loss",
+     "breakeven"
+    ],
+    "default": null
+   },
+   "setup": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "emotion": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "tags": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "photos": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "notes": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "trade_date": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "closed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "placed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "origin": {
+    "type": "string",
+    "enum": [
+     "signal",
+     "own"
+    ],
+    "default": "own"
+   },
+   "signal_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "source": {
+    "type": "string",
+    "enum": [
+     "manual",
+     "mt5"
+    ],
+    "default": "manual"
+   },
+   "external_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "broker_account_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "broker_login_masked": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "owner_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "needs_review": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "breakdown": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "breakdown_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "TradeSignal": {
+  "table": "e_trade_signal",
+  "required": [
+   "signal_key",
+   "symbol",
+   "setup_key",
+   "direction",
+   "status"
+  ],
+  "fields": {
+   "signal_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "setup_key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "setup_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mode": {
+    "type": "string",
+    "enum": [
+     "paper",
+     "live"
+    ],
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": [
+     "buy",
+     "sell"
+    ],
+    "default": null
+   },
+   "digits": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "entry_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "invalidation": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "target_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "rr": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "risk_distance": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "atr": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "targets": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "score": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "score_parts": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "reasons": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "trigger_note": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "session": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "volatility": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "trend_bias": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "trend_filter": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "context": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "current_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "r_multiple": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "best_r": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "worst_r": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "bars_held": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "active",
+     "won",
+     "lost",
+     "expired"
+    ],
+    "default": "active"
+   },
+   "outcome": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "exit_price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "opened_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "closed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_seen": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "explanation": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "explanation_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "TradeSpeed": {
+  "table": "e_trade_speed",
+  "required": [
+   "kind",
+   "result",
+   "latency_ms"
+  ],
+  "fields": {
+   "kind": {
+    "type": "string",
+    "enum": [
+     "open",
+     "close",
+     "partial_close",
+     "breakeven"
+    ],
+    "default": null
+   },
+   "result": {
+    "type": "string",
+    "enum": [
+     "filled",
+     "refused",
+     "failed"
+    ],
+    "default": null
+   },
+   "latency_ms": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "steps": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "instrument": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "member_user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "member_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "intent_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "trade_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ticket": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "sent_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "confirmed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "detail": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "User": {
+  "table": "e_user",
+  "required": [
+   "role"
+  ],
+  "fields": {
+   "role": {
+    "type": "string",
+    "enum": [
+     "admin",
+     "user",
+     "ib"
+    ],
+    "default": null
+   },
+   "username": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "bio": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "avatar_uri": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "leaderboard_visible": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "leaderboard_anonymous": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "display_unit": {
+    "type": "string",
+    "enum": [
+     "pips",
+     "money"
+    ],
+    "default": "pips"
+   },
+   "telegram_chat_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "telegram_username": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "telegram_link_code": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "ui_theme": {
+    "type": "string",
+    "enum": [
+     "black",
+     "blue",
+     "purple",
+     "light"
+    ],
+    "default": null
+   },
+   "ui_design": {
+    "type": "string",
+    "enum": [
+     "classic",
+     "pro",
+     "terminal"
+    ],
+    "default": null
+   },
+   "ui_docks": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "chart_trade_ack": {
+    "type": "boolean",
+    "enum": null,
+    "default": null
+   },
+   "chart_signals": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
+   "chart_drawings": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "favourites": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "group_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "signup_code": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "phone": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "account_name": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_login": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "mt5_server": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "access_code": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "details_needed": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "details_missing": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "details_needed_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "access_status": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "active",
+     "revoked"
+    ],
+    "default": null
+   },
+   "access_revoked_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "access_revoked_by": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_active_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "terms_version": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "terms_accepted_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "ZoneGate": {
+  "table": "e_zone_gate",
+  "required": [
+   "key",
+   "symbol"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "symbol": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "zone_left_at": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "zone_out": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "updated_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ }
+}

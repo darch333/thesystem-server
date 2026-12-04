@@ -1,0 +1,55 @@
+// Compiles Base44-style row rules into a SQL WHERE fragment.
+// Semantics: {} = anyone (even signed out); user_condition = checks about the signed-in user;
+// role "__backend_only__" = nobody except service-role calls (backend functions); service role skips all rules.
+export type Actor = { service?: boolean; id?: string; role?: string } | null;
+export type Rule = Record<string, any> | null | undefined;
+export type Compiled = { sql: string; params: any[] };
+
+const FALSE = "FALSE", TRUE = "TRUE";
+
+function fieldExpr(path: string): string {
+  if (path === "id") return "id";
+  if (path === "created_by_id") return "created_by_id";
+  if (path.startsWith("data.")) return `(data->>'${path.slice(5).replace(/'/g, "''")}')`;
+  throw new Error(`rls: unknown field ${path}`);
+}
+
+function compileNode(node: any, actor: Actor, params: any[]): string {
+  if (node == null) return TRUE;
+  const keys = Object.keys(node);
+  if (keys.length === 0) return TRUE;
+  const parts = keys.map((k) => {
+    const v = node[k];
+    if (k === "$or") return "(" + (v as any[]).map((x) => compileNode(x, actor, params)).join(" OR ") + ")";
+    if (k === "$and") return "(" + (v as any[]).map((x) => compileNode(x, actor, params)).join(" AND ") + ")";
+    if (k === "user_condition") {
+      // evaluated against the signed-in user, so it collapses to TRUE or FALSE
+      if (!actor) return FALSE;
+      return Object.entries(v as Record<string, any>).every(([f, want]) => {
+        if (want === "__backend_only__") return false;
+        const have = (actor as any)[f];
+        return have === want;
+      }) ? TRUE : FALSE;
+    }
+    // field condition
+    const col = fieldExpr(k);
+    if (v && typeof v === "object") {
+      if ("$ne" in v) { params.push(String(v.$ne)); return `(${col} IS DISTINCT FROM $${params.length})`; }
+      throw new Error(`rls: unsupported operator in ${JSON.stringify(v)}`);
+    }
+    if (v === "{{user.id}}") {
+      if (!actor?.id) return FALSE;
+      params.push(actor.id); return `${col} = $${params.length}`;
+    }
+    params.push(String(v)); return `${col} = $${params.length}`;
+  });
+  return parts.length === 1 ? parts[0] : "(" + parts.join(" AND ") + ")";
+}
+
+/** op rule -> SQL WHERE. Service role (backend functions) bypasses every rule, as in Base44. */
+export function compileRule(rule: Rule, actor: Actor, startParams: any[] = []): Compiled {
+  if (actor?.service) return { sql: TRUE, params: startParams };
+  const params = [...startParams];
+  const sql = compileNode(rule ?? {}, actor, params);
+  return { sql, params };
+}

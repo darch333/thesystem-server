@@ -1,0 +1,2230 @@
+{
+ "AccessAudit": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "AchievementAward": {
+  "read": {
+   "$or": [
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "created_by_id": "{{user.id}}"
+  },
+  "update": {
+   "$or": [
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "AdminAuditLog": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "AdminInvite": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "AutoCopyAccount": {
+  "read": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "delete": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  }
+ },
+ "AutoCopyOrder": {
+  "read": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "created_by_id": "{{user.id}}"
+  },
+  "update": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "delete": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  }
+ },
+ "AutoExecAccount": {
+  "read": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "AutoExecEvent": {
+  "read": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "AutoExecOrder": {
+  "read": {
+   "data.owner_user_id": "{{user.id}}"
+  },
+  "create": {
+   "data.owner_user_id": "{{user.id}}"
+  },
+  "update": {
+   "data.owner_user_id": "{{user.id}}"
+  },
+  "delete": {
+   "data.owner_user_id": "{{user.id}}"
+  }
+ },
+ "AutoExecSetting": {
+  "read": {
+   "data.owner_user_id": "{{user.id}}"
+  },
+  "create": {
+   "data.owner_user_id": "{{user.id}}"
+  },
+  "update": {
+   "data.owner_user_id": "{{user.id}}"
+  },
+  "delete": {
+   "data.owner_user_id": "{{user.id}}"
+  }
+ },
+ "AutoReconnectSetting": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "BrokerAccount": {
+  "read": {
+   "created_by_id": "{{user.id}}"
+  },
+  "create": {
+   "created_by_id": "{{user.id}}"
+  },
+  "update": {
+   "created_by_id": "{{user.id}}"
+  },
+  "delete": {
+   "created_by_id": "{{user.id}}"
+  }
+ },
+ "BrokerSymbol": {
+  "read": {
+   "$or": [
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    },
+    {
+     "user_condition": {
+      "role": "user"
+     }
+    }
+   ]
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "Challenge": {
+  "read": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "created_by_id": "{{user.id}}"
+  },
+  "update": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "ChallengeTrade": {
+  "read": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "ChartAvailability": {
+  "read": {},
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "ChatMessage": {
+  "read": {
+   "$or": [
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    },
+    {
+     "user_condition": {
+      "id": "6a74f2003f7b0b8c2e11b5c6"
+     }
+    },
+    {
+     "data.deleted_scope": {
+      "$ne": "member"
+     }
+    }
+   ]
+  },
+  "create": {
+   "created_by_id": "{{user.id}}"
+  },
+  "update": {
+   "$or": [
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    },
+    {
+     "user_condition": {
+      "id": "6a74f2003f7b0b8c2e11b5c6"
+     }
+    }
+   ]
+  },
+  "delete": {
+   "$or": [
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    },
+    {
+     "user_condition": {
+      "id": "6a74f2003f7b0b8c2e11b5c6"
+     }
+    }
+   ]
+  }
+ },
+ "ClientRequest": {
+  "read": {
+   "$or": [
+    {
+     "data.ib_user_id": "{{user.id}}"
+    },
+    {
+     "data.user_id": "{{user.id}}"
+    },
+    {
+     "created_by_id": "{{user.id}}"
+    }
+   ]
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "CodeRoute": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "CommunityPost": {
+  "read": {},
+  "create": {
+   "created_by_id": "{{user.id}}"
+  },
+  "update": {
+   "created_by_id": "{{user.id}}"
+  },
+  "delete": {
+   "created_by_id": "{{user.id}}"
+  }
+ },
+ "ConnectAttempt": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "EconomicEvent": {
+  "read": {},
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "EnginePassLog": {
+  "read": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "FxAccount": {
+  "read": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "created_by_id": "{{user.id}}"
+  },
+  "update": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "delete": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  }
+ },
+ "FxHistoryCache": {
+  "read": {
+   "$or": [
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "FxOpenLock": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "GapHeal": {
+  "read": {},
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "Giveaway": {
+  "read": {
+   "$or": [
+    {
+     "user_condition": {
+      "role": "user"
+     }
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "GiveawayBoard": {
+  "read": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "GiveawayEntry": {
+  "read": {
+   "$or": [
+    {
+     "data.user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "Group": {
+  "read": {
+   "data.admin_user": "{{user.id}}"
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "HowToVideo": {
+  "read": {
+   "$or": [
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    },
+    {
+     "$and": [
+      {
+       "data.published": true
+      },
+      {
+       "user_condition": {
+        "role": "user"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "IbCapitalMovement": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "IbCapitalState": {
+  "read": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "IbHistoryState": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "IbPosition": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "IbProfile": {
+  "read": {
+   "$or": [
+    {
+     "data.user_id": "{{user.id}}"
+    },
+    {
+     "data.parent_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "InstrumentState": {
+  "read": {},
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "LiquidityLevel": {
+  "read": {},
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "LivePosition": {
+  "read": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    }
+   ]
+  },
+  "create": {
+   "created_by_id": "{{user.id}}"
+  },
+  "update": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    }
+   ]
+  },
+  "delete": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    }
+   ]
+  }
+ },
+ "LoungeCache": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "LoungeWinner": {
+  "read": {
+   "$or": [
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    },
+    {
+     "user_condition": {
+      "role": "user"
+     }
+    }
+   ]
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "MTAccessRequest": {
+  "read": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "created_by_id": "{{user.id}}"
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "MainAdmin": {
+  "read": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "MarketCandle": {
+  "read": {},
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "MarketCandleBackup": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "MarketContext": {
+  "read": {},
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "MarketEvent": {
+  "read": {},
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "MemberLabel": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "NewsCache": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "Notification": {
+  "read": {
+   "$or": [
+    {
+     "data.recipient_user_id": "{{user.id}}"
+    },
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "$or": [
+    {
+     "data.recipient_user_id": "{{user.id}}"
+    },
+    {
+     "created_by_id": "{{user.id}}"
+    }
+   ]
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "NotificationSetting": {
+  "read": {
+   "$or": [
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "created_by_id": "{{user.id}}"
+  },
+  "update": {
+   "$or": [
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "delete": {
+   "$or": [
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  }
+ },
+ "OnboardingConfig": {
+  "read": {},
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "OnboardingProgress": {
+  "read": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "created_by_id": "{{user.id}}"
+  },
+  "update": {
+   "created_by_id": "{{user.id}}"
+  },
+  "delete": {
+   "created_by_id": "{{user.id}}"
+  }
+ },
+ "OnboardingSetting": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "OnboardingVideoProgress": {
+  "read": {
+   "$or": [
+    {
+     "data.user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "OwnerSetting": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "PaperPullback": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "PlacedTrade": {
+  "read": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "created_by_id": "{{user.id}}"
+  },
+  "update": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "delete": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  }
+ },
+ "PnlCache": {
+  "read": {
+   "$or": [
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "created_by_id": "{{user.id}}"
+    }
+   ]
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "PortalHealthLog": {
+  "read": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "PushSubscription": {
+  "read": {
+   "$or": [
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "created_by_id": "{{user.id}}"
+  },
+  "update": {
+   "$or": [
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "delete": {
+   "$or": [
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  }
+ },
+ "QuoteCache": {
+  "read": {},
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "QuoteSourceStat": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "ReconnectRun": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
+ },
+ "RelayStreamStatus": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "RepairLog": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "RuntimeCache": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "ScannerRateStart": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "ScannerSignal": {
+  "read": {},
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "ScannerSignalShown": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "Setup": {
+  "read": {},
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "SetupRecord": {
+  "read": {},
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "Signal": {
+  "read": {
+   "$or": [
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    },
+    {
+     "user_condition": {
+      "role": "user"
+     }
+    }
+   ]
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "SignalChannel": {
+  "read": {},
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "SignalIngestLog": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "SignalLag": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "SignalPulse": {
+  "read": {},
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "SignalSource": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "SupportReport": {
+  "read": {
+   "$or": [
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "created_by_id": "{{user.id}}"
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "SymbolDataIssue": {
+  "read": {},
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "TelegramConfig": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "TradeJournal": {
+  "read": {
+   "$or": [
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "created_by_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "$or": [
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "update": {
+   "$or": [
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "delete": {
+   "$or": [
+    {
+     "data.owner_user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  }
+ },
+ "TradeSignal": {
+  "read": {
+   "$or": [
+    {
+     "data.mode": "live"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "TradeSpeed": {
+  "read": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ },
+ "User": null,
+ "ZoneGate": {
+  "read": {
+   "$or": [
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    },
+    {
+     "user_condition": {
+      "role": "user"
+     }
+    }
+   ]
+  },
+  "create": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "admin"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "admin"
+   }
+  }
+ }
+}
