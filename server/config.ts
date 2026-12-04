@@ -3,7 +3,7 @@
 // sessions, no Telegram, push or email. It only turns off when LIVE_MODE=true is set on purpose.
 export type Config = {
   port: number; appId: string; jwtSecret: string; databaseUrl: string;
-  liveMode: boolean; allowedOrigins: string[]; publicUrl: string;
+  liveMode: boolean; allowRegister: boolean; allowedOrigins: string[]; publicUrl: string;
 };
 export function loadConfig(env = process.env): Config {
   const need = (k: string) => { const v = env[k]; if (!v) throw new Error(`missing setting ${k}`); return v; };
@@ -13,6 +13,7 @@ export function loadConfig(env = process.env): Config {
     jwtSecret: need("JWT_SECRET"),
     databaseUrl: need("DATABASE_URL"),
     liveMode: env.LIVE_MODE === "true",
+    allowRegister: env.LIVE_MODE === "true" || env.ALLOW_REGISTER === "true",
     allowedOrigins: (env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean),
     publicUrl: env.PUBLIC_URL || "",
   };

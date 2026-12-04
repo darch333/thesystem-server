@@ -11,7 +11,7 @@ const meta = JSON.parse(fs.readFileSync("db/entities.json", "utf8"));
 const rls = JSON.parse(fs.readFileSync("db/rls.json", "utf8"));
 const pg = new PGlite();
 await pg.exec(fs.readFileSync("db/schema.sql", "utf8")); await pg.exec(fs.readFileSync("db/auth.sql", "utf8"));
-const cfg = { port: 0, appId: "thesystem", jwtSecret: "test-secret", databaseUrl: "", liveMode: false, allowedOrigins: [], publicUrl: "" };
+const cfg = { port: 0, appId: "thesystem", jwtSecret: "test-secret", databaseUrl: "", liveMode: false, allowRegister: true, allowedOrigins: [], publicUrl: "" };
 let runner: any = null;
 const app: any = createApp({ cfg, db: { query: (s, p) => pg.query(s, p) as any }, meta, rls, runFunction: (n, r) => runner.run(n, r) });
 const srv = http.createServer(app.handler); await new Promise<void>((r) => srv.listen(0, "127.0.0.1", () => r()));

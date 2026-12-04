@@ -104,6 +104,7 @@ export function createApp(d: Deps) {
           return send(200, { access_token: signToken({ sub: user.id }, d.cfg.jwtSecret, 60 * 60 * 24 * 30), user });
         }
         if (rest[1] === "register") {
+          if (!d.cfg.allowRegister) return send(403, { error: "Sign-up is closed on this server for now", message: "Sign-up is closed on this server for now" });
           const email = String(b.email || "").trim().toLowerCase(); const pw = String(b.password || "");
           if (!email.includes("@") || pw.length < 8) return send(400, { error: "A valid email and a password of at least 8 characters are needed" });
           const exists = await d.db.query(`SELECT 1 FROM auth_credentials WHERE lower(email)=$1`, [email]);
