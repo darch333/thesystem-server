@@ -19,7 +19,12 @@ const rls = JSON.parse(fs.readFileSync(path.join(root, "db/rls.json"), "utf8"));
 
 // In safe mode no backend function runs unless it is named in SAFE_FUNCTIONS (comma list).
 // This is on top of the fact that the broker, Telegram and email secrets are simply not on this server yet.
-const safeList = new Set((process.env.SAFE_FUNCTIONS || "").split(",").map((s) => s.trim()).filter(Boolean));
+// "@db-only" stands for every function that can only touch this server's own database (list made by tools/fn-audit.mjs).
+const safeList = new Set<string>();
+for (const tok of (process.env.SAFE_FUNCTIONS || "").split(",").map((s) => s.trim()).filter(Boolean)) {
+  if (tok === "@db-only") for (const n of JSON.parse(fs.readFileSync(path.join(root, "app/safe-functions.json"), "utf8")).dbOnly) safeList.add(n);
+  else safeList.add(tok);
+}
 let runner: ReturnType<typeof startRunner> | null = null;
 // One gate for every function call, whether it comes from a screen or from a timed job.
 const gatedRun = async (name: string, req: any) => {
@@ -35,7 +40,7 @@ const integrations = createIntegrations({ cfg, filesDir: process.env.FILES_DIR |
 const appUrl = (process.env.APP_URL || cfg.publicUrl).replace(/\/$/, "");
 const app: any = createApp({
   cfg, db: { query: (s, p) => pool.query(s, p) as any }, meta, rls,
-  runFunction: gatedRun, integrations,
+  runFunction: gatedRun, integrations, webDir: process.env.WEB_DIR || path.join(root, "web/dist"),
   sendResetEmail: async (email, token) => { if (cfg.liveMode || process.env.ALLOW_EMAIL === "true") await integrations.sendEmail(email, "Reset your password", `Use this link to choose a new password. It works for one hour.\n\n${appUrl}/reset-password?token=${token}\n\nIf you did not ask for this, ignore this email.`); },
   hooks: { onChange: (e: string, t: string, row: any, old?: any) => { engine.onEntity(e, t as any, row, old); rt?.publish(e, t, row); }, onAuth: engine.onAuth },
 });

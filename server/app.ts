@@ -7,12 +7,14 @@ import { createHash } from "node:crypto";
 import type { Config } from "./config.ts";
 import type { Actor } from "./rls.ts";
 import type { createIntegrations } from "./integrations.ts";
+import { createWebServer } from "./web.ts";
 
 export type Deps = {
   cfg: Config; db: Db; meta: EntityMeta; rls: Record<string, any>;
   runFunction?: (name: string, req: { method: string; headers: Record<string, string>; body: Buffer }) => Promise<{ status: number; headers: Record<string, string>; body: Buffer }>;
   integrations?: ReturnType<typeof createIntegrations>;
   sendResetEmail?: (email: string, token: string) => Promise<void>;
+  webDir?: string;   // folder holding the built app screens; served from the same address as the data
   hooks?: { onChange?: (e: string, type: string, row: any, old?: any) => void; onAuth?: (event: "signup" | "login", user: { user_id: string; email: string }) => void };
 };
 
@@ -33,6 +35,7 @@ const safeUser = (u: any) => (u ? { ...u } : u);
 export function createApp(d: Deps) {
   const rls = { ...d.rls, User: USER_RLS };
   const noMemory = (db: Db) => db;
+  const web = d.webDir ? createWebServer(d.webDir) : null;
 
   async function actorFrom(req: http.IncomingMessage): Promise<Actor> {
     const h = String(req.headers.authorization || "");
@@ -63,13 +66,25 @@ export function createApp(d: Deps) {
         res.statusCode = 200; res.setHeader("Content-Type", f.type!); res.setHeader("Content-Length", String(f.size)); res.setHeader("X-Content-Type-Options", "nosniff"); res.setHeader("Cache-Control", "private, max-age=300");
         return f.stream!.pipe(res) && undefined;
       }
+      if (url.pathname.startsWith("/api/app-logs/")) { await readBody(req); return send(200, {}); } // page-visit pings: nothing is kept
       const m = url.pathname.match(/^\/api\/apps\/([^/]+)\/(.*)$/);
-      if (!m) return send(404, { error: "not found" });
+      if (!m) {
+        if (!url.pathname.startsWith("/api/") && web?.serve(req, res)) return;     // the app's screens
+        return send(404, { error: "not found" });
+      }
       const rest = m[2].split("/").filter(Boolean).map(decodeURIComponent);
       const actor = await actorFrom(req);
       const raw = ["GET", "HEAD"].includes(req.method || "") ? Buffer.alloc(0) : await readBody(req);
       const json = () => { try { return raw.length ? JSON.parse(raw.toString("utf8")) : {}; } catch { throw Object.assign(new Error("invalid JSON"), { status: 400 }); } };
       const q = Object.fromEntries(url.searchParams);
+
+      // ---- what the screens ask before anyone has signed in ----
+      if (m[1] === "public") {
+        if (rest[1] === "public-settings") return send(200, { id: rest[3] || d.cfg.appId, public_settings: {} });
+        if (rest[0] === "login-info") return send(200, { name: "The System", auth_config: { mfa_policy: "none", enable_username_password: true, enable_google_login: false } });
+        return send(404, { error: "not found" });
+      }
+      if (rest[0] === "analytics") return send(200, {});                            // usage pings: nothing is kept
 
       // ---- entities ----
       if (rest[0] === "entities" && rest[1]) {
@@ -127,11 +142,15 @@ export function createApp(d: Deps) {
         }
         if (rest[1] === "reset-password-request") {
           const email = String(b.email || "").trim().toLowerCase(); const tok = randomToken();
+          // Members who came over from Base44 have no password here yet: give them an empty sign-in record so the reset has something to set.
+          const known = await d.db.query(`SELECT id FROM e_user WHERE lower(data->>'email')=$1 LIMIT 1`, [email]);
+          if (known.rows[0]) await d.db.query(`INSERT INTO auth_credentials(user_id,email) VALUES ($1,$2) ON CONFLICT DO NOTHING`, [known.rows[0].id, email]);
           const r = await d.db.query(`UPDATE auth_credentials SET reset_token_hash=$2, reset_expires=now()+interval '1 hour' WHERE lower(email)=$1 RETURNING 1`, [email, createHash("sha256").update(tok).digest("hex")]);
           if (r.rows[0] && d.sendResetEmail) await d.sendResetEmail(email, tok); // same answer either way, so nobody can probe which emails exist
           return send(200, { success: true });
         }
         if (rest[1] === "reset-password") {
+          if (String(b.new_password || "").length < 8) return send(400, { error: "New password must be at least 8 characters" });
           const r = await d.db.query(`UPDATE auth_credentials SET password_hash=$2, reset_token_hash=NULL, reset_expires=NULL, updated_date=now() WHERE reset_token_hash=$1 AND reset_expires>now() RETURNING user_id`,
             [createHash("sha256").update(String(b.reset_token || "")).digest("hex"), hashPassword(String(b.new_password || ""))]);
           return r.rows[0] ? send(200, { success: true }) : send(400, { error: "That reset link is not valid or has expired" });

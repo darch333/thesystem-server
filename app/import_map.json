@@ -1,1 +1,7 @@
-{ "imports": { "base44:runtime": "./runtime/runtime.ts" } }
+{
+  "imports": {
+    "base44:runtime": "./runtime/runtime.ts",
+    "npm:@base44/sdk@0.8.40": "npm:@base44/sdk@0.8.52",
+    "npm:@base44/sdk@0.8.54": "npm:@base44/sdk@0.8.52"
+  }
+}

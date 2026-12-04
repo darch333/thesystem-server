@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- The app's own logo, used everywhere a picture stands in for the app:
+         the browser tab, the Home Screen and a shared link. -->
+    <link rel="icon" type="image/png" href="https://media.base44.com/images/public/6a74f2003f7b0b8c2e11b5c5/b0abf31ab_logo.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="https://media.base44.com/images/public/6a74f2003f7b0b8c2e11b5c5/b0abf31ab_logo.png" />
+    <!-- Added to the Home Screen the app opens without browser bars: on iPhone
+         that is the only way to lose them, so the Studio frame treats a
+         standalone launch as already fullscreen. -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="The System" />
+    <!-- The Studio chart's own background, so the status bar and the area behind
+         the home indicator are painted the same colour as the frame. -->
+    <meta name="theme-color" content="#15181d" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <link rel="manifest" href="/manifest.json?v=4" />
+    <title>The System | Trading Ecosystem</title>
+    <!-- What a shared link shows: the app's own logo, never a made-up picture. -->
+    <meta name="description" content="An exclusive trading ecosystem: live desk signals, one-swipe autocopy to MT5, a broker-synced journal and trader leaderboards." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="The System" />
+    <meta property="og:title" content="The System | Trading Ecosystem" />
+    <meta property="og:description" content="An exclusive trading ecosystem: live desk signals, one-swipe autocopy to MT5, a broker-synced journal and trader leaderboards." />
+    <meta property="og:image" content="https://media.base44.com/images/public/6a74f2003f7b0b8c2e11b5c5/b0abf31ab_logo.png" />
+    <meta property="og:image:width" content="1011" />
+    <meta property="og:image:height" content="1011" />
+    <meta property="og:image:alt" content="The System logo" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="The System | Trading Ecosystem" />
+    <meta name="twitter:description" content="An exclusive trading ecosystem: live desk signals, one-swipe autocopy to MT5, a broker-synced journal and trader leaderboards." />
+    <meta name="twitter:image" content="https://media.base44.com/images/public/6a74f2003f7b0b8c2e11b5c5/b0abf31ab_logo.png" />
+    <script>
+      try {
+        var t = localStorage.getItem('primecore:ui-theme');
+        if (t) document.documentElement.setAttribute('data-theme', t);
+        // The design is set before the app paints, so a saved choice never flashes.
+        var d = localStorage.getItem('primecore:design');
+        document.documentElement.setAttribute('data-design', d === 'terminal' ? 'terminal' : d === 'classic' ? 'classic' : 'pro');
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="/assets/index-CRWdjw3Y.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D9IUxjac.css">
+    <script type="module">
+if (window.self === window.top) {
+  let lastPath = "";
+  // The visitor's analytics_storage choice from window.__b44Consent; null until one is known.
+  let consentGranted = null;
+  function getPageNameFromPath(path) {
+    const segments = path.split("/").filter(Boolean);
+    return segments[0] || null;
+  }
+  // Same rules as @base44/sdk analytics. Read on every send: the server sets the meta.
+  function analyticsMode() {
+    const meta = document.querySelector('meta[name="base44-analytics"]');
+    return meta ? meta.getAttribute("content") : null;
+  }
+  function deniedBefore() {
+    try {
+      return window.localStorage.getItem("base44_analytics_denied") === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+  function mayTrack() {
+    const mode = analyticsMode();
+    if (mode === "off") return false;
+    if (mode === "consent") return consentGranted === true;
+    if (mode === "on") return consentGranted === null ? !deniedBefore() : consentGranted;
+    return true;
+  }
+  function trackPageView() {
+    if (!mayTrack()) return;
+    const path = window.location.pathname;
+    if (path === lastPath) return;
+    lastPath = path;
+    const pageName = getPageNameFromPath(path) || "home";
+    const appId = "6a74f2003f7b0b8c2e11b5c5";
+    if (!appId) return;
+    fetch(`/api/app-logs/${appId}/log-user-in-app/${pageName}`, {
+      method: "POST",
+    }).catch(() => {});
+  }
+  const originalPushState = history.pushState.bind(history);
+  history.pushState = function (...args) {
+    originalPushState(...args);
+    trackPageView();
+  };
+  const originalReplaceState = history.replaceState.bind(history);
+  history.replaceState = function (...args) {
+    originalReplaceState(...args);
+    trackPageView();
+  };
+  window.addEventListener("popstate", trackPageView);
+  // A module script runs after the head's classic scripts, so the listener exists by now.
+  // Without it, "consent" never sends and "on" relies on the saved Decline only.
+  try {
+    if (window.__b44Consent) {
+      window.__b44Consent.on(
+        "analytics_storage",
+        function () {
+          consentGranted = true;
+          trackPageView();
+        },
+        function () {
+          consentGranted = false;
+          // A later grant sends the page the visitor is on, even one they saw before.
+          lastPath = "";
+        }
+      );
+    }
+  } catch (e) {}
+  trackPageView();
+}
+</script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
