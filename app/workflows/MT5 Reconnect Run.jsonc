@@ -1,0 +1,99 @@
+{
+  "name": "MT5 Reconnect Run",
+  "description": "One tick of the one-off MT5 reconnect run: it only fires while a run is armed. When the queue is finished nothing arms it again, so it stops firing for good. No schedule.",
+  "trigger": {
+    "condition": "${ .trigger.data.armed == true and (.trigger.old_data.armed // false) == false }",
+    "config": {
+      "trigger_type": "entity",
+      "entity_name": "ReconnectRun",
+      "events": [
+        "create",
+        "update"
+      ]
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "mt5_reconnect_run",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "tick": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "autoReconnect",
+            "args": {
+              "action": "tick"
+            }
+          },
+          "then": "after_tick",
+          "x-base44": {
+            "title": "Try the next accounts",
+            "description": "Up to five, one at a time, twenty seconds apart"
+          }
+        }
+      },
+      {
+        "after_tick": {
+          "switch": [
+            {
+              "when": "${ .tick.hold == true }",
+              "then": "wait_for_window",
+              "x-base44": {
+                "title": "Only the notification window is left"
+              }
+            },
+            {
+              "when": "${ .tick.more == true }",
+              "then": "wait_for_next_tick",
+              "x-base44": {
+                "title": "More accounts to try"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "end"
+            }
+          ]
+        }
+      },
+      {
+        "wait_for_window": {
+          "wait": "PT1H",
+          "then": "rearm",
+          "x-base44": {
+            "title": "Wait an hour",
+            "description": "Messages held until the 08:00 window opens"
+          }
+        }
+      },
+      {
+        "wait_for_next_tick": {
+          "wait": "PT5M",
+          "then": "rearm",
+          "x-base44": {
+            "title": "Wait five minutes"
+          }
+        }
+      },
+      {
+        "rearm": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "autoReconnect",
+            "args": {
+              "action": "rearm"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Ask for the next tick"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "market_intelligence",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "sync_market_data": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "scannerSync",
+            "args": {
+              "incremental": true
+            }
+          },
+          "then": "run_analysis",
+          "x-base44": {
+            "title": "Refresh market data",
+            "description": "Fetch the board and the five cross-market context instruments through the central feed from the broker, incremental so every run stays inside its time budget, and store only the candles that are missing"
+          }
+        }
+      },
+      {
+        "run_analysis": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "scannerRun"
+          },
+          "then": "analyse_board",
+          "x-base44": {
+            "title": "Run the scanner",
+            "description": "Build the market context, evaluate every enabled setup, apply the filters, score what survives and track each signal to its outcome"
+          }
+        }
+      },
+      {
+        "analyse_board": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "marketIntelligence"
+          },
+          "then": "paper_pullback",
+          "x-base44": {
+            "title": "Run the engine analysis",
+            "description": "Run the analysis engine over every board instrument \u2014 the engine-read states, the setup lifecycle and the cross-market context cards (dollar, yields, crude, VIX)"
+          }
+        }
+      },
+      {
+        "paper_pullback": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "paperPullback"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Paper gold M5 pullback",
+            "description": "Decide the paper-only XAU M5 pullback at the last closed M5 bars and follow its open paper signals to target, stop or the 90-minute time stop. Writes only its own paper ledger \u2014 no signal, order, publication or chart marker"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "Europe/Dublin",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Market Intelligence",
+  "description": "The scanner cycle. Refreshes market data through the central feed, evaluates every enabled setup against the current context on the last closed candle, then runs the engine analysis that writes the engine-read states and the cross-market context cards."
+}

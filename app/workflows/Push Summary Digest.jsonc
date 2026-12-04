@@ -1,0 +1,47 @@
+{
+  "name": "Push Summary Digest",
+  "description": "Every five minutes, sends the held-back notifications as one summary per member, so a burst of events can never buzz a phone more than once. Safe to run twice: each held event is marked digested before it can be picked up again.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "Europe/Dublin",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "push_summary_digest",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "flush_held_notifications": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "pushNotify",
+            "args": {
+              "action": "flush"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Send the held-back notifications as one summary",
+            "description": "Every five minutes"
+          }
+        }
+      }
+    ]
+  }
+}

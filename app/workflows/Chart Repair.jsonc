@@ -1,0 +1,67 @@
+{
+  "description": "Repairs the candle store every 5 minutes: first the holes, newest first, across 12 offered instruments; then the bars that disagree with the broker are replaced by the broker's own bar (or a bar proven to belong to another slot is taken out), 3 instruments per pass on a roaming cursor, every change logged before it is made",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "3,8,13,18,23,28,33,38,43,48,53,58 * * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Chart Repair",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "chart_repair",
+      "version": "1.1",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "repair_charts": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "gapHealTop",
+            "args": {
+              "rotate": true,
+              "batch": 12
+            }
+          },
+          "then": "repair_values",
+          "x-base44": {
+            "title": "Repair chart data holes",
+            "description": "A rotating slice of the availability set each run: the holes on screen first, floating bars corrected, every action written to the repair log"
+          }
+        }
+      },
+      {
+        "repair_values": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "candleRepair",
+            "args": {
+              "mode": "repair",
+              "per_pass": 28,
+              "window_bars": 300,
+              "time_budget_ms": 45000
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Replace the bars that disagree with the broker",
+            "description": "Judged slot by slot against the broker's real bar: the broker's own bar is written over a wrong one, a bar proven to belong to another slot is taken out, and every change is logged first so it can be undone"
+          }
+        }
+      }
+    ]
+  }
+}

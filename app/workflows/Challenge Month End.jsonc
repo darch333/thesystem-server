@@ -1,0 +1,47 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "challenge_month_end",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "close_the_month": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "challengeEvaluate",
+            "args": {
+              "action": "monthEnd"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Close last month's challenges",
+            "description": "Locks results once, resumably"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Challenge Month End",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "20 0 * * *",
+      "one_time_date": null,
+      "timezone": "Europe/Dublin",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "description": "Shortly after each month ends, lock every in-progress 10x Challenge into history (Passed, Failed or Ended without passing) and send the owner one summary. Idempotent: a month already closed is never closed twice."
+}

@@ -1,0 +1,50 @@
+{
+  "description": "Throttled background backfill of broker bars: walks the whole stored broker symbol list \u2014 indices first, then everything else \u2014 pulling a bounded slice of history per run so live trading traffic is never starved",
+  "name": "FXRelayer Bars Backfill",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "fxrelayer_bars_backfill",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "backfill_bars": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "barsBackfill",
+            "args": {
+              "days": 366,
+              "max_pages": 10,
+              "series_per_run": 40,
+              "max_symbols": 3
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Backfill broker bars",
+            "description": "One throttled slice per run, indices first"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "1,6,11,16,21,26,31,36,41,46,51,56 * * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

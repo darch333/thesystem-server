@@ -1,0 +1,44 @@
+{
+  "description": "Holds the FXRelayer live quote stream for most of each five-minute window and writes the prices into the shared quote cache, with REST staying the fallback. Reuses the existing session only; never trades, never opens or closes a session.",
+  "name": "FXRelayer Live Stream",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "fxrelayer_live_stream",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "stream_quotes": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "relayStream"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Relay live quotes",
+            "description": "Subscribes to quotes and connection for the curated instruments and fills the shared quote cache"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "Europe/Dublin",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

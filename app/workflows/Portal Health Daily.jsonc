@@ -1,0 +1,117 @@
+{
+  "name": "Portal Health Daily",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 7 * * *",
+      "one_time_date": null,
+      "timezone": "Europe/Dublin",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "description": "Every morning, run the IB portal's own logic for every IB and administrator and push the owner if any check fails. Slices of four keep the app's read limit clear, so a pass means the real screen works; only a failing check is logged.",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "portal_health_daily",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "check_1_4": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "portalHealth",
+            "args": {
+              "offset": 0,
+              "limit": 4
+            }
+          },
+          "then": "check_5_8",
+          "x-base44": {
+            "title": "Check people 1 to 4",
+            "description": "Portal logic, read only"
+          }
+        }
+      },
+      {
+        "check_5_8": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "portalHealth",
+            "args": {
+              "offset": 4,
+              "limit": 4
+            }
+          },
+          "then": "check_9_12",
+          "x-base44": {
+            "title": "Check people 5 to 8",
+            "description": "Portal logic, read only"
+          }
+        }
+      },
+      {
+        "check_9_12": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "portalHealth",
+            "args": {
+              "offset": 8,
+              "limit": 4
+            }
+          },
+          "then": "check_13_16",
+          "x-base44": {
+            "title": "Check people 9 to 12",
+            "description": "Portal logic, read only"
+          }
+        }
+      },
+      {
+        "check_13_16": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "portalHealth",
+            "args": {
+              "offset": 12,
+              "limit": 4
+            }
+          },
+          "then": "check_17_20",
+          "x-base44": {
+            "title": "Check people 13 to 16",
+            "description": "Portal logic, read only"
+          }
+        }
+      },
+      {
+        "check_17_20": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "portalHealth",
+            "args": {
+              "offset": 16,
+              "limit": 4,
+              "notify": true
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Check the rest and notify",
+            "description": "Push the owner on any failure"
+          }
+        }
+      }
+    ]
+  }
+}

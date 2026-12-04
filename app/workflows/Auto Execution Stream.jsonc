@@ -1,0 +1,47 @@
+{
+  "description": "Holds the live price stream for the signals that are still waiting for their entry zone, so a signal that was outside its zone on arrival is entered on the price update that takes it into the zone. A new signal is handled the moment it lands by the entity trigger; this run is the stream that follows it.",
+  "name": "Auto Execution Stream",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "auto_execution_stream",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "run_auto_exec": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "autoExecRun",
+            "args": {
+              "trigger": "tick"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Watch the price stream",
+            "description": "Enters on the update that takes price into the zone"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "Europe/Dublin",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

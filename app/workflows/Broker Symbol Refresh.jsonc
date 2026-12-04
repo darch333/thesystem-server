@@ -1,0 +1,44 @@
+{
+  "description": "Re-enumerates the FXRelayer instrument list once a day so bars and trade calls always use exact broker names without repeated calls",
+  "name": "Broker Symbol Refresh",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "broker_symbol_refresh",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "refresh_symbols": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "fxSymbols"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Refresh instrument list",
+            "description": "Daily symbols enumeration"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 4 * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

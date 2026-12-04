@@ -4,15 +4,21 @@ import fs from "node:fs";
 import http from "node:http";
 import { createClient } from "@base44/sdk";
 import { createApp } from "./app.ts";
+import { startRunner } from "./runner.ts";
+import path from "node:path";
 
 const meta = JSON.parse(fs.readFileSync("db/entities.json", "utf8"));
 const rls = JSON.parse(fs.readFileSync("db/rls.json", "utf8"));
 const pg = new PGlite();
 await pg.exec(fs.readFileSync("db/schema.sql", "utf8")); await pg.exec(fs.readFileSync("db/auth.sql", "utf8"));
 const cfg = { port: 0, appId: "thesystem", jwtSecret: "test-secret", databaseUrl: "", liveMode: false, allowedOrigins: [], publicUrl: "" };
-const app = createApp({ cfg, db: { query: (s, p) => pg.query(s, p) as any }, meta, rls });
+let runner: any = null;
+const app: any = createApp({ cfg, db: { query: (s, p) => pg.query(s, p) as any }, meta, rls, runFunction: (n, r) => runner.run(n, r) });
 const srv = http.createServer(app.handler); await new Promise<void>((r) => srv.listen(0, "127.0.0.1", () => r()));
 const serverUrl = `http://127.0.0.1:${(srv.address() as any).port}`;
+const DENO = process.env.DENO_BIN || "deno";
+runner = startRunner({ functionsDir: path.resolve("test/functions"), denoBin: DENO, hostScript: path.resolve("server/functionHost.ts"), importMap: path.resolve("app/import_map.json"), apiUrl: serverUrl, hostPort: 18081, signServiceToken: app.signServiceToken, env: { ...process.env, APP_ID: "thesystem", TEST_SECRET: "s3cret" } });
+await new Promise((r) => setTimeout(r, 3000));
 let bad = 0; const t = (n: string, ok: boolean, x?: any) => { if (!ok) bad++; console.log(ok ? "ok  " : "FAIL", n, ok ? "" : JSON.stringify(x)?.slice(0, 300)); };
 
 const anon = createClient({ serverUrl, appId: "thesystem" });
@@ -67,4 +73,10 @@ const blank = await fetch(`${serverUrl}/api/apps/thesystem/entities/AutoCopyAcco
 t("signed-out caller gets nothing private", blank.status === 200 && (await blank.json()).length === 0);
 const h: any = await (await fetch(`${serverUrl}/health`)).json();
 t("health reports safe mode", h.ok === true && h.safeMode === true, h);
-srv.close(); console.log(bad ? `${bad} FAILED` : "all passed"); process.exit(bad ? 1 : 0);
+// backend functions: unchanged function code, run by Deno, talking back to this server
+const fnAnon: any = await createClient({ serverUrl, appId: "thesystem" }).functions.invoke("hello", { n: 7 });
+t("function runs for a signed-out caller", fnAnon.data?.who === null && fnAnon.data?.secret === "s3cret", fnAnon.data);
+const fnAnna: any = await anna.functions.invoke("hello", { n: 8 });
+t("function sees the signed-in member and their rules", fnAnna.data?.who === "a@x.com", fnAnna.data);
+t("function wrote through service role", (await svc.entities.RuntimeCache.filter({ key: "fn:hello" }))[0]?.payload === "8");
+runner.stop(); srv.close(); console.log(bad ? `${bad} FAILED` : "all passed"); process.exit(bad ? 1 : 0);

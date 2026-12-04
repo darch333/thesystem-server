@@ -1,0 +1,45 @@
+{
+  "description": "The 20-second guard, running whenever the switch is on. Each invocation ticks every twenty seconds for four minutes and forty-five, so the check lands at least every twenty seconds with no price stream and no live window open. It judges the -5% daily stop and finishes any channel-reply close that was waiting for the broker while the entry was still in flight. It places no orders: it can only close what the engine itself opened.",
+  "name": "Auto Execution Guard",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "auto_execution_guard",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "run_guard": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "autoExecGuard",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Guard the days loss",
+            "description": "One check every twenty seconds"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "Europe/Dublin",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "description": "Probes the LIVE TESTING account's exact FXRelayer session id every five minutes so it never idles out, and re-opens it only when genuinely dead",
+  "name": "LIVE TESTING Keepalive",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "live_testing_keepalive",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "keepalive_session": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "liveTestingKeepalive"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Probe LIVE TESTING session",
+            "description": "Reads the exact stored session id; re-opens only on a dead probe"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "Europe/Dublin",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

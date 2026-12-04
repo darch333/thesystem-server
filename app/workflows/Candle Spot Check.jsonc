@@ -1,0 +1,48 @@
+{
+  "description": "Once a day, a small sample of every offered series is compared with the broker's own bars. If any wrong bar, wrong slot or missing bar has reappeared, ONE owner-only Telegram alert is sent, counts only.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "15 4 * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "candle_spot_check",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "spot_check": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "candleRepair",
+            "args": {
+              "mode": "spot",
+              "time_budget_ms": 60000
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Spot check every series",
+            "description": "40 slots from every offered instrument and every timeframe against the broker; one owner-only alert, counts only, if anything is wrong"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Candle Spot Check"
+}

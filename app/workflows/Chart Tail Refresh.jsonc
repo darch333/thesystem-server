@@ -1,0 +1,120 @@
+{
+  "name": "Chart Tail Refresh",
+  "description": "Keeps the newest bars of every charted series current in the background, without anyone having the chart open. Tail only: each series re-reads just the stretch after its newest stored bar, never the history. The plan is built from the store's own newest bars and worked LONGEST-STALE FIRST, so nothing waits behind a fixed order. The twelve busiest instruments' M1 and M5 go first on every run; the rest of the chart scope (42 instruments x 7 timeframes = 294 series) follows in staleness order. Every series is covered in turn and nothing starves.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "chart_tail_refresh",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "priority_tails": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "barsBackfill",
+            "args": {
+              "tail": true,
+              "max_pages": 2,
+              "series_per_run": 24,
+              "max_symbols": 12,
+              "symbols": [
+                "XAUUSD",
+                "EURUSD",
+                "GBPUSD",
+                "USDJPY",
+                "GBPJPY",
+                "XAGUSD",
+                "US30",
+                "NAS100",
+                "SPX500",
+                "GER40",
+                "BTCUSD",
+                "ETHUSD"
+              ],
+              "timeframes": [
+                "M1",
+                "M5"
+              ]
+            }
+          },
+          "then": "scope_tails",
+          "x-base44": {
+            "title": "Refresh the busiest M1 and M5",
+            "description": "The twelve busiest instruments' two fastest frames, every run, most-behind first"
+          }
+        }
+      },
+      {
+        "scope_tails": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "barsBackfill",
+            "args": {
+              "tail": true,
+              "max_pages": 2,
+              "series_per_run": 80,
+              "max_symbols": 12
+            }
+          },
+          "then": "trim_candles",
+          "x-base44": {
+            "title": "Refresh the chart scope",
+            "description": "Recent bars only, 12 instruments a run, rotating through the scope"
+          }
+        }
+      },
+      {
+        "trim_candles": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "candlePrune",
+            "args": {
+              "apply": true,
+              "batch": 300
+            }
+          },
+          "then": "availability",
+          "x-base44": {
+            "title": "Trim the candle store",
+            "description": "Once a day, 300 capped or duplicate MarketCandle chunk rows per run. Never the newest chunk of a series, never within the latest 2,000 M1 bars or 1,000 bars of any other frame, never a symbol that is offered or has no verdict yet. Aborts without deleting if any check fails."
+          }
+        }
+      },
+      {
+        "availability": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "symbolAvailability",
+            "args": {
+              "max_calls": 25
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Availability pass, lowest priority",
+            "description": "A small 25-call slice of the resumable availability pass, sharing the same RuntimeCache offset as the 20-minute workflow so the two never repeat each other's work. Runs only after both tail steps succeeded, so a failed refresh skips it."
+          }
+        }
+      }
+    ]
+  }
+}

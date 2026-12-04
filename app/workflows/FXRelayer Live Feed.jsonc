@@ -1,0 +1,59 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "FXRelayer Live Feed",
+  "description": "Polls the broker's live quotes every five minutes and folds them into every charted timeframe's candle series (D1 H4 H1 M30 M15 M5 M1), healing any gap in a series with real fixed-history bars before falling back to the flat seam. Members' own charts poll this feed directly every couple of seconds and persist the short frames' bars live. A second step keeps every stored broker session probed and re-opened so it never idles past the ten-minute expiry window.",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "fxrelayer_live_feed",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "poll_live_feed": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "fxLiveFeed",
+            "args": {}
+          },
+          "then": "keepalive_sessions",
+          "x-base44": {
+            "title": "Poll live quotes",
+            "description": "Fold the freshest FXRelayer quotes into every instrument's candle series"
+          }
+        }
+      },
+      {
+        "keepalive_sessions": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sessionKeepalive",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Keep broker sessions alive",
+            "description": "Probe every live session and re-open expired ones from stored credentials"
+          }
+        }
+      }
+    ]
+  }
+}

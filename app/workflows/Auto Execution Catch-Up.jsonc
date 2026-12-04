@@ -1,0 +1,47 @@
+{
+  "description": "The outer safety net: one quick auto-execution pass every five minutes over every signal saved inside the signal-age window that has no engine outcome yet. Inside the scheduled watch window the same sweep already runs every sixty seconds; this run covers the gap between windows and any window that failed to start, so a dropped trigger, a busy pass, a restart or a deploy can never leave a signal unseen.",
+  "name": "Auto Execution Catch-Up",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "auto_execution_catchup",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "run_catchup": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "autoExecRun",
+            "args": {
+              "trigger": "catchup"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Catch up every signal",
+            "description": "One pass, every signal with no outcome"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "Europe/Dublin",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

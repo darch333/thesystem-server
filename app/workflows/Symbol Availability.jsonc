@@ -1,0 +1,47 @@
+{
+  "name": "Symbol Availability",
+  "description": "Tests every instrument on the broker's own symbol list \u2014 1,269 at the last count, stocks and ETFs included \u2014 against the two rules that decide what a member may chart: it is on the account's symbol list, and the broker returns candles for it on at least one timeframe. The pass is batched and resumable: each run spends up to 100 broker history calls and the next run continues where it stopped, so the whole list is covered in about a day and then kept current. Every run also backfills the class on any verdict row written before that column existed. The verdict \u2014 class, resolved broker name, clean display name, digits and the timeframes that answered \u2014 is written to ChartAvailability, which is the flag every picker, search, recents list and favourites list reads. Reads history through a session that is already live and never opens, closes or rebinds one; when no session is live it stops and says so. A second, smaller pass runs from the Chart Tail Refresh workflow every five minutes, so the table keeps moving even if this schedule is not firing.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "4,24,44 * * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "symbol_availability",
+      "version": "1.2",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "check_availability": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "symbolAvailability",
+            "args": {
+              "max_calls": 100
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Test the broker's list in batches",
+            "description": "Discovery (candles exist, 1-3 calls a symbol) then the timeframe fill for offered symbols, resuming from the stored offset. Also backfills the class on verdict rows that predate it. 100 broker calls a run keeps every chart and quote read inside the budget."
+          }
+        }
+      }
+    ]
+  }
+}

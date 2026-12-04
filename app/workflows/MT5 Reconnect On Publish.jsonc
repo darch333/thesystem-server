@@ -1,0 +1,40 @@
+{
+  "description": "When the app is published, builds the reconnect queue once and starts the one-off run. It does not restart a run that is already going.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "app_publish",
+      "events": [
+        "published"
+      ]
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "mt5_reconnect_on_publish",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "start_run": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "autoReconnect",
+            "args": {
+              "action": "start",
+              "on_publish": true
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Build the queue and start",
+            "description": "Every account that failed to connect, once each"
+          }
+        }
+      }
+    ]
+  },
+  "name": "MT5 Reconnect On Publish"
+}

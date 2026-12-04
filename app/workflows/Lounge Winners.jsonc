@@ -1,0 +1,45 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "lounge_winners",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "crown_winners": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "loungeWinners",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Crown the winners",
+            "description": "Records any week or month that has closed"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Lounge Winners",
+  "description": "Crowns each finished week and month on the Traders Lounge leaderboard as it closes, once, and never rewrites a recorded winner.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "10 0 * * *",
+      "one_time_date": null,
+      "timezone": "Europe/Dublin",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

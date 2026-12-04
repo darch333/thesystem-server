@@ -1,0 +1,48 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "8,23,38,53 * * * *",
+      "one_time_date": null,
+      "timezone": "Europe/Dublin",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "IB History Backfill",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "ib_history_backfill",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "store_next_clients": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "ibHistoryBackfill",
+            "args": {
+              "action": "run",
+              "limit": 6
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Store the next clients' trades",
+            "description": "Six clients, oldest-waiting first"
+          }
+        }
+      }
+    ]
+  },
+  "description": "Keeps every client's closed positions stored, so the IB board's All-time, Month and Week totals are summed from real trades instead of whichever clients answered a broker read."
+}

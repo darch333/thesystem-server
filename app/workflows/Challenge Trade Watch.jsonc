@@ -1,0 +1,47 @@
+{
+  "name": "Challenge Trade Watch",
+  "description": "Every five minutes, reads the open positions of every 10x Challenge account that is linked to the autocopier, through that account's own warm session, and announces each newly opened trade to every member who has that alert on. No session is opened, no order is placed or changed, and each ticket is announced once.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "Europe/Dublin",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "challenge_trade_watch",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "watch_challenge_trades": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "pushNotify",
+            "args": {
+              "action": "challengeWatch"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Announce the trades that just opened on a challenge account",
+            "description": "Every five minutes"
+          }
+        }
+      }
+    ]
+  }
+}

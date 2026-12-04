@@ -1,0 +1,45 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "gta6_giveaway_close",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "freeze_the_final_board": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "giveawayAutoClose",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Freeze the final board",
+            "description": "One last read, saved as the snapshot"
+          }
+        }
+      }
+    ]
+  },
+  "name": "GTA 6 Giveaway Close",
+  "description": "Once, five minutes after the GTA 6 giveaway's window closes (Friday 22:00 Irish time, the platform's own market close), takes the final ranking from the stored figures, saves it as the frozen snapshot and stamps the giveaway as frozen. Runs once and is archived; it never repeats. It sends nothing to anyone.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "one_time",
+      "cron_expression": null,
+      "one_time_date": "2026-11-27T22:05:00Z",
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

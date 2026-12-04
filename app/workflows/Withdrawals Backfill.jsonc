@@ -1,0 +1,47 @@
+{
+  "description": "Fills every client's deposits and withdrawals back to their first entry, off the engine's minute, one bounded pass every five minutes.",
+  "name": "Withdrawals Backfill",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "1,6,11,16,21,26,31,36,41,46,51,56 * * * *",
+      "one_time_date": null,
+      "timezone": "Europe/Dublin",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "withdrawals_backfill",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "run_pass": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "capitalBackfill",
+            "args": {
+              "action": "run"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Fill cash history",
+            "description": "Reads each waiting client's stored session and stores their deposits and withdrawals"
+          }
+        }
+      }
+    ]
+  }
+}

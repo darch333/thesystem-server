@@ -1,0 +1,47 @@
+{
+  "name": "Trade Alert Reminders",
+  "description": "Every five minutes, reads each member's own open copied trades against the app's cached quotes and raises three personal reminders \u2014 a break-even reminder, a target reached, and a warning that price is closing on the stop. Read only: no order is placed, closed or amended, no stop or target is ever moved, and nothing is sent to Telegram. Each reminder goes only to the member's own devices, once per trade, with the same 45-second burst grouping as every other push.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "Europe/Dublin",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "trade_alert_reminders",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "watch_trade_alerts": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "pushNotify",
+            "args": {
+              "action": "tradeWatch"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Raise the personal trade reminders",
+            "description": "Every five minutes"
+          }
+        }
+      }
+    ]
+  }
+}

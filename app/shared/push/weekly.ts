@@ -1,0 +1,213 @@
+// THE SUNDAY RESET — one weekly notification, on the app's own push setup.
+//
+// It uses exactly what is already here: the stored devices (PushSubscription),
+// the hand-written web-push sender, and the RepairLog ledger that makes a send
+// happen at most once. Nothing new is invented and nothing else is touched.
+//
+// AT MOST ONCE PER MEMBER PER SUNDAY. The claim is a ledger run_id written
+// BEFORE anything is sent:
+//
+//   push:weekly:sunday:<irish day>:<user id>
+//
+// A re-run, a retry or two invocations at once find the claim already there and
+// send that member nothing. The day is the Europe/Dublin calendar day, so the
+// claim rolls over at Irish midnight and never before.
+import { sendWebPush } from './webpush.ts';
+import { ledgerToday, ledgerRow, addRows, rowsOf } from './store.ts';
+
+export const SUNDAY_TITLE = 'Sunday reset';
+export const SUNDAY_BODY =
+  "Good morning, it's Sunday. Reset time. Review last week, check your risk, make sure your account is connected, and get ready for the market open.";
+export const SUNDAY_URL = '/dashboard';
+
+const CLAIM_PREFIX = 'push:weekly:sunday';
+
+// The Irish calendar day (YYYY-MM-DD) the claim belongs to.
+export function sundayDayKey(nowMs = Date.now()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Dublin',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(nowMs));
+}
+
+function message() {
+  return { title: SUNDAY_TITLE, body: SUNDAY_BODY, url: SUNDAY_URL, tag: 'weekly:sunday-reset', at: Date.now() };
+}
+
+// Every live device on the platform, one page at a time.
+async function activeDevices(svc: any): Promise<any[]> {
+  const out: any[] = [];
+  let cursor: string | null = null;
+  for (let page = 0; page < 10; page += 1) {
+    const res: any = await svc.entities.PushSubscription
+      .filter({ active: true }, { limit: 500, ...(cursor ? { cursor } : {}) })
+      .catch(() => null);
+    const rows = rowsOf(res);
+    out.push(...rows);
+    cursor = res?.next_cursor || null;
+    if (!rows.length || !res?.has_more || !cursor) break;
+  }
+  return out;
+}
+
+// One notification per device, six at a time. A device the push service says is
+// gone is retired on the spot; a failure is a log line, never an error.
+async function deliver(svc: any, targets: any[]) {
+  let sent = 0;
+  let failed = 0;
+  const deliveredUsers = new Set<string>();
+  const deadIds: string[] = [];
+  const rows: any[] = [];
+  for (let i = 0; i < targets.length; i += 6) {
+    const batch = targets.slice(i, i + 6);
+    const results = await Promise.allSettled(
+      batch.map((t) =>
+        sendWebPush(
+          { endpoint: t.sub.endpoint, p256dh: t.sub.p256dh, auth: t.sub.auth },
+          message(),
+          { ttl: 3600, urgency: 'normal' },
+        ),
+      ),
+    );
+    results.forEach((res, index) => {
+      const target = batch[index];
+      const value: any = res.status === 'fulfilled' ? res.value : { ok: false, gone: false, error: 'send threw' };
+      if (value.ok) {
+        sent += 1;
+        deliveredUsers.add(String(target.userId));
+        return;
+      }
+      failed += 1;
+      if (value.gone) deadIds.push(target.sub.id);
+      rows.push(
+        ledgerRow(`push:weekly:dev:${target.sub.id}:${Date.now()}:${index}`, {
+          instrument: SUNDAY_TITLE,
+          reason: value.gone ? 'retired' : 'failed',
+          value: { device: target.sub.device_label || '', error: String(value.error || '').slice(0, 120) },
+        }),
+      );
+    });
+  }
+  if (deadIds.length) {
+    await svc.entities.PushSubscription
+      .bulkUpdate(deadIds.map((id) => ({ id, active: false, invalid_at: new Date().toISOString(), invalid_reason: 'gone' })))
+      .catch(() => null);
+  }
+  await addRows(svc, rows);
+  return { sent, failed, users: deliveredUsers.size, retired: deadIds.length };
+}
+
+// The whole job.
+//
+//   onlyUserId  the owner's own test: that one member's devices and nobody
+//               else's, and NO claim — so the real Sunday run still reaches them.
+//   (none)      the weekly broadcast: everyone with a live device, each member
+//               claimed once for this Irish day before a single send goes out.
+export async function sendSundayReset(svc: any, opts: { onlyUserId?: string; nowMs?: number } = {}) {
+  const nowMs = opts.nowMs || Date.now();
+  const day = sundayDayKey(nowMs);
+
+  // ── the test: one member, their devices only ──────────────────────────────
+  if (opts.onlyUserId) {
+    const page = await svc.entities.PushSubscription
+      .filter({ owner_user_id: opts.onlyUserId, active: true }, { limit: 20 })
+      .catch(() => null);
+    const subs = rowsOf(page);
+    const res = await deliver(svc, subs.map((sub: any) => ({ sub, userId: opts.onlyUserId })));
+    await addRows(svc, [
+      ledgerRow(`push:weekly:test:${opts.onlyUserId}:${nowMs}`, {
+        instrument: SUNDAY_TITLE,
+        reason: 'weekly_test',
+        value: { day, devices: subs.length, sent_devices: res.sent, failed_devices: res.failed },
+      }),
+    ]);
+    return {
+      ok: res.sent > 0,
+      mode: 'test',
+      day,
+      user_id: opts.onlyUserId,
+      devices: subs.length,
+      sent_devices: res.sent,
+      failed_devices: res.failed,
+      retired_devices: res.retired,
+      title: SUNDAY_TITLE,
+      body: SUNDAY_BODY,
+      ...(subs.length ? {} : { error: 'That account has no device with push enabled.' }),
+    };
+  }
+
+  // ── the broadcast ─────────────────────────────────────────────────────────
+  const ledger = await ledgerToday(svc);
+  const claimPrefix = `${CLAIM_PREFIX}:${day}:`;
+  const claimed = new Set(
+    ledger
+      .map((r: any) => String(r.run_id || ''))
+      .filter((key: string) => key.startsWith(claimPrefix))
+      .map((key: string) => key.slice(claimPrefix.length)),
+  );
+
+  const devices = await activeDevices(svc);
+  const byUser = new Map<string, any[]>();
+  for (const sub of devices) {
+    const id = String(sub.owner_user_id || '');
+    if (!id) continue;
+    if (!byUser.has(id)) byUser.set(id, []);
+    byUser.get(id)!.push(sub);
+  }
+
+  const fresh = [...byUser.keys()].filter((id) => !claimed.has(id));
+  const already = byUser.size - fresh.length;
+
+  // Every claim is written BEFORE the first send, so a retry or a second run
+  // finds them and stays silent.
+  await addRows(
+    svc,
+    fresh.map((id) =>
+      ledgerRow(`${claimPrefix}${id}`, {
+        instrument: SUNDAY_TITLE,
+        reason: 'weekly_claim',
+        value: { day, userId: id, devices: byUser.get(id)!.length },
+      }),
+    ),
+  );
+
+  const targets: any[] = [];
+  for (const id of fresh) {
+    for (const sub of byUser.get(id)!) targets.push({ sub, userId: id });
+  }
+  const res = await deliver(svc, targets);
+
+  const skipped = already;
+  await addRows(svc, [
+    ledgerRow(`push:weekly:run:${day}:${nowMs}`, {
+      instrument: SUNDAY_TITLE,
+      reason: 'weekly_run',
+      bars: res.users,
+      value: {
+        day,
+        users_sent: res.users,
+        devices_sent: res.sent,
+        users_skipped: skipped,
+        devices_failed: res.failed,
+        devices_retired: res.retired,
+        with_push: byUser.size,
+      },
+    }),
+  ]);
+
+  return {
+    ok: true,
+    mode: 'all',
+    day,
+    users_sent: res.users,
+    devices_sent: res.sent,
+    users_skipped: skipped,
+    devices_failed: res.failed,
+    devices_retired: res.retired,
+    with_push: byUser.size,
+    title: SUNDAY_TITLE,
+    body: SUNDAY_BODY,
+  };
+}

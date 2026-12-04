@@ -1,0 +1,40 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "entity",
+      "events": [
+        "create"
+      ],
+      "entity_name": "Signal"
+    }
+  },
+  "description": "When a new desk signal is created, sends it to the configured Telegram channel and DMs members who connected their Telegram",
+  "name": "Signal Telegram Fanout",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "signal_telegram_fanout",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "notify_telegram": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "telegramNotify",
+            "args": {
+              "signal_id": "${ .trigger.entity_id }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Send Telegram alerts",
+            "description": "Channel broadcast + member DMs"
+          }
+        }
+      }
+    ]
+  }
+}
