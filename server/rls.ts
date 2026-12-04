@@ -53,3 +53,23 @@ export function compileRule(rule: Rule, actor: Actor, startParams: any[] = []): 
   const sql = compileNode(rule ?? {}, actor, params);
   return { sql, params };
 }
+
+/** The same rules, checked in memory against one record (used to decide who may receive a live update). */
+export function matchRule(rule: Rule, actor: Actor, row: Record<string, any>): boolean {
+  if (actor?.service) return true;
+  const node = (n: any): boolean => {
+    if (n == null) return true;
+    const keys = Object.keys(n); if (!keys.length) return true;
+    return keys.every((k) => {
+      const v = n[k];
+      if (k === "$or") return (v as any[]).some(node);
+      if (k === "$and") return (v as any[]).every(node);
+      if (k === "user_condition") return !!actor && Object.entries(v as Record<string, any>).every(([f, want]) => want !== "__backend_only__" && (actor as any)[f] === want);
+      const have = k === "id" || k === "created_by_id" ? row[k] : row[k.replace(/^data\./, "")];
+      if (v && typeof v === "object") { if ("$ne" in v) return String(have ?? "") !== String(v.$ne); throw new Error("rls: unsupported operator"); }
+      if (v === "{{user.id}}") return !!actor?.id && String(have) === actor.id;
+      return String(have) === String(v);
+    });
+  };
+  return node(rule ?? {});
+}

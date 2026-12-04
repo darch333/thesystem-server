@@ -7,6 +7,7 @@ import { createApp } from "./app.ts";
 import { loadConfig } from "./config.ts";
 import { startRunner } from "./runner.ts";
 import { createWorkflowEngine } from "./workflows.ts";
+import { attachRealtime } from "./realtime.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
@@ -28,17 +29,20 @@ const gatedRun = async (name: string, req: any) => {
 // Timed jobs: none run unless named in WORKFLOWS_ENABLED (comma list of workflow names, or "all").
 const enabledRaw = (process.env.WORKFLOWS_ENABLED || "").trim();
 const engine = createWorkflowEngine({ dir: path.join(root, "app/workflows"), run: gatedRun, enabled: enabledRaw === "all" ? "all" : enabledRaw.split(",").map((s) => s.trim()).filter(Boolean) });
+let rt: ReturnType<typeof attachRealtime> | null = null;
 const app: any = createApp({
   cfg, db: { query: (s, p) => pool.query(s, p) as any }, meta, rls,
   runFunction: gatedRun,
-  hooks: { onChange: engine.onEntity, onAuth: engine.onAuth },
+  hooks: { onChange: (e: string, t: string, row: any, old?: any) => { engine.onEntity(e, t as any, row, old); rt?.publish(e, t, row); }, onAuth: engine.onAuth },
 });
 runner = startRunner({
   functionsDir: path.join(root, "app/functions"), denoBin: process.env.DENO_BIN || "/usr/local/bin/deno",
   hostScript: path.join(root, "server/functionHost.ts"), importMap: path.join(root, "app/import_map.json"),
   apiUrl: `http://127.0.0.1:${cfg.port}`, hostPort: Number(process.env.HOST_PORT || 8081), signServiceToken: app.signServiceToken, env: process.env,
 });
-http.createServer(app.handler).listen(cfg.port, "127.0.0.1", () =>
+const httpServer = http.createServer(app.handler);
+rt = attachRealtime(httpServer, { appId: cfg.appId, jwtSecret: cfg.jwtSecret, db: { query: (s, p) => pool.query(s, p) as any }, rls, meta, allowedOrigins: cfg.allowedOrigins });
+httpServer.listen(cfg.port, "127.0.0.1", () =>
   console.log(`[server] listening on 127.0.0.1:${cfg.port} · ${cfg.liveMode ? "LIVE" : "SAFE MODE (no function runs, nothing leaves this server)"}`));
 engine.start();
 process.on("SIGTERM", () => { engine.stop(); runner?.stop(); process.exit(0); });
