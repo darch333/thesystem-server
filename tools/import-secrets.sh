@@ -9,7 +9,7 @@ ALLOWED=" FXRELAYER_API_KEY MT_ACCESS_ENC_KEY PROXY_HOST PROXY_PORT PROXY_USERNA
 echo "Paste the block now (nothing will show), then press Enter twice."
 [ -t 0 ] && stty -echo
 INPUT=""; seen=0
-while IFS= read -r l; do
+while IFS= read -r l || [ -n "$l" ]; do
   l="${l%$'\r'}"
   if [ -z "${l// }" ]; then if [ "$seen" = 1 ]; then break; else continue; fi; fi   # a blank line after the block ends it
   [ "${l^^}" = "END" ] && break
