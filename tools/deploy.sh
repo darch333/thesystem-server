@@ -19,5 +19,5 @@ npm install --omit=dev --no-audit --no-fund 2>&1 | tail -1
 chown -R root:root "$NEW"; chmod -R go+rX,go-w "$NEW"
 systemctl restart thesystem
 for i in $(seq 1 40); do sleep 1; if curl -fsS http://127.0.0.1:8080/health 2>/dev/null | grep -q '"ok":true'; then ok=1; break; fi; done
-git log --oneline | head -1
+git log -1 --oneline
 if [ "${ok:-0}" = 1 ]; then echo "healthy after ${i}s: $(curl -s http://127.0.0.1:8080/health)"; else echo "NOT HEALTHY after 40s. Last log lines:"; journalctl -u thesystem -n 12 --no-pager; exit 1; fi
