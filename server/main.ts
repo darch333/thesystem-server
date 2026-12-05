@@ -25,6 +25,8 @@ for (const tok of (process.env.SAFE_FUNCTIONS || "").split(",").map((s) => s.tri
   if (tok === "@db-only") for (const n of JSON.parse(fs.readFileSync(path.join(root, "app/safe-functions.json"), "utf8")).dbOnly) safeList.add(n);
   else safeList.add(tok);
 }
+// Stage list: outward-facing functions switched on one stage at a time (app/stage-functions.json), applied on deploy.
+try { for (const n of JSON.parse(fs.readFileSync(path.join(root, "app/stage-functions.json"), "utf8")).enabled || []) safeList.add(n); } catch {}
 let runner: ReturnType<typeof startRunner> | null = null;
 // One gate for every function call, whether it comes from a screen or from a timed job.
 const gatedRun = async (name: string, req: any) => {

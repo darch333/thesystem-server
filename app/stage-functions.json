@@ -1,0 +1,6 @@
+{
+  "note": "Outward-facing functions switched on one stage at a time while the server is still in safe mode. Applied on deploy. Add a name only after checking it opens no broker session, places no order and sends nothing to members.",
+  "enabled": [
+    "newsCalendar"
+  ]
+}
