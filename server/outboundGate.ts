@@ -1,0 +1,48 @@
+// Safe-mode checkpoint for everything the backend functions send out of this server. Runs under Deno, before any function loads.
+//  - Nothing leaves except to this server itself and to FXRelayer.
+//  - FXRelayer: the news feed is open; a session may be opened, read or closed ONLY for a broker login named in FX_ALLOWED_LOGINS
+//    (comma list). Sessions that belong to anyone else (including the live Base44 engine's) can be listed but never touched.
+//  - Live sockets (WebSocket) are blocked except to this server.
+// Off entirely when LIVE_MODE=true. Telegram, email, push and every other host are refused while it is on.
+type Fetch = typeof fetch;
+export function installOutboundGate(o: { env?: (k: string) => string; realFetch?: Fetch; target?: any } = {}) {
+  const env = o.env ?? ((k: string) => Deno.env.get(k) ?? "");
+  const target = o.target ?? globalThis;
+  if (env("LIVE_MODE") === "true") return { active: false } as const;
+  const allowedLogins = new Set(env("FX_ALLOWED_LOGINS").split(",").map((s) => s.trim()).filter(Boolean));
+  const allowedSessions = new Set<string>();
+  const realFetch: Fetch = o.realFetch ?? target.fetch.bind(target);
+  const loopback = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
+  const refuse = (what: string) => Object.assign(new Error(`safe mode: ${what} is blocked`), { safeMode: true });
+  const learn = (list: any[]) => { for (const s of list) { const login = String(s?.login ?? s?.login_str ?? ""); if (s?.id && allowedLogins.has(login)) allowedSessions.add(String(s.id)); } };
+
+  target.fetch = async (input: any, init?: any) => {
+    const req: Request | null = typeof Request !== "undefined" && input instanceof Request ? input : null;
+    const url = new URL(req ? req.url : input instanceof URL ? input.href : String(input));
+    const method = String(init?.method || req?.method || "GET").toUpperCase();
+    if (loopback.has(url.hostname)) return realFetch(input, init);
+    if (!/(^|\.)fxrelayer\.com$/i.test(url.hostname)) throw refuse(`request to ${url.hostname}`);
+    const path = url.pathname.replace(/\/+$/, "");
+    if (method === "GET" && path === "/news/forex") return realFetch(input, init);
+    if (method === "GET" && path === "/sessions") {
+      const res = await realFetch(input, init);
+      try { const d = await res.clone().json(); learn(Array.isArray(d) ? d : Array.isArray(d?.data) ? d.data : []); } catch { /* listing only */ }
+      return res;
+    }
+    if (method === "POST" && path === "/sessions") {
+      let login = "";
+      try { const raw = init?.body ?? (req ? await req.clone().text() : ""); login = String(JSON.parse(typeof raw === "string" ? raw : new TextDecoder().decode(raw))?.login ?? ""); } catch { /* unreadable body is refused below */ }
+      if (!login || !allowedLogins.has(login)) throw refuse("opening a broker session for an account that is not on the allowed list");
+      const res = await realFetch(input, init);
+      try { const d = await res.clone().json(); const id = d?.data?.session_id || d?.session_id; if (id) allowedSessions.add(String(id)); } catch { /* nothing to learn */ }
+      return res;
+    }
+    const m = path.match(/^\/sessions\/([^/]+)(\/.*)?$/);
+    if (m && allowedSessions.has(decodeURIComponent(m[1]))) return realFetch(input, init);
+    throw refuse(`${method} ${path || "/"} on FXRelayer (not an allowed account's session)`);
+  };
+
+  const RealWS = target.WebSocket;
+  if (RealWS) target.WebSocket = new Proxy(RealWS, { construct(t: any, args: any[]) { let h = ""; try { h = new URL(String(args[0])).hostname; } catch { /* refused below */ } if (!loopback.has(h)) throw refuse(`live socket to ${h || "unknown host"}`); return Reflect.construct(t, args); } });
+  return { active: true, allowedLogins: [...allowedLogins] } as const;
+}

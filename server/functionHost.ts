@@ -1,5 +1,8 @@
 // Runs under Deno. Loads a backend function the first time it is called, then keeps it warm.
 // Listens on loopback only; the main server is the only thing that talks to it.
+import { installOutboundGate } from "./outboundGate.ts";
+// Safe mode: nothing leaves this server except to FXRelayer, and only for the accounts named in FX_ALLOWED_LOGINS.
+console.log("[gate]", JSON.stringify(installOutboundGate()));
 const FUNCTIONS_DIR = Deno.env.get("FUNCTIONS_DIR")!;
 const PORT = Number(Deno.env.get("HOST_PORT") || 8081);
 const loaded = new Map<string, (req: Request) => Promise<Response>>();
