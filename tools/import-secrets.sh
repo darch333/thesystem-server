@@ -1,14 +1,21 @@
 #!/usr/bin/env bash
 # Puts several secrets into the app's settings file from ONE paste (lines like NAME=value), nothing shown on screen.
-# Usage:  ssh -t thesystem /opt/thesystem/tools/import-secrets.sh      then paste the block, press Enter, then Ctrl+D.
+# Usage:  ssh -t thesystem /opt/thesystem/tools/import-secrets.sh      then paste the block and press Enter twice (or type END, or Ctrl+D).
 # Only the names the app actually uses are accepted. Prints names and lengths, never values.
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "Run this as root."; exit 1; }
 ENVF="${ENVF:-/etc/thesystem/env}"
 ALLOWED=" FXRELAYER_API_KEY MT_ACCESS_ENC_KEY PROXY_HOST PROXY_PORT PROXY_USERNAME PROXY_PASSWORD PROXYPOOL2 TELEGRAM_BOT_TOKEN TELEGRAM_WEBHOOK_SECRET STEEL_API_KEY AUTOCOPIER_MT5_LOGIN AUTOCOPIER_MT5_PASSWORD AUTOCOPIER_MT5_SERVER "
-echo "Paste the block now (nothing will show), press Enter, then press Ctrl+D."
+echo "Paste the block now (nothing will show), then press Enter twice."
 [ -t 0 ] && stty -echo
-INPUT="$(cat)"; [ -t 0 ] && stty echo; echo
+INPUT=""; seen=0
+while IFS= read -r l; do
+  l="${l%$'\r'}"
+  if [ -z "${l// }" ]; then if [ "$seen" = 1 ]; then break; else continue; fi; fi   # a blank line after the block ends it
+  [ "${l^^}" = "END" ] && break
+  INPUT+="$l"$'\n'; seen=1
+done
+[ -t 0 ] && stty echo; echo
 cp "$ENVF" "$ENVF.backup-before-secrets"; chmod 600 "$ENVF.backup-before-secrets"
 saved=0; skipped=0
 while IFS= read -r line || [ -n "$line" ]; do
