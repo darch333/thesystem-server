@@ -9,6 +9,7 @@
     "getFxRelayerOrders",
     "getFxRelayerHistory",
     "approveMtAccessRequest",
-    "completeClientDetails"
+    "completeClientDetails",
+    "tradeAccounts"
   ]
 }
