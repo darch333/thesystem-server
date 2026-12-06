@@ -11,6 +11,7 @@ export function installOutboundGate(o: { env?: (k: string) => string; realFetch?
   if (env("LIVE_MODE") === "true") return { active: false } as const;
   const allowedLogins = new Set(env("FX_ALLOWED_LOGINS").split(",").map((s) => s.trim()).filter(Boolean));
   const allowedSessions = new Set<string>();
+  let lastRefresh = 0;
   const realFetch: Fetch = o.realFetch ?? target.fetch.bind(target);
   const loopback = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
   const refuse = (what: string) => Object.assign(new Error(`safe mode: ${what} is blocked`), { safeMode: true });
@@ -38,6 +39,11 @@ export function installOutboundGate(o: { env?: (k: string) => string; realFetch?
       return res;
     }
     const m = path.match(/^\/sessions\/([^/]+)(\/.*)?$/);
+    if (m && !allowedSessions.has(decodeURIComponent(m[1])) && allowedLogins.size && Date.now() - lastRefresh > 15000) {
+      // A session opened before this process started (saved on the account) is not known yet: ask who owns it, at most every 15 seconds.
+      lastRefresh = Date.now();
+      try { const r = await realFetch(`${url.origin}/sessions`, { headers: { Authorization: `Bearer ${env("FXRELAYER_API_KEY")}`, Accept: "application/json" }, signal: AbortSignal.timeout(15000) }); const d = await r.json(); learn(Array.isArray(d) ? d : Array.isArray(d?.data) ? d.data : []); } catch { /* stays blocked */ }
+    }
     if (m && allowedSessions.has(decodeURIComponent(m[1]))) return realFetch(input, init);
     throw refuse(`${method} ${path || "/"} on FXRelayer (not an allowed account's session)`);
   };
