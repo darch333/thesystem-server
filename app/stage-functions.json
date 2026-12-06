@@ -10,6 +10,9 @@
     "getFxRelayerHistory",
     "approveMtAccessRequest",
     "completeClientDetails",
-    "tradeAccounts"
+    "tradeAccounts",
+    "quoteCache",
+    "fxLiveFeed",
+    "brokerChart"
   ]
 }
