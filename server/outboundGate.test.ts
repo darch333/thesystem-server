@@ -24,6 +24,7 @@ t.push(["close own new session", await ok(fake.fetch(B + "/sessions/S-DEMO", { m
 t.push(["touch live session blocked", await fails(fake.fetch(B + "/sessions/S-LIVE/positions"))]);
 t.push(["close live session blocked", await fails(fake.fetch(B + "/sessions/S-LIVE", { method: "DELETE" }))]);
 t.push(["listing allowed", await ok(fake.fetch(B + "/sessions"))]);
+t.push(["listing hides other accounts' sessions", await (async () => { const d: any = await (await fake.fetch(B + "/sessions")).json(); const ids = d.data.map((x: any) => x.id); return ids.includes("S-EXIST") && !ids.includes("S-LIVE"); })()]);
 t.push(["adopt listed own session", await ok(fake.fetch(B + "/sessions/S-EXIST/orders"))]);
 t.push(["still blocks live after listing", await fails(fake.fetch(B + "/sessions/S-LIVE/orders", { method: "POST" }))]);
 t.push(["unknown fx path blocked", await fails(fake.fetch(B + "/admin"))]);

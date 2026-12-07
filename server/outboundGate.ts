@@ -29,8 +29,13 @@ export function installOutboundGate(o: { env?: (k: string) => string; realFetch?
     if (method === "GET" && path === "/news/forex") return realFetch(input, init);
     if (method === "GET" && path === "/sessions") {
       const res = await realFetch(input, init);
-      try { const d = await res.clone().json(); learn(Array.isArray(d) ? d : Array.isArray(d?.data) ? d.data : []); } catch { /* listing only */ }
-      return res;
+      // Learn which sessions are an allowed account's, then hand the caller ONLY those: other accounts' sessions are invisible here,
+      // so nothing can adopt, probe or close one (the live engine's sessions included).
+      try {
+        const d = await res.clone().json(); const list: any[] = Array.isArray(d) ? d : Array.isArray(d?.data) ? d.data : [];
+        learn(list); const mine = list.filter((x) => allowedLogins.has(String(x?.login ?? x?.login_str ?? "")));
+        return Response.json(Array.isArray(d) ? mine : { ...d, data: mine }, { status: res.status });
+      } catch { return res; }
     }
     if (method === "POST" && path === "/sessions") {
       let login = "";
