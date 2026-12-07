@@ -32,7 +32,12 @@ let runner: ReturnType<typeof startRunner> | null = null;
 const gatedRun = async (name: string, req: any) => {
   if (!cfg.liveMode && !safeList.has(name))
     return { status: 503, headers: { "Content-Type": "application/json" }, body: Buffer.from(JSON.stringify({ error: `safe mode: function ${name} is not switched on`, safeMode: true })) };
-  return runner!.run(name, req);
+  const t0 = Date.now();
+  const out = await runner!.run(name, req);
+  const ms = Date.now() - t0;
+  // One log line for any call that is slow or failed - this is how a slow chart gets traced to the call behind it.
+  if (ms >= 1000 || out.status >= 400) console.log(`[fn] ${name} ${out.status} ${ms}ms`);
+  return out;
 };
 // Timed jobs: none run unless named in WORKFLOWS_ENABLED (comma list of workflow names, or "all").
 const enabledRaw = (process.env.WORKFLOWS_ENABLED || "").trim();
