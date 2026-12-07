@@ -57,6 +57,18 @@ const appUrl = (process.env.APP_URL || cfg.publicUrl).replace(/\/$/, "");
 const app: any = createApp({
   cfg, db: { query: (s, p) => pool.query(s, p) as any }, meta, rls,
   runFunction: gatedRun, integrations, webDir: process.env.WEB_DIR || path.join(root, "web/dist"),
+  checkOldLogin: process.env.OLD_LOGIN === "true" ? (() => {
+    // At most 8 tries per email per 10 minutes, so this cannot be used to hammer the old system or to guess passwords through it.
+    const tries = new Map<string, number[]>();
+    return async (email: string, password: string) => {
+      const now = Date.now(); const recent = (tries.get(email) || []).filter((t) => now - t < 600000);
+      if (recent.length >= 8) return false; recent.push(now); tries.set(email, recent);
+      try {
+        const r = await fetch(`https://base44.app/api/apps/${process.env.OLD_APP_ID || "6a74f2003f7b0b8c2e11b5c5"}/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }), signal: AbortSignal.timeout(8000) });
+        if (!r.ok) return false; const j: any = await r.json().catch(() => ({})); return !!j.access_token;
+      } catch { return false; }
+    };
+  })() : undefined,
   sendResetEmail: async (email, token) => { if (cfg.liveMode || process.env.ALLOW_EMAIL === "true" || process.env.RESET_EMAIL === "true") await integrations.sendEmail(email, "Reset your password", `Use this link to choose a new password. It works for one hour.\n\n${appUrl}/reset-password?token=${token}\n\nIf you did not ask for this, ignore this email.`); },
   hooks: { onChange: (e: string, t: string, row: any, old?: any) => { engine.onEntity(e, t as any, row, old); rt?.publish(e, t, row); }, onAuth: engine.onAuth },
 });

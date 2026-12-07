@@ -14,6 +14,8 @@ export type Deps = {
   runFunction?: (name: string, req: { method: string; headers: Record<string, string>; body: Buffer }) => Promise<{ status: number; headers: Record<string, string>; body: Buffer }>;
   integrations?: ReturnType<typeof createIntegrations>;
   sendResetEmail?: (email: string, token: string) => Promise<void>;
+  // Asks the member's old home (Base44) whether this email and password are right. Used only for members who have no password stored here yet.
+  checkOldLogin?: (email: string, password: string) => Promise<boolean>;
   webDir?: string;   // folder holding the built app screens; served from the same address as the data
   hooks?: { onChange?: (e: string, type: string, row: any, old?: any) => void; onAuth?: (event: "signup" | "login", user: { user_id: string; email: string }) => void };
 };
@@ -124,8 +126,20 @@ export function createApp(d: Deps) {
         if (rest[1] === "login") {
           const email = String(b.email || "").trim().toLowerCase();
           const { rows } = await d.db.query(`SELECT * FROM auth_credentials WHERE lower(email)=$1`, [email]);
-          if (!rows[0] || !checkPassword(String(b.password || ""), rows[0].password_hash)) return send(401, { error: "Invalid email or password", message: "Invalid email or password" });
-          const user = await svc.User.get(rows[0].user_id);
+          let cred = rows[0];
+          // A member who came over from Base44 and has not set a password here yet: let them in with the password they already have,
+          // checked once against the old system, then keep it here (scrambled) so the old system is never asked again for them.
+          if (d.checkOldLogin && b.password && (!cred || !cred.password_hash)) {
+            const known = await d.db.query(`SELECT id FROM e_user WHERE lower(data->>'email')=$1 LIMIT 1`, [email]);
+            if (known.rows[0] && await d.checkOldLogin(email, String(b.password))) {
+              const hash = hashPassword(String(b.password));
+              if (cred) await d.db.query(`UPDATE auth_credentials SET password_hash=$2, updated_date=now() WHERE user_id=$1 AND password_hash IS NULL`, [cred.user_id, hash]);
+              else await d.db.query(`INSERT INTO auth_credentials(user_id,email,password_hash) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`, [known.rows[0].id, email, hash]);
+              cred = { user_id: known.rows[0].id, password_hash: hash };
+            }
+          }
+          if (!cred || !checkPassword(String(b.password || ""), cred.password_hash)) return send(401, { error: "Invalid email or password", message: "Invalid email or password" });
+          const user = await svc.User.get(cred.user_id);
           d.hooks?.onAuth?.("login", { user_id: user.id, email });
           return send(200, { access_token: signToken({ sub: user.id }, d.cfg.jwtSecret, 60 * 60 * 24 * 30), user });
         }
