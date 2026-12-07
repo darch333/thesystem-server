@@ -18,6 +18,7 @@
     "symbolAvailability",
     "chartCatchup",
     "olderBars",
-    "relayStream"
+    "relayStream",
+    "barsBackfill"
   ]
 }

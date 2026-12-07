@@ -75,7 +75,7 @@
               "max_symbols": 12
             }
           },
-          "then": "trim_candles",
+          "then": "end",
           "x-base44": {
             "title": "Refresh the chart scope",
             "description": "Recent bars only, 12 instruments a run, rotating through the scope"
