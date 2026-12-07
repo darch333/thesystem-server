@@ -22,7 +22,8 @@
 
 const KEY = 'bg:units';
 const WINDOW_MS = 60_000;
-const UNITS_PER_MINUTE = 30;
+// 30 on Base44, whose database allows ~70 reads a minute. Our own server has no such limit: BACKGROUND_UNITS_PER_MINUTE raises it.
+const UNITS_PER_MINUTE = Math.max(1, Math.floor(Number(process.env.BACKGROUND_UNITS_PER_MINUTE) || 30));
 
 interface Window {
   window_start_ms: number;
