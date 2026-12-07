@@ -45,15 +45,16 @@ async function readState(base44: any) {
       { limit: 1, fields: ['payload'] },
     );
     const row = rowsOf(page)[0];
-    if (!row?.payload) return { phase: 'discover', offset: 0, cycle_started_at: null };
+    if (!row?.payload) return { phase: 'discover', offset: 0, cycle_started_at: null, fail_offset: -1 };
     const p = JSON.parse(String(row.payload));
     return {
       phase: p?.phase === 'timeframes' || p?.phase === 'done' ? p.phase : 'discover',
       offset: Number(p?.offset) || 0,
       cycle_started_at: p?.cycle_started_at || null,
+      fail_offset: Number.isFinite(Number(p?.fail_offset)) ? Number(p.fail_offset) : -1,
     };
   } catch {
-    return { phase: 'discover', offset: 0, cycle_started_at: null };
+    return { phase: 'discover', offset: 0, cycle_started_at: null, fail_offset: -1 };
   }
 }
 
@@ -211,6 +212,7 @@ export default async function (req: Request): Promise<Response> {
     let stopped: string | null = null;
     let phase = state.phase;
     let offset = state.offset;
+    let failOffset = -1;
 
     const testOne = async (t: BrokerTarget, mode: 'discover' | 'timeframes'): Promise<Verdict> => {
       const storedLast = await lastOf(t.broker);
@@ -229,6 +231,16 @@ export default async function (req: Request): Promise<Response> {
           await testOne(targets[offset], 'discover');
         } catch (e: any) {
           stopped = `session: ${String(e?.message || e).slice(0, 160)}`;
+          // The same instrument took the session down on two runs in a row (the broker drops the
+          // session on a few dead symbols): hide it and move on instead of looping on it forever.
+          if (state.fail_offset === offset) {
+            const t = targets[offset];
+            const c = classifyTarget(t);
+            report.push({ key: c.key, broker: String(t.broker), klass: c.klass, label: c.label, digits: t.digits, ok: false, timeframes: [], calls: 0, reason: 'broker drops the session when asked for this symbol' });
+            offset += 1; failOffset = -1; stopped = 'skipped_bad_symbol';
+          } else {
+            failOffset = offset;
+          }
           break;
         }
         offset += 1;
@@ -358,6 +370,7 @@ export default async function (req: Request): Promise<Response> {
     await writeState(base44, {
       phase,
       offset,
+      fail_offset: failOffset,
       cycle_started_at: state.cycle_started_at || new Date().toISOString(),
     });
 
