@@ -7,7 +7,7 @@ import { signToken } from "../server/auth.ts";
 const [email, fn, ...rest] = process.argv.slice(2);
 // The body is either one JSON argument, or plain words like  symbol=EURUSD slots=300  (easier to type in PowerShell).
 const bodyArg = !rest.length ? "" : rest[0].trim().startsWith("{") ? rest[0]
-  : JSON.stringify(Object.fromEntries(rest.map((kv) => { const i = kv.indexOf("="); const k = kv.slice(0, i), v = kv.slice(i + 1); if (k === "symbols") return [k, v.split(",").filter(Boolean)]; return [k, v !== "" && !isNaN(Number(v)) ? Number(v) : v === "true" ? true : v === "false" ? false : v]; })));
+  : JSON.stringify(Object.fromEntries(rest.map((kv) => { const i = kv.indexOf("="); const k = kv.slice(0, i), v = kv.slice(i + 1); if (k === "symbols" || k === "timeframes") return [k, v.split(",").filter(Boolean)]; return [k, v !== "" && !isNaN(Number(v)) ? Number(v) : v === "true" ? true : v === "false" ? false : v]; })));
 if (!email || !fn) { console.error("usage: call-fn.mts <member-email> <functionName> [json-body]"); process.exit(2); }
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
 const u = await pool.query(`SELECT id FROM e_user WHERE lower(data->>'email')=$1`, [email.trim().toLowerCase()]);
