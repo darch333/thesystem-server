@@ -9,6 +9,7 @@ import { startRunner } from "./runner.ts";
 import { createWorkflowEngine } from "./workflows.ts";
 import { attachRealtime } from "./realtime.ts";
 import { signToken } from "./auth.ts";
+import { createGoogle } from "./google.ts";
 import { createIntegrations } from "./integrations.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -57,6 +58,7 @@ const appUrl = (process.env.APP_URL || cfg.publicUrl).replace(/\/$/, "");
 const app: any = createApp({
   cfg, db: { query: (s, p) => pool.query(s, p) as any }, meta, rls,
   runFunction: gatedRun, integrations, webDir: process.env.WEB_DIR || path.join(root, "web/dist"),
+  google: process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && appUrl ? createGoogle({ clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET, appUrl, allowedOrigins: cfg.allowedOrigins, jwtSecret: cfg.jwtSecret }) : undefined,
   checkOldLogin: process.env.OLD_LOGIN === "true" ? (() => {
     // At most 8 tries per email per 10 minutes, so this cannot be used to hammer the old system or to guess passwords through it.
     const tries = new Map<string, number[]>();

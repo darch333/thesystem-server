@@ -8,6 +8,7 @@ import type { Config } from "./config.ts";
 import type { Actor } from "./rls.ts";
 import type { createIntegrations } from "./integrations.ts";
 import { createWebServer } from "./web.ts";
+import type { createGoogle } from "./google.ts";
 
 export type Deps = {
   cfg: Config; db: Db; meta: EntityMeta; rls: Record<string, any>;
@@ -16,6 +17,7 @@ export type Deps = {
   sendResetEmail?: (email: string, token: string) => Promise<void>;
   // Asks the member's old home (Base44) whether this email and password are right. Used only for members who have no password stored here yet.
   checkOldLogin?: (email: string, password: string) => Promise<boolean>;
+  google?: ReturnType<typeof createGoogle>;   // "Continue with Google", when it has been set up
   webDir?: string;   // folder holding the built app screens; served from the same address as the data
   hooks?: { onChange?: (e: string, type: string, row: any, old?: any) => void; onAuth?: (event: "signup" | "login", user: { user_id: string; email: string }) => void };
 };
@@ -69,6 +71,21 @@ export function createApp(d: Deps) {
         return f.stream!.pipe(res) && undefined;
       }
       if (url.pathname.startsWith("/api/app-logs/")) { await readBody(req); return send(200, {}); } // page-visit pings: nothing is kept
+      // ---- Continue with Google (the app's own library sends the browser to /api/apps/auth/login) ----
+      if (d.google && req.method === "GET" && (url.pathname === "/api/apps/auth/login" || url.pathname === "/api/apps/auth/google/callback")) {
+        const go = (to: string, cookies: string[] = []) => { res.statusCode = 302; res.setHeader("Location", to); res.setHeader("Cache-Control", "no-store"); if (cookies.length) res.setHeader("Set-Cookie", cookies); res.end(); };
+        if (url.pathname === "/api/apps/auth/login") { const r: any = d.google.start(url.searchParams.get("from_url")); return go(r.redirect, r.cookie ? [r.cookie] : []); }
+        const r: any = await d.google.callback(url.searchParams, req.headers.cookie);
+        if (r.failed) return go(r.redirect, [r.clear]);
+        const svcG = makeEntities(d.db, d.meta, rls, { service: true }, d.hooks);
+        const known = await d.db.query(`SELECT id FROM e_user WHERE lower(data->>'email')=$1 LIMIT 1`, [r.email]);
+        let uid = known.rows[0]?.id as string | undefined;
+        if (!uid && d.cfg.allowRegister) uid = (await svcG.User.create({ email: r.email, full_name: r.name || r.email.split("@")[0], role: "user" })).id;
+        if (!uid) return go(`${new URL(r.from).origin}/login?google_error=not_a_member`, [r.clear]);
+        d.hooks?.onAuth?.("login", { user_id: uid, email: r.email });
+        const back = new URL(r.from); back.searchParams.set("access_token", signToken({ sub: uid }, d.cfg.jwtSecret, 60 * 60 * 24 * 30));
+        return go(back.toString(), [r.clear]);
+      }
       const m = url.pathname.match(/^\/api\/apps\/([^/]+)\/(.*)$/);
       if (!m) {
         if (!url.pathname.startsWith("/api/") && web?.serve(req, res)) return;     // the app's screens
@@ -83,7 +100,7 @@ export function createApp(d: Deps) {
       // ---- what the screens ask before anyone has signed in ----
       if (m[1] === "public") {
         if (rest[1] === "public-settings") return send(200, { id: rest[3] || d.cfg.appId, public_settings: {} });
-        if (rest[0] === "login-info") return send(200, { name: "The System", auth_config: { mfa_policy: "none", enable_username_password: true, enable_google_login: false } });
+        if (rest[0] === "login-info") return send(200, { name: "The System", auth_config: { mfa_policy: "none", enable_username_password: true, enable_google_login: !!d.google } });
         return send(404, { error: "not found" });
       }
       if (rest[0] === "analytics") return send(200, {});                            // usage pings: nothing is kept
