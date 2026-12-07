@@ -71,6 +71,13 @@ export function createApp(d: Deps) {
         return f.stream!.pipe(res) && undefined;
       }
       if (url.pathname.startsWith("/api/app-logs/")) { await readBody(req); return send(200, {}); } // page-visit pings: nothing is kept
+      // ---- Log out: the app's library sends the browser here, then back to the page it came from ----
+      if (req.method === "GET" && url.pathname === "/api/apps/auth/logout") {
+        const base = (d.cfg.publicUrl || `http://${req.headers.host || "localhost"}`).replace(/\/$/, "");
+        let to = `${base}/`;
+        try { const u = new URL(url.searchParams.get("from_url") || "/", base); if (u.origin === new URL(base).origin || d.cfg.allowedOrigins.includes(u.origin)) to = u.toString(); } catch { /* keep the home page */ }
+        res.statusCode = 302; res.setHeader("Location", to); res.setHeader("Cache-Control", "no-store"); return res.end();
+      }
       // ---- Continue with Google (the app's own library sends the browser to /api/apps/auth/login) ----
       if (d.google && req.method === "GET" && (url.pathname === "/api/apps/auth/login" || url.pathname === "/api/apps/auth/google/callback")) {
         const go = (to: string, cookies: string[] = []) => { res.statusCode = 302; res.setHeader("Location", to); res.setHeader("Cache-Control", "no-store"); if (cookies.length) res.setHeader("Set-Cookie", cookies); res.end(); };

@@ -59,5 +59,9 @@ t("a return link to another site is ignored: token goes only to this app", evl.o
 
 const f = await get(`/api/apps/auth/google/callback?error=access_denied&state=${(await begin("/")).state}`, "");
 t("cancelling at Google lands back on the login page", new URL(f.headers.get("location")!).pathname === "/login");
+const lo = await get(`/api/apps/auth/logout?from_url=${encodeURIComponent("https://app.example.com/login")}`);
+t("logout sends the browser back to where it came from", lo.status === 302 && lo.headers.get("location") === "https://app.example.com/login", lo.headers.get("location"));
+const lo2 = await get(`/api/apps/auth/logout?from_url=${encodeURIComponent("https://evil.example.net/")}`);
+t("logout never sends the browser to another site", lo2.headers.get("location") === "https://app.example.com/", lo2.headers.get("location"));
 const info: any = await (await fetch(`${base}/api/apps/public/prod/login-info`)).json().catch(() => ({}));
 srv.close(); console.log(bad ? `${bad} FAILED` : "all passed"); process.exit(bad ? 1 : 0);
