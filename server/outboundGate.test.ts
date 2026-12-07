@@ -10,7 +10,7 @@ const real: typeof fetch = async (i: any, init?: any) => {
 const env: Record<string, string> = { FX_ALLOWED_LOGINS: "111,222" };
 installOutboundGate({ env: (k) => env[k] ?? "", realFetch: real, target: fake });
 const B = "https://fxrelayer.com:8443";
-const fails = async (p: Promise<unknown>) => { try { await p; return false; } catch (e: any) { return !!e.safeMode; } };
+const fails = async (p: Promise<unknown>) => { try { const r: any = await p; return r?.status === 404 && r.headers.get("x-safe-mode") === "blocked"; } catch (e: any) { return !!e.safeMode; } };
 const ok = async (p: Promise<unknown>) => { try { await p; return true; } catch { return false; } };
 const t: [string, boolean][] = [];
 t.push(["news allowed", await ok(fake.fetch(B + "/news/forex"))]);

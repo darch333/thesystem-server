@@ -12,6 +12,8 @@ export function installOutboundGate(o: { env?: (k: string) => string; realFetch?
   const allowedLogins = new Set(env("FX_ALLOWED_LOGINS").split(",").map((s) => s.trim()).filter(Boolean));
   const allowedSessions = new Set<string>();
   let lastRefresh = 0;
+  const seenBlocked = new Map<string, number>();
+  const logBlocked = (what: string) => { const k = what.replace(/\/sessions\/[^/]+/, "/sessions/…"); if (Date.now() - (seenBlocked.get(k) ?? 0) > 60000) { seenBlocked.set(k, Date.now()); console.log(`[gate] not forwarded: ${k}`); } };
   const realFetch: Fetch = o.realFetch ?? target.fetch.bind(target);
   const loopback = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
   const refuse = (what: string) => Object.assign(new Error(`safe mode: ${what} is blocked`), { safeMode: true });
@@ -45,7 +47,10 @@ export function installOutboundGate(o: { env?: (k: string) => string; realFetch?
       try { const r = await realFetch(`${url.origin}/sessions`, { headers: { Authorization: `Bearer ${env("FXRELAYER_API_KEY")}`, Accept: "application/json" }, signal: AbortSignal.timeout(15000) }); const d = await r.json(); learn(Array.isArray(d) ? d : Array.isArray(d?.data) ? d.data : []); } catch { /* stays blocked */ }
     }
     if (m && allowedSessions.has(decodeURIComponent(m[1]))) return realFetch(input, init);
-    throw refuse(`${method} ${path || "/"} on FXRelayer (not an allowed account's session)`);
+    // Not an allowed account's session. It is NOT forwarded; the caller is told "that session does not exist", which is the answer the
+    // existing code already knows how to handle (it drops the id and, for an allowed login, opens a fresh session).
+    if (m) { logBlocked(`${method} ${path}`); return Response.json({ ok: false, error: { code: "session_not_found", message: "Session does not exist or expired (safe mode: not an allowed account's session)" } }, { status: 404, headers: { "x-safe-mode": "blocked" } }); }
+    throw refuse(`${method} ${path || "/"} on FXRelayer`);
   };
 
   const RealWS = target.WebSocket;
