@@ -15,7 +15,7 @@ export function loadConfig(env = process.env): Config {
     liveMode: env.LIVE_MODE === "true",
     allowRegister: env.LIVE_MODE === "true" || env.ALLOW_REGISTER === "true",
     allowedOrigins: (env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean),
-    publicUrl: env.PUBLIC_URL || "",
+    publicUrl: env.PUBLIC_URL || (env.PUBLIC_HOST ? `https://${env.PUBLIC_HOST}` : ""),
   };
 }
 /** Every outbound action (broker, Telegram, push, email) must pass through this gate. */
