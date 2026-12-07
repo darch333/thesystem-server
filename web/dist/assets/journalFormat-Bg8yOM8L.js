@@ -1,1 +1,0 @@
-import{t as o}from"./AutoCopier-BflM-GLP.js";const m=(e,r="",t=!1,n)=>e==null||e===""?"—":o(e,r,{signed:t,decimals:n===!1?0:null}),f=(e,r=2)=>`${(Number(e)||0).toFixed(r)}%`,i=e=>`${Number(e)>0?"+":""}${Number(e).toFixed(2)}R`;export{m,f as p,i as r};

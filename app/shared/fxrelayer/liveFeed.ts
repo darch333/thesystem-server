@@ -798,7 +798,10 @@ export async function pollLiveFeed(base44: any, opts: PollOptions = {}): Promise
         // and now is healed the same way. Both are throttled per series.
         let healed: Candle[] | null = null;
         let catchup = false;
-        const pullsAllowed = Date.now() - runStartedAt < PULL_BUDGET_MS;
+        // A member's read (persist === false) never pulls bars from the broker: the broker answers one request at a
+        // time, so a board of members' reads queued behind each other for minutes. Their reads serve the stored
+        // series and the stream's quotes; the scheduled refresh and the stream keep the stored series current.
+        const pullsAllowed = opts.persist !== false && Date.now() - runStartedAt < PULL_BUDGET_MS;
         const pullDeadline = Math.min(Date.now() + 60 * 1000, runStartedAt + RUN_BUDGET_MS);
         // How many whole slots the broker bar trail is behind the live quote.
         // A hole of a handful of slots is healed with a small recent pull;
