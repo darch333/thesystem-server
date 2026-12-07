@@ -13,6 +13,8 @@
     "tradeAccounts",
     "quoteCache",
     "fxLiveFeed",
-    "brokerChart"
+    "brokerChart",
+    "fxSymbols",
+    "symbolAvailability"
   ]
 }
