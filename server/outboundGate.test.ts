@@ -29,6 +29,22 @@ t.push(["adopt listed own session", await ok(fake.fetch(B + "/sessions/S-EXIST/o
 t.push(["still blocks live after listing", await fails(fake.fetch(B + "/sessions/S-LIVE/orders", { method: "POST" }))]);
 t.push(["unknown fx path blocked", await fails(fake.fetch(B + "/admin"))]);
 t.push(["websocket to relay blocked", await (async () => { try { new fake.WebSocket("wss://fxrelayer.com:8443/stream"); return false; } catch (e: any) { return !!e.safeMode; } })()]);
+// The price stream: allowed only as an upgrade, and only for an allowed account's session (checked on the subscribe message)
+const sent: string[] = [];
+class FakeStreamWS { l: Record<string, any[]> = {}; constructor(public u: string, public o: any) { setTimeout(() => (this.l.open || []).forEach((f) => f({})), 0); } addEventListener(t: string, f: any) { (this.l[t] ||= []).push(f); } send(d: string) { sent.push(d); } close() {} }
+const fake3: any = { fetch: null, WebSocket: class {} };
+installOutboundGate({ env: (k) => env[k] ?? "", realFetch: real, target: fake3, wsCtor: FakeStreamWS });
+const UP = { headers: { Upgrade: "websocket", Connection: "Upgrade", Authorization: "Bearer k", "Sec-WebSocket-Protocol": "fxrelayer.v1" } };
+t.push(["stream without upgrade blocked", await fails(fake3.fetch(B + "/stream"))]);
+await fake3.fetch(B + "/sessions", { method: "POST", body: JSON.stringify({ login: "111" }) });
+const sr: any = await fake3.fetch(B + "/stream", UP);
+t.push(["stream opens as an upgrade", !!sr.webSocket]);
+sr.webSocket.send(JSON.stringify({ type: "subscribe", session_id: "S-DEMO", symbols: ["EURUSD"] }));
+t.push(["stream subscribe for allowed session sent", sent.length === 1]);
+t.push(["stream subscribe for someone else's session refused", await (async () => { try { sr.webSocket.send(JSON.stringify({ type: "subscribe", session_id: "S-LIVE" })); return false; } catch (e: any) { return !!e.safeMode && sent.length === 1; } })()]);
+const fake4: any = { fetch: null, WebSocket: class {} };
+installOutboundGate({ env: () => "", realFetch: real, target: fake4, wsCtor: FakeStreamWS });
+t.push(["stream blocked when no account is allowed", await fails(fake4.fetch(B + "/stream", UP))]);
 // A fresh process (no earlier listing) must still recognise an allowed account's older session, and still refuse everyone else's
 const fake2: any = { fetch: null, WebSocket: class {} };
 installOutboundGate({ env: (k) => env[k] ?? "", realFetch: real, target: fake2 });

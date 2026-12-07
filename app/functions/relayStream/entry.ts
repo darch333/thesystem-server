@@ -26,13 +26,14 @@ import { isMarketClosedAt } from '../../shared/market/hours.ts';
 
 const STATUS_KEY = 'relay';
 const DEFAULT_HOLD_MS = 240 * 1000; // 4 minutes, inside the 5-minute limit
-const MAX_HOLD_MS = 270 * 1000;
+// 270 s on Base44 (5-minute function limit); our own server has no such limit, so RELAY_MAX_HOLD_MS can lift it.
+const MAX_HOLD_MS = Math.max(270, Number(process.env.RELAY_MAX_HOLD_S) || 270) * 1000;
 const MIN_HOLD_MS = 10 * 1000;
 const STATUS_WRITE_MS = 5 * 1000;
 // Each flush is one shared-cache write, and the platform pushes every write to
 // the open tabs — so this interval IS the tick the members see. Kept short so a
 // price reaches the chart about a second after the broker prints it.
-const FLUSH_MS = 1200;
+const FLUSH_MS = Math.max(200, Number(process.env.RELAY_FLUSH_MS) || 1200);
 const FLUSH_MAX_SYMBOLS = 8;
 const STALE_MS = 90 * 1000; // no message for this long = the stream is stale (runs hold 4 of every 5 minutes)
 const BACKOFF_BASE_MS = 1000;

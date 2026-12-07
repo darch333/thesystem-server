@@ -13,7 +13,8 @@
         "stream_quotes": {
           "call": "invoke_backend_function",
           "with": {
-            "function_name": "relayStream"
+            "function_name": "relayStream",
+            "args": { "hold_ms": 298000 }
           },
           "then": "end",
           "x-base44": {

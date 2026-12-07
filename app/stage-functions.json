@@ -17,6 +17,7 @@
     "fxSymbols",
     "symbolAvailability",
     "chartCatchup",
-    "olderBars"
+    "olderBars",
+    "relayStream"
   ]
 }

@@ -2,10 +2,11 @@
 //  - Nothing leaves except to this server itself and to FXRelayer.
 //  - FXRelayer: the news feed is open; a session may be opened, read or closed ONLY for a broker login named in FX_ALLOWED_LOGINS
 //    (comma list). Sessions that belong to anyone else (including the live Base44 engine's) can be listed but never touched.
-//  - Live sockets (WebSocket) are blocked except to this server.
+//  - Live sockets (WebSocket) are blocked except to this server and the FXRelayer price stream (read-only quotes), which may only be
+//    subscribed for an allowed account's session.
 // Off entirely when LIVE_MODE=true. Telegram, email, push and every other host are refused while it is on.
 type Fetch = typeof fetch;
-export function installOutboundGate(o: { env?: (k: string) => string; realFetch?: Fetch; target?: any } = {}) {
+export function installOutboundGate(o: { env?: (k: string) => string; realFetch?: Fetch; target?: any; wsCtor?: any } = {}) {
   const env = o.env ?? ((k: string) => Deno.env.get(k) ?? "");
   const target = o.target ?? globalThis;
   if (env("LIVE_MODE") === "true") return { active: false } as const;
@@ -15,6 +16,7 @@ export function installOutboundGate(o: { env?: (k: string) => string; realFetch?
   const seenBlocked = new Map<string, number>();
   const logBlocked = (what: string) => { const k = what.replace(/\/sessions\/[^/]+/, "/sessions/…"); if (Date.now() - (seenBlocked.get(k) ?? 0) > 60000) { seenBlocked.set(k, Date.now()); console.log(`[gate] not forwarded: ${k}`); } };
   const realFetch: Fetch = o.realFetch ?? target.fetch.bind(target);
+  const StreamWS: any = o.wsCtor ?? target.WebSocket;
   const loopback = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
   const refuse = (what: string) => Object.assign(new Error(`safe mode: ${what} is blocked`), { safeMode: true });
   const learn = (list: any[]) => { for (const s of list) { const login = String(s?.login ?? s?.login_str ?? ""); if (s?.id && allowedLogins.has(login)) allowedSessions.add(String(s.id)); } };
@@ -44,6 +46,27 @@ export function installOutboundGate(o: { env?: (k: string) => string; realFetch?
       const res = await realFetch(input, init);
       try { const d = await res.clone().json(); const id = d?.data?.session_id || d?.session_id; if (id) allowedSessions.add(String(id)); } catch { /* nothing to learn */ }
       return res;
+    }
+    if (method === "GET" && path === "/stream") {
+      // The live price stream: read-only quotes, opened as a real WebSocket and handed back the way the platform's own runtime does
+      // (response.webSocket). It may only be subscribed for an allowed account's session - checked on the subscribe message itself.
+      const h = new Headers(init?.headers ?? req?.headers);
+      if (!allowedLogins.size || (h.get("upgrade") || "").toLowerCase() !== "websocket" || !StreamWS) throw refuse("the price stream");
+      const headers: Record<string, string> = {}; h.forEach((v, k) => { if (!["upgrade", "connection", "sec-websocket-protocol", "host"].includes(k.toLowerCase())) headers[k] = v; });
+      const proto = h.get("sec-websocket-protocol") || undefined;
+      const ws = new StreamWS(url.href.replace(/^http/i, "ws"), { protocols: proto ? [proto] : [], headers });
+      await new Promise<void>((ok, bad) => { ws.addEventListener("open", () => ok(), { once: true }); ws.addEventListener("error", (e: any) => bad(new Error(`stream handshake failed: ${String(e?.message || "socket error").slice(0, 100)}`)), { once: true }); });
+      const bridge = {
+        accept() {},
+        addEventListener: (t: string, f: any) => ws.addEventListener(t, f),
+        close: (c?: number, r?: string) => ws.close(c, r),
+        send(data: any) {
+          let sid = ""; try { const m = JSON.parse(String(data)); if (m?.type === "subscribe") sid = String(m.session_id ?? ""); } catch { /* not a subscribe */ }
+          if (sid && !allowedSessions.has(sid)) { logBlocked("stream subscribe for a session that is not an allowed account's"); try { ws.close(1008, "safe mode"); } catch { /* closed */ } throw refuse("a stream subscription for an account that is not on the allowed list"); }
+          ws.send(data);
+        },
+      };
+      const out: any = new Response(null, { status: 200 }); out.webSocket = bridge; return out;
     }
     const m = path.match(/^\/sessions\/([^/]+)(\/.*)?$/);
     if (m && !allowedSessions.has(decodeURIComponent(m[1])) && allowedLogins.size && Date.now() - lastRefresh > 15000) {

@@ -8,6 +8,7 @@ import { loadConfig } from "./config.ts";
 import { startRunner } from "./runner.ts";
 import { createWorkflowEngine } from "./workflows.ts";
 import { attachRealtime } from "./realtime.ts";
+import { signToken } from "./auth.ts";
 import { createIntegrations } from "./integrations.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -41,7 +42,15 @@ const gatedRun = async (name: string, req: any) => {
 };
 // Timed jobs: none run unless named in WORKFLOWS_ENABLED (comma list of workflow names, or "all").
 const enabledRaw = (process.env.WORKFLOWS_ENABLED || "").trim();
-const engine = createWorkflowEngine({ dir: path.join(root, "app/workflows"), run: gatedRun, enabled: enabledRaw === "all" ? "all" : enabledRaw.split(",").map((s) => s.trim()).filter(Boolean) });
+// Timed jobs run as the app's owner (its oldest admin), the way they did on Base44 - several functions check that an admin is calling.
+const ownerRun = async (name: string, req: any) => {
+  try {
+    const { rows } = await pool.query(`SELECT id FROM e_user WHERE data->>'role'='admin' ORDER BY created_date ASC LIMIT 1`);
+    if (rows[0]) req = { ...req, headers: { ...req.headers, authorization: `Bearer ${signToken({ sub: rows[0].id }, cfg.jwtSecret, 600)}` } };
+  } catch { /* runs as the service identity */ }
+  return gatedRun(name, req);
+};
+const engine = createWorkflowEngine({ dir: path.join(root, "app/workflows"), run: ownerRun, enabled: enabledRaw === "all" ? "all" : enabledRaw.split(",").map((s) => s.trim()).filter(Boolean) });
 let rt: ReturnType<typeof attachRealtime> | null = null;
 const integrations = createIntegrations({ cfg, filesDir: process.env.FILES_DIR || "/var/lib/thesystem/files", env: process.env });
 const appUrl = (process.env.APP_URL || cfg.publicUrl).replace(/\/$/, "");
