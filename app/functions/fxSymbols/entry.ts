@@ -52,7 +52,8 @@ function klassFor(name: string): string {
 function internalFor(name: string): string {
   const n = name.toUpperCase();
   for (const [internal, brokerPrefix] of BOARD_INTERNALS) {
-    if (n === brokerPrefix || n.startsWith(brokerPrefix + '.') || n.startsWith(brokerPrefix + '#')) return internal;
+    // '+' is this broker's suffix on the plain index contract (NAS100+); NAS100ft+ is a different contract and is left alone.
+    if (n === brokerPrefix || n.startsWith(brokerPrefix + '.') || n.startsWith(brokerPrefix + '#') || n === brokerPrefix + '+') return internal;
   }
   return '';
 }
