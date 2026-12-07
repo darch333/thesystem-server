@@ -111,6 +111,8 @@ export async function brokerWindow(
     true_to: Math.floor(to / 1000),
     max_pages: opts.pages ?? 2,
     page_timeout_ms: opts.timeoutMs ?? 8000,
+    // A member is waiting on this read: it goes ahead of the scheduled refresh's background pulls in the session's queue.
+    priority: true,
   }));
 
   // AN EMPTY ANSWER IS ASKED AGAIN, ONCE — for every window, not just the live

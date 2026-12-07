@@ -106,6 +106,7 @@ export default async function (req: Request): Promise<Response> {
       from: trueSecToBrokerSec(fromSec),
       to: trueSecToBrokerSec(toSec),
       max_pages: PAGES_PER_CALL,
+      priority: true,   // a member scrolling back is waiting: ahead of the scheduled background pulls
     });
 
     if (!res.bars.length) {

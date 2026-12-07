@@ -114,6 +114,7 @@ export default async function (req: Request): Promise<Response> {
       true_to: toSec,
       max_pages: MAX_PAGES,
       deadline: Date.now() + DEADLINE_MS,
+      priority: true,   // a member's chart is waiting: ahead of the scheduled background pulls
     });
     // A pull that produced nothing is a refusal, not an empty series: nothing
     // is written, so a temporary broker hiccup can never look like "no data".
