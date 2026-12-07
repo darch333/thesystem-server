@@ -145,6 +145,9 @@ export default async function (req: Request): Promise<Response> {
     const byKlass: Record<string, number> = {};
     for (const r of [...toCreate, ...toUpdate]) byKlass[r.klass] = (byKlass[r.klass] || 0) + 1;
 
+    // The stored universe snapshot is built from this list: empty it so the next read rebuilds it from the fresh names
+    // (it would otherwise keep serving the old names for up to ten minutes).
+    await base44.asServiceRole.entities.RuntimeCache.upsert([{ key: 'universe', payload: '{}', saved_at: new Date(0).toISOString() }], { key: 'key' }).catch(() => null);
     return Response.json({ ok: true, total: entries.length, new: toCreate.length, updated: toUpdate.length, by_klass: byKlass, pages, raw_shape: rawShape });
   } catch (error: any) {
     return Response.json({ error: String(error?.message || error).slice(0, 300) }, { status: 500 });
