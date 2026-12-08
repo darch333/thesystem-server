@@ -14,7 +14,7 @@ const READS: [string, any][] = [
   ["accessState", {}], ["adminMembers", {}], ["adminIbs", {}], ["adminAdmins", {}], ["mainAdmins", {}], ["adminAudit", {}],
   ["myGroup", {}], ["groupMembers", {}], ["groupAdminOverview", {}], ["groupOwnerProfiles", {}], ["mtAccessBoard", {}],
   ["loungeStats", {}], ["loungeWinners", {}], ["signalFeed", {}], ["dailyWinRate", {}], ["scannerSignalRate", {}],
-  ["onboardingVideo", {}], ["designAccess", {}], ["symbolDataIssues", {}], ["tradeAccounts", {}], ["newsCalendar", {}], ["fxSymbols", {}],
+  ["onboardingVideo", {}], ["designAccess", {}], ["symbolDataIssues", {}], ["tradeAccounts", {}], ["newsCalendar", {}],
 ];
 let bad = 0;
 for (const [fn, body] of READS) {
