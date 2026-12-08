@@ -26,6 +26,8 @@
     "setTargetTp",
     "setBreakeven",
     "closeFxRelayerPosition",
-    "telegramWebhook"
+    "telegramWebhook",
+    "explainSignal",
+    "jaredChat"
   ]
 }
