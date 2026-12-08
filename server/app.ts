@@ -1,3 +1,4 @@
+import fs from "node:fs";
 // The web layer. It answers the same addresses the Base44 library calls, so the app's screens and
 // backend functions run unchanged once they point at this server.
 import http from "node:http";
@@ -67,7 +68,20 @@ export function createApp(d: Deps) {
       if (url.pathname.startsWith("/files/") && d.integrations) {
         const f = d.integrations.serve(url.pathname, url.searchParams);
         if (f.status !== 200) return send(f.status, { error: "not available" });
-        res.statusCode = 200; res.setHeader("Content-Type", f.type!); res.setHeader("Content-Length", String(f.size)); res.setHeader("X-Content-Type-Options", "nosniff"); res.setHeader("Cache-Control", "private, max-age=300");
+        res.setHeader("Content-Type", f.type!); res.setHeader("X-Content-Type-Options", "nosniff"); res.setHeader("Accept-Ranges", "bytes");
+        // Public files have names that never change content, so browsers may keep them; private ones are short-lived.
+        res.setHeader("Cache-Control", f.kind === "public" ? "public, max-age=2592000" : "private, max-age=300");
+        // Phones will not play or seek a video unless the server answers byte-range requests.
+        const rg = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ""));
+        if (rg && f.size! > 0 && (rg[1] || rg[2])) {
+          let start = rg[1] ? Number(rg[1]) : Math.max(0, f.size! - Number(rg[2])); let end = rg[1] && rg[2] ? Number(rg[2]) : f.size! - 1;
+          end = Math.min(end, f.size! - 1);
+          if (start > end || start >= f.size!) { f.stream!.destroy(); res.statusCode = 416; res.setHeader("Content-Range", `bytes */${f.size}`); return res.end(); }
+          f.stream!.destroy();
+          res.statusCode = 206; res.setHeader("Content-Range", `bytes ${start}-${end}/${f.size}`); res.setHeader("Content-Length", String(end - start + 1));
+          return fs.createReadStream(f.file!, { start, end }).pipe(res) && undefined;
+        }
+        res.statusCode = 200; res.setHeader("Content-Length", String(f.size));
         return f.stream!.pipe(res) && undefined;
       }
       if (url.pathname.startsWith("/api/app-logs/")) { await readBody(req); return send(200, {}); } // page-visit pings: nothing is kept

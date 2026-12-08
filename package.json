@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "tsx server/main.ts",
-    "test": "tsx server/store.test.mts && tsx server/e2e.test.mts && tsx server/oldlogin.test.mts && tsx server/google.test.mts && tsx server/workflows.test.mts && tsx server/realtime.test.mts && tsx server/integrations.test.mts && tsx server/web.test.mts"
+    "test": "tsx server/store.test.mts && tsx server/e2e.test.mts && tsx server/oldlogin.test.mts && tsx server/google.test.mts && tsx server/files.test.mts && tsx server/workflows.test.mts && tsx server/realtime.test.mts && tsx server/integrations.test.mts && tsx server/web.test.mts"
   },
   "dependencies": {
     "croner": "^9.1.0",

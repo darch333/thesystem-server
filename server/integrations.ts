@@ -78,7 +78,7 @@ export function createIntegrations(o: IntegrationEnv) {
   }
 
   /** GET /files/... : public files freely, private files only with a valid, unexpired signature. */
-  function serve(pathname: string, query: URLSearchParams): { status: number; type?: string; stream?: fs.ReadStream; size?: number } {
+  function serve(pathname: string, query: URLSearchParams): { status: number; type?: string; stream?: fs.ReadStream; size?: number; file?: string; kind?: string } {
     const m = pathname.match(/^\/files\/(public|private)\/([A-Za-z0-9._-]+)$/); if (!m) return { status: 404 };
     const [, kind, nm] = m; const file = path.join(kind === "public" ? pub : priv, safeName(nm));
     if (kind === "private") {
@@ -86,7 +86,7 @@ export function createIntegrations(o: IntegrationEnv) {
       if (!exp || exp < Date.now() / 1000 || sig.length !== want.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return { status: 403 };
     }
     if (!fs.existsSync(file)) return { status: 404 };
-    return { status: 200, type: MIME[extOf(nm)] || "application/octet-stream", stream: fs.createReadStream(file), size: fs.statSync(file).size };
+    return { status: 200, type: MIME[extOf(nm)] || "application/octet-stream", stream: fs.createReadStream(file), size: fs.statSync(file).size, file, kind };
   }
   return { handle, serve, sendEmail };
 }

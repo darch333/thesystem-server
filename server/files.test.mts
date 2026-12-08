@@ -1,0 +1,26 @@
+// Files are served with byte ranges (phones need this for video) and public files can be cached.
+import { PGlite } from "@electric-sql/pglite";
+import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import http from "node:http";
+import { createApp } from "./app.ts";
+import { createIntegrations } from "./integrations.ts";
+const meta = JSON.parse(fs.readFileSync("db/entities.json", "utf8")); const rls = JSON.parse(fs.readFileSync("db/rls.json", "utf8"));
+const pg = new PGlite(); await pg.exec(fs.readFileSync("db/schema.sql", "utf8")); await pg.exec(fs.readFileSync("db/auth.sql", "utf8"));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "files-")); fs.mkdirSync(path.join(dir, "public"), { recursive: true });
+fs.writeFileSync(path.join(dir, "public", "clip.mp4"), Buffer.from("0123456789abcdefghij"));
+const cfg: any = { port: 0, appId: "thesystem", jwtSecret: "x", databaseUrl: "", liveMode: false, allowRegister: false, allowedOrigins: [], publicUrl: "" };
+const integrations = createIntegrations({ cfg, filesDir: dir, env: {} });
+const app: any = createApp({ cfg, db: { query: (s: string, p: any) => pg.query(s, p) as any }, meta, rls, runFunction: async () => ({}), integrations });
+const srv = http.createServer(app.handler); await new Promise<void>((r) => srv.listen(0, "127.0.0.1", () => r()));
+const base = `http://127.0.0.1:${(srv.address() as any).port}`;
+let bad = 0; const t = (n: string, ok: boolean, x?: any) => { if (!ok) bad++; console.log(ok ? "ok  " : "FAIL", n, ok ? "" : JSON.stringify(x)); };
+const whole = await fetch(`${base}/files/public/clip.mp4`);
+t("whole file", whole.status === 200 && (await whole.text()) === "0123456789abcdefghij" && whole.headers.get("accept-ranges") === "bytes" && /public/.test(whole.headers.get("cache-control") || ""));
+const part = await fetch(`${base}/files/public/clip.mp4`, { headers: { Range: "bytes=5-9" } });
+t("a middle range", part.status === 206 && (await part.text()) === "56789" && part.headers.get("content-range") === "bytes 5-9/20");
+const open = await fetch(`${base}/files/public/clip.mp4`, { headers: { Range: "bytes=15-" } });
+t("an open-ended range", open.status === 206 && (await open.text()) === "fghij");
+const last = await fetch(`${base}/files/public/clip.mp4`, { headers: { Range: "bytes=-3" } });
+t("the last bytes", last.status === 206 && (await last.text()) === "hij");
+const out = await fetch(`${base}/files/public/clip.mp4`, { headers: { Range: "bytes=50-60" } });
+t("a range past the end is refused", out.status === 416);
+srv.close(); console.log(bad ? `${bad} FAILED` : "all passed"); process.exit(bad ? 1 : 0);
