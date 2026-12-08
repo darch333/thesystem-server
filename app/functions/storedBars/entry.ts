@@ -11,6 +11,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { readStoredSeries } from '../../shared/market/readSeries.ts';
 import { isUtcSessionSymbol } from '../../shared/market/timeframes.ts';
 import { seedBrokerClockOffset } from '../../shared/fxrelayer/clock.ts';
+import brokerChart from '../brokerChart/entry.ts';
 // Read-path rebuild marker v2: UTC-session series (BTCEUR, BNBUSD, NAS100ft.r,
 // ABBV.24H, ABBVIE, XAUEUR) serve epoch-aligned H4/D1 broker bars, accepted on
 // either grid by the shared read.
@@ -37,6 +38,23 @@ export default async function (req: Request): Promise<Response> {
     // current one, so a bar re-read under today's clock is never served beside
     // the copy written under the old one. Cached on the quote row: one small
     // read, and the reader's own guard is synchronous.
+    // THE CHART OPENS ON THE BROKER'S OWN BARS, NOT THE COPY IMPORTED FROM THE OLD APP. The stored copy was written under another
+    // broker clock and session, so it drew a different chart for a second before the broker's bars replaced it, and its joins did not
+    // line up. The newest window now comes straight from the broker (one cached read, one clock); the stored copy is only the fallback
+    // when the broker gives nothing.
+    if (body?.stored_only !== true) {
+      try {
+        const sub = new Request(req.url, { method: 'POST', headers: req.headers, body: JSON.stringify({ mode: 'history', symbol, timeframe, slots: Math.min(limit, 1500) }) });
+        const out: any = await (await brokerChart(sub)).json().catch(() => null);
+        if (out?.ok && Array.isArray(out.bars) && out.bars.length) {
+          return Response.json({
+            ok: true, symbol, timeframe, bars: out.bars, total_stored: out.bars.length,
+            first_bar: new Date(out.bars[0][0]).toISOString(), last_bar_ms: out.last_bar_ms ?? out.bars[out.bars.length - 1][0],
+            deep_done: false, utc_session: isUtcSessionSymbol(symbol), off_grid: 0, source: 'broker',
+          });
+        }
+      } catch (e: any) { console.log('[storedBars] broker read failed, using stored copy:', String(e?.message || e).slice(0, 120)); }
+    }
     await seedBrokerClockOffset(base44);
     const { candles, total, deepDone, offGrid } = await readStoredSeries(base44, symbol, timeframe, { limitBars: limit });
     return Response.json({
