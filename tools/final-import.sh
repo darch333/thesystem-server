@@ -16,5 +16,7 @@ for f in "$DIR"/*_export.csv; do
   OUT="$(thesystem-run tools/import-csv.mts "$E" "$f" --replace 2>&1 | tail -1)"
   case "$OUT" in *"table now holds $CSVROWS") echo "  OK     $E: $CSVROWS rows";; *) echo "  CHECK  $E: file has $CSVROWS rows -> $OUT"; FAIL=$((FAIL+1));; esac
 done
+echo "== 2b. members who joined since the last copy =="
+if [ -f "$DIR/users.csv" ]; then thesystem-run tools/import-new-users.mts "$DIR/users.csv" "$DIR" || FAIL=$((FAIL+1)); else echo "  CHECK  no users.csv in $DIR"; FAIL=$((FAIL+1)); fi
 echo "== 3. engine switch =="; thesystem-run tools/set-engine.mts off
 echo; [ "$FAIL" = 0 ] && echo "ALL COUNTS MATCH" || echo "$FAIL entities need a look (lines marked CHECK)"
