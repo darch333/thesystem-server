@@ -92,7 +92,8 @@ export class Entity {
     const desc = sort.startsWith("-"); const sf = safeField(desc ? sort.slice(1) : sort);
     const num = this.meta[this.name]?.fields?.[sf]?.type === "number" || this.meta[this.name]?.fields?.[sf]?.type === "integer";
     const order = ["created_date", "updated_date", "id"].includes(sf) ? sf : num ? `(data->>'${sf}')::numeric` : `${col(sf)} COLLATE "C"`;
-    const limit = Math.min(Math.max(Number(opts.limit) || 50, 1), 5000);
+    // Base44's built-in User list is not capped at 50 for backend (service-role) callers: the IB portal, Admin Control and others read the whole member list with no limit.
+    const limit = Math.min(Math.max(Number(opts.limit) || (this.name === "User" ? 5000 : 50), 1), 5000);
     const start = opts.cursor ? Number(opts.cursor) : Number(opts.skip ?? opts.offset ?? 0) || 0;
     const sql = `SELECT * FROM ${this.t} WHERE ${where} AND ${r.sql} ORDER BY ${order} ${desc ? "DESC" : "ASC"} NULLS LAST, id LIMIT ${limit + 1} OFFSET ${start}`;
     const { rows } = await this.db.query(sql, r.params);
