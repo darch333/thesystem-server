@@ -38,6 +38,7 @@ systemctl is-enabled --quiet thesystem-backup.timer && ok "nightly backup timer 
 echo "== 4. Prices and charts =="
 AGE="$(q "select round(extract(epoch from now())-max((data->>'synced_at')::bigint/1000)) from e_quote_cache")"
 [ -n "$AGE" ] && [ "${AGE%.*}" -lt 120 ] && ok "newest price is ${AGE}s old" || warn "newest price is ${AGE:-unknown}s old (markets closed or stream down)"
+Q="$(q "select count(*) from e_quote_cache where (data->>'synced_at')::bigint > (extract(epoch from now())-300)*1000")"; echo "        prices updated in the last 5 minutes: $Q"
 echo "        symbols with a price: $(q 'select count(*) from e_quote_cache')"
 for s in EURUSD XAUUSD GBPUSD; do L="$(q "select round(extract(epoch from now())-max((data->>'last_bar_ms')::bigint)/1000) from e_market_candle where data->>'symbol'='$s' and data->>'timeframe'='M1'")"; [ -n "$L" ] && [ "${L%.*}" -lt 600 ] && ok "$s M1 chart ends ${L}s ago" || warn "$s M1 chart ends ${L:-?}s ago"; done
 echo "        instruments chartable: $(q "select count(*) from e_chart_availability where (data->>'chart_ok')='true'") of $(q 'select count(*) from e_chart_availability')"
@@ -47,7 +48,7 @@ ERR="$(journalctl -u thesystem --since '30 min ago' --no-pager 2>/dev/null | gre
 [ "$ERR" -le 5 ] && ok "errors in log: $ERR" || warn "errors in log: $ERR (top lines below)"
 [ "$ERR" -gt 0 ] && journalctl -u thesystem --since '30 min ago' --no-pager | grep -i -E 'error|exception|unhandled|FATAL' | grep -v -E 'safe mode|not forwarded|\[gate\]' | cut -c1-180 | sort | uniq -c | sort -rn | head -6
 SLOW="$(journalctl -u thesystem --since '30 min ago' --no-pager 2>/dev/null | grep -c -E '\[fn\] .* [0-9]{5,}ms')"
-[ "$SLOW" -le 3 ] && ok "functions over 10s: $SLOW" || warn "functions over 10s: $SLOW"
+[ "$SLOW" -le 3 ] && ok "functions over 10s: $SLOW" || { warn "functions over 10s: $SLOW (which ones, and how often)"; journalctl -u thesystem --since '30 min ago' --no-pager | grep -E '\[fn\] .* [0-9]{5,}ms' | sed -E 's/.*\[fn\] ([A-Za-z0-9_]+) ([0-9]+) ([0-9]+)ms.*/\1 HTTP \2/' | sort | uniq -c | sort -rn | head -8 | sed 's/^/        /'; }
 journalctl -u thesystem --since '30 min ago' --no-pager 2>/dev/null | grep -q '\[workflows\]' && ok "scheduled jobs are running" || warn "no scheduled-job activity logged in 30 min"
 
 echo "== 6. Safety (should all be as intended) =="
