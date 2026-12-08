@@ -5,11 +5,11 @@
 #   install  sets up a nightly run at 03:30 server time (systemd timer), then runs one backup now
 set -euo pipefail
 DIR=/var/backups/thesystem; ENVF=/etc/thesystem/env; KEEP=7
-dburl() { sed -n "s/^DATABASE_URL='\(.*\)'$/\1/p" "$ENVF" | head -1; }
+dburl() { local v; v="$(grep -m1 '^DATABASE_URL=' "$ENVF" | cut -d= -f2-)"; v="${v%\'}"; v="${v#\'}"; v="${v%\"}"; v="${v#\"}"; [ -n "$v" ] || { echo "Cannot find DATABASE_URL in $ENVF" >&2; exit 1; }; printf '%s' "$v"; }
 case "${1:-status}" in
   status)
     echo "== disk =="; df -h / | tail -1
-    echo "== database size =="; pg_url="$(dburl)"; psql "$pg_url" -Atc "select pg_size_pretty(pg_database_size(current_database()))" 2>&1 | head -2
+    echo "== database size =="; psql "$(dburl)" -Atc "select pg_size_pretty(pg_database_size(current_database()))" 2>&1 | head -2 || true
     echo "== backups =="; ls -lh "$DIR" 2>/dev/null | tail -10 || true; [ -d "$DIR" ] || echo "(no backup folder yet)"
     echo "== nightly timer =="; systemctl list-timers --all 2>/dev/null | grep -i thesystem-backup || echo "none installed"
     ;;
