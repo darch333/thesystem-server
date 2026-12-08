@@ -49,7 +49,7 @@ ERR="$(journalctl -u thesystem --since '30 min ago' --no-pager 2>/dev/null | gre
 [ "$ERR" -gt 0 ] && journalctl -u thesystem --since '30 min ago' --no-pager | grep -i -E 'error|exception|unhandled|FATAL' | grep -v -E 'safe mode|not forwarded|\[gate\]' | cut -c1-180 | sort | uniq -c | sort -rn | head -6
 SLOW="$(journalctl -u thesystem --since '30 min ago' --no-pager 2>/dev/null | grep -c -E '\[fn\] .* [0-9]{5,}ms')"
 [ "$SLOW" -le 3 ] && ok "functions over 10s: $SLOW" || { warn "functions over 10s: $SLOW (which ones, and how often)"; journalctl -u thesystem --since '30 min ago' --no-pager | grep -E '\[fn\] .* [0-9]{5,}ms' | sed -E 's/.*\[fn\] ([A-Za-z0-9_]+) ([0-9]+) ([0-9]+)ms.*/\1 HTTP \2/' | sort | uniq -c | sort -rn | head -8 | sed 's/^/        /'; }
-journalctl -u thesystem --since '30 min ago' --no-pager 2>/dev/null | grep -q '\[workflows\]' && ok "scheduled jobs are running" || warn "no scheduled-job activity logged in 30 min"
+journalctl -u thesystem --since '30 min ago' --no-pager 2>/dev/null | grep -q -E '\[fn\] (relayStream|barsBackfill|gapHealTop)' && ok "scheduled jobs are running (price stream, chart pulls)" || warn "no scheduled-job activity in 30 min"
 
 echo "== 6. Safety (should all be as intended) =="
 [ "$(env_get LIVE_MODE)" != true ] && ok "safe mode ON (no live trading from this server)" || warn "LIVE MODE IS ON"
