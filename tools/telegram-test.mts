@@ -9,7 +9,7 @@ const update = { update_id: mid, channel_post: { message_id: mid, date: Math.flo
 const post = async (sec: string | null) => { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(sec ? { "X-Telegram-Bot-Api-Secret-Token": sec } : {}) }, body: JSON.stringify(update) }); const t = await r.text(); try { const j = JSON.parse(t); if (j.id) made.push(j.id); } catch {} return `HTTP ${r.status} ${t.slice(0, 200)}`; };
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
 // Clean-up mode:  telegram-test.mts delete <signal id>   removes one test signal left behind.
-if (process.argv[2] === "delete" && process.argv[3]) { const d = await pool.query(`delete from e_signal where id=$1 and data->>'channel' is distinct from 'x' and data::text like '%demo-test%' or id=$1 and data::text like '%-1009999999999%'`, [process.argv[3]]); console.log("deleted:", d.rowCount); await pool.end(); process.exit(0); }
+if (process.argv[2] === "delete" && process.argv[3]) { const d = await pool.query(`delete from e_signal where id=$1 and data::text like '%-1009999999999%'`, [process.argv[3]]); console.log("deleted:", d.rowCount); await pool.end(); process.exit(0); }
 const made: string[] = [];
 try {
   console.log("wrong secret  :", await post("wrong-secret"));
