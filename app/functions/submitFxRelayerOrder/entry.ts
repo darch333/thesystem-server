@@ -263,16 +263,21 @@ export default async function(req) {
       sessionId = freshHeld.sessionId;
       accountId = freshHeld.accountId;
     } else {
+      const tMine0 = Date.now();
       const mine = await memberTradeSession(base44.asServiceRole, user, {
         provided: providedSession,
         withRecord: true,
       });
+      console.log(`[swipe-timing] find member session ${Date.now() - tMine0}ms`);
       if (!mine.sessionId) {
         return Response.json({ error: mine.error || 'No warm broker session for your account' }, { status: mine.status ?? 503 });
       }
       // The engine's account and an open engine pair are never renewed by this
       // path: the resolver refuses, and the swipe carries on exactly as today.
+      const tEng0 = Date.now();
       const engine = await engineGuard(base44.asServiceRole);
+      console.log(`[swipe-timing] engine guard ${Date.now() - tEng0}ms`);
+      const tPre0 = Date.now();
       const pre = await resolveSwipeSession({
         sessionId: mine.sessionId,
         freshAt: null,
@@ -292,6 +297,7 @@ export default async function(req) {
           preflight_ms: pre.preflight_ms,
         }, { status: 503 });
       }
+      console.log(`[swipe-timing] session pre-flight ${Date.now() - tPre0}ms`);
       sessionId = pre.sessionId;
       accountId = mine.accountId;
       console.log(`[swipe] ${new Date().toISOString()} pre-flight ${pre.how} in ${pre.preflight_ms}ms`);
