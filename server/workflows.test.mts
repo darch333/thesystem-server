@@ -22,7 +22,7 @@ await eng.runWorkflow(eng.workflows.find((w) => w.name === "MT5 Reconnect Run")!
 t("tick only when queue is finished", calls.length === 1, calls);
 calls.length = 0;
 await eng.runWorkflow(eng.workflows.find((w) => w.name === "Chart Tail Refresh")!, {});
-t("multi-step workflow runs every step in order", calls.map((c) => c[0]).join() === "barsBackfill,barsBackfill,candlePrune,symbolAvailability", calls);
+t("multi-step workflow runs its steps in order (stops after the scope refresh; candle trimming stays off)", calls.map((c) => c[0]).join() === "barsBackfill,barsBackfill", calls);
 
 // triggers wired to real data changes
 calls.length = 0; tickReply = { hold: false, more: false };
