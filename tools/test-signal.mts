@@ -16,7 +16,8 @@ console.log(`accounts linked to this member: ${acc.rows.length}`);
 for (const a of acc.rows) console.log(`   ••••${String(a.lg).slice(-4)}  ${a.srv}  ${a.st}`);
 const bad = acc.rows.filter((a) => !/demo/i.test(String(a.srv)));
 if (!acc.rows.length) { console.error("REFUSED: no linked account found, nothing to swipe on"); process.exit(1); }
-if (bad.length) { console.error("REFUSED: this member has a non-demo account linked, so a swipe could hit real money. Nothing created."); process.exit(1); }
+if (acc.rows.length === bad.length) { console.error("REFUSED: no Demo account linked to this member. Nothing created."); process.exit(1); }
+if (bad.length) console.log("NOTE: a real account is also linked. The swipe itself refuses any account that is not Demo, so switch to the demo account in the app before swiping.");
 const q = await pool.query(`select data from e_quote_cache where data->>'symbol'='EURUSD' limit 1`);
 const mid = Number(q.rows[0]?.data?.mid ?? 0); if (!(mid > 0)) { console.error("no live EURUSD price yet - try again in a minute"); process.exit(1); }
 await pool.query(`delete from e_signal where data->>'private_to'=$1 and data->>'channel'='private-test'`, [uid]);

@@ -299,6 +299,22 @@ export default async function(req) {
 
     SESSION_CACHE.set(user.id, { sessionId, accountId, at: Date.now() });
 
+    // A PRIVATE TEST SIGNAL (the owner's own testing) may only ever be swiped on a Demo account: if the account behind this session is not
+    // positively a Demo server, nothing is sent. Checked last, on the session actually about to trade.
+    if (signalId) {
+      const psig: any = await base44.asServiceRole.entities.Signal.get(signalId).catch(() => null);
+      if (psig?.private_to) {
+        const accPage: any = await base44.asServiceRole.entities.FxAccount.filter({ fx_session_id: sessionId }, { limit: 3 }).catch(() => null);
+        const accRows: any[] = accPage?.items ?? (Array.isArray(accPage) ? accPage : []);
+        const isDemo = accRows.length > 0 && accRows.every((a: any) => /demo/i.test(String(a?.mt5_server || '')));
+        if (!isDemo) {
+          SESSION_CACHE.delete(user.id);
+          console.log(`[swipe] private test signal refused: the account in use is not a Demo account — no order sent`);
+          return Response.json({ blocked: true, error: 'This is a private test signal: it can only be swiped on your Demo account. Switch to the demo account and try again.' }, { status: 403 });
+        }
+      }
+    }
+
     // One intent per trade: minted by the caller when the trade was first
     // queued and reused on every submission attempt, so a retry deduplicates
     // at FXRelayer instead of ever placing a second order.
