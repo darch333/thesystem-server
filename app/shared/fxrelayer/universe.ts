@@ -191,15 +191,16 @@ export async function resolveBoardSession(base44: any): Promise<string | null> {
   const only = allowedLogins();
   const mtPage = await base44.asServiceRole.entities.MTAccessRequest.filter(
     { status: "approved", fx_session_id: { $exists: true }, ...(only.length ? { mt5_login: { $in: only } } : {}) },
-    { sort: "-session_synced_at", limit: 3, fields: ["fx_session_id"] },
+    { sort: "-session_synced_at", limit: 3, fields: ["fx_session_id", "mt5_server"] },
   );
-  const accPage = await base44.asServiceRole.entities.FxAccount.filter(only.length ? { mt5_login: { $in: only } } : {}, { limit: 10, fields: ["fx_session_id"] });
+  const accPage = await base44.asServiceRole.entities.FxAccount.filter(only.length ? { mt5_login: { $in: only } } : {}, { limit: 10, fields: ["fx_session_id", "mt5_server", "label"] });
   const mts = mtPage?.items ?? mtPage ?? [];
-  const accs = (accPage?.items ?? accPage ?? []).filter((a: any) => a.fx_session_id);
-  const candidates: string[] = [
-    ...mts.map((r: any) => r.fx_session_id),
-    ...accs.map((a: any) => a.fx_session_id),
-  ].filter(Boolean).slice(0, 5);
+  // The LIVE TESTING account is never used by the board. A real (non-demo) account's session is tried first, because only a real server carries the
+  // index symbols (DJ30+, NAS100+ ...); the demo session is the fallback.
+  const accs = (accPage?.items ?? accPage ?? []).filter((a: any) => a.fx_session_id && String(a.label || "") !== "LIVE TESTING");
+  const isDemoSrv = (x: any) => /demo/i.test(String(x?.mt5_server || ""));
+  const ordered = [...mts, ...accs].sort((x: any, y: any) => Number(isDemoSrv(x)) - Number(isDemoSrv(y)));
+  const candidates: string[] = ordered.map((r: any) => r.fx_session_id).filter(Boolean).slice(0, 5);
   for (const id of candidates) {
     try {
       const r = await fxGet(`/sessions/${encodeURIComponent(id)}/account`, {
@@ -235,13 +236,14 @@ export async function ensureAnySession(base44: any): Promise<{ ok: boolean; sess
   // forceProbe: a session verified minutes ago may already be dead — the
   // board must never accept a stored id the broker cannot answer, or its
   // reads 404 in a loop on a corpse.
-  for (const r of mts.filter((x: any) => x.mt5_password)) {
+  const demoLast = (x: any, y: any) => Number(/demo/i.test(String(x?.mt5_server || ""))) - Number(/demo/i.test(String(y?.mt5_server || "")));
+  for (const r of mts.filter((x: any) => x.mt5_password).sort(demoLast)) {
     const ensured = await ensureFxSession(base44, r, base44.asServiceRole.entities.MTAccessRequest, { forceProbe: true });
     if (ensured.ok) return ensured;
   }
   const accPage = await base44.asServiceRole.entities.FxAccount.filter(only.length ? { mt5_login: { $in: only } } : {}, { limit: 20 });
   const accs = accPage?.items ?? accPage ?? [];
-  for (const a of accs.filter((x: any) => x.mt5_password)) {
+  for (const a of accs.filter((x: any) => x.mt5_password && String(x.label || "") !== "LIVE TESTING").sort(demoLast)) {
     const ensured = await ensureFxSession(base44, a, base44.asServiceRole.entities.FxAccount, { forceProbe: true });
     if (ensured.ok) return ensured;
   }
