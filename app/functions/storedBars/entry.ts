@@ -44,7 +44,7 @@ export default async function (req: Request): Promise<Response> {
     // when the broker gives nothing.
     if (body?.stored_only !== true) {
       try {
-        const sub = new Request(req.url, { method: 'POST', headers: req.headers, body: JSON.stringify({ mode: 'history', symbol, timeframe, slots: Math.min(limit, 300) }) });
+        const sub = new Request(req.url, { method: 'POST', headers: req.headers, body: JSON.stringify({ mode: 'history', symbol, timeframe, slots: Math.min(limit, 1500) }) });
         const out: any = await (await brokerChart(sub)).json().catch(() => null);
         if (out?.ok && Array.isArray(out.bars) && out.bars.length) {
           return Response.json({
