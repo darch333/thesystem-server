@@ -35,6 +35,9 @@ const STATUS_WRITE_MS = 5 * 1000;
 // price reaches the chart about a second after the broker prints it.
 const FLUSH_MS = Math.max(200, Number(process.env.RELAY_FLUSH_MS) || 1200);
 const FLUSH_MAX_SYMBOLS = 8;
+// Instruments the broker's stream refused (invalid_symbol), kept out of the subscription for a while: ONE bad name makes the whole
+// subscription fail, which silently took every chart's live price down.
+const badSymbols = new Map<string, number>();
 const STALE_MS = 90 * 1000; // no message for this long = the stream is stale (runs hold 4 of every 5 minutes)
 const BACKOFF_BASE_MS = 1000;
 const BACKOFF_MAX_MS = 30 * 1000;
@@ -75,8 +78,8 @@ export default async function (req: Request): Promise<Response> {
         ...signalPairs,
       ])).slice(0, FLUSH_MAX_SYMBOLS);
       const entries = wanted
-        .map((s: string) => resolveSymbol(u, s) || { internal: String(s).toUpperCase(), broker: String(s).toUpperCase(), klass: 'other', digits: 2 })
-        .filter((e: any) => e?.broker);
+        .map((s: string) => resolveSymbol(u, s) || { internal: String(s).toUpperCase(), broker: String(s).toUpperCase(), klass: 'other', digits: 2, unlisted: true })
+        .filter((e: any) => e?.broker && !e.unlisted && !((badSymbols.get(String(e.broker).toUpperCase()) ?? 0) > Date.now()));
       const nextBrokers: string[] = entries.map((e: any) => String(e.broker));
       // Membership is what decides a reconnect — the recency order shuffles as
       // prices are read and must never be mistaken for a new subscription.
@@ -232,6 +235,15 @@ export default async function (req: Request): Promise<Response> {
       if (report.closeCode) lastCloseCode = report.closeCode;
       if (report.lastError) lastError = report.lastError;
       if (report.connectionState) admission = admission || report.connectionState;
+      // A refused symbol: name it if the broker did, otherwise keep every non-core symbol out for a few minutes so the core board flows.
+      if (report.quoteMessages === 0 && report.errors.some((e) => /invalid_symbol/i.test(String(e.code || '')))) {
+        const msgs = report.errors.map((e) => String(e.message || '')).join(' ').toUpperCase();
+        const named = brokers.filter((b) => msgs.includes(b.toUpperCase()));
+        const coreBrokers = new Set(CORE_BOARD.map((c) => String(resolveSymbol(u, c)?.broker || c).toUpperCase()));
+        const drop = named.length ? named : brokers.filter((b) => !coreBrokers.has(b.toUpperCase()));
+        drop.forEach((b) => badSymbols.set(b.toUpperCase(), Date.now() + (named.length ? 30 : 3) * 60 * 1000));
+        console.log(`[relayStream] broker refused a symbol; keeping out: ${drop.join(',')} :: ${report.errors.map((e) => e.message).join(' | ').slice(0, 200)}`);
+      }
       flush(true);
       writeStatus(true);
 
