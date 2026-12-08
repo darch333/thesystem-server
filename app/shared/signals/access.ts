@@ -92,8 +92,10 @@ export async function groupAccess(svc: any, user: any, opts: { strict?: boolean 
 // a group admin's per-signal client list no longer narrow the board or block a
 // copy — they still exist on the records and still drive the Telegram fan-out,
 // they simply do not decide what a member's desk shows.
-export function signalVisible(_signal: any, _access: SignalAccess, _userId: string): boolean {
-  return true;
+// One exception: a signal marked private_to a user is for that user alone (the owner's own tests), everywhere it is read.
+export function signalVisible(signal: any, _access: SignalAccess, userId: string): boolean {
+  const only = signal?.private_to ? String(signal.private_to) : "";
+  return !only || only === String(userId);
 }
 
 // The non-archived board for one member, filtered by the rules above.

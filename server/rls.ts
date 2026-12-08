@@ -35,6 +35,8 @@ function compileNode(node: any, actor: Actor, params: any[]): string {
     const col = fieldExpr(k);
     if (v && typeof v === "object") {
       if ("$ne" in v) { params.push(String(v.$ne)); return `(${col} IS DISTINCT FROM $${params.length})`; }
+      // Private rows: the field is empty (everyone may see the row) or names the signed-in user.
+      if ("$empty_or_user" in v) { if (!actor?.id) return `(COALESCE(${col},'') = '')`; params.push(actor.id); return `(COALESCE(${col},'') = '' OR ${col} = $${params.length})`; }
       throw new Error(`rls: unsupported operator in ${JSON.stringify(v)}`);
     }
     if (v === "{{user.id}}") {
@@ -66,7 +68,7 @@ export function matchRule(rule: Rule, actor: Actor, row: Record<string, any>): b
       if (k === "$and") return (v as any[]).every(node);
       if (k === "user_condition") return !!actor && Object.entries(v as Record<string, any>).every(([f, want]) => want !== "__backend_only__" && (actor as any)[f] === want);
       const have = k === "id" || k === "created_by_id" ? row[k] : row[k.replace(/^data\./, "")];
-      if (v && typeof v === "object") { if ("$ne" in v) return String(have ?? "") !== String(v.$ne); throw new Error("rls: unsupported operator"); }
+      if (v && typeof v === "object") { if ("$ne" in v) return String(have ?? "") !== String(v.$ne); if ("$empty_or_user" in v) return !have || (!!actor?.id && String(have) === actor.id); throw new Error("rls: unsupported operator"); }
       if (v === "{{user.id}}") return !!actor?.id && String(have) === actor.id;
       return String(have) === String(v);
     });
