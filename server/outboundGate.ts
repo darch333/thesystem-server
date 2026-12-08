@@ -9,7 +9,27 @@ type Fetch = typeof fetch;
 export function installOutboundGate(o: { env?: (k: string) => string; realFetch?: Fetch; target?: any; wsCtor?: any } = {}) {
   const env = o.env ?? ((k: string) => Deno.env.get(k) ?? "");
   const target = o.target ?? globalThis;
-  if (env("LIVE_MODE") === "true") return { active: false } as const;
+  if (env("LIVE_MODE") === "true") {
+    // Live mode: nothing is gated, but the FXRelayer price stream still needs the bridge that hands back a real WebSocket as
+    // response.webSocket (a plain Deno fetch of an upgrade request just returns 400). Everything else passes straight through.
+    const liveFetch: Fetch = o.realFetch ?? target.fetch.bind(target);
+    const LiveWS: any = o.wsCtor ?? target.WebSocket;
+    target.fetch = async (input: any, init?: any) => {
+      const req: Request | null = typeof Request !== "undefined" && input instanceof Request ? input : null;
+      const url = new URL(req ? req.url : input instanceof URL ? input.href : String(input));
+      const h = new Headers(init?.headers ?? req?.headers);
+      if (/(^|\.)fxrelayer\.com$/i.test(url.hostname) && url.pathname.replace(/\/+$/, "") === "/stream" && (h.get("upgrade") || "").toLowerCase() === "websocket" && LiveWS) {
+        const headers: Record<string, string> = {}; h.forEach((v, k) => { if (!["upgrade", "connection", "sec-websocket-protocol", "host"].includes(k.toLowerCase())) headers[k] = v; });
+        const proto = h.get("sec-websocket-protocol") || undefined;
+        const ws = new LiveWS(url.href.replace(/^http/i, "ws"), { protocols: proto ? [proto] : [], headers });
+        await new Promise<void>((ok, bad) => { ws.addEventListener("open", () => ok(), { once: true }); ws.addEventListener("error", (e: any) => bad(new Error(`stream handshake failed: ${String(e?.message || "socket error").slice(0, 100)}`)), { once: true }); });
+        const bridge = { accept() {}, addEventListener: (t: string, f: any) => ws.addEventListener(t, f), close: (c?: number, r?: string) => ws.close(c, r), send: (d: any) => ws.send(d) };
+        const out: any = new Response(null, { status: 200 }); out.webSocket = bridge; return out;
+      }
+      return liveFetch(input, init);
+    };
+    return { active: false, streamBridge: true } as const;
+  }
   const allowedLogins = new Set(env("FX_ALLOWED_LOGINS").split(",").map((s) => s.trim()).filter(Boolean));
   const allowedSessions = new Set<string>();
   let lastRefresh = 0;
