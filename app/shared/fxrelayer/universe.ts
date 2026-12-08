@@ -177,16 +177,23 @@ export function internalForBrokerName(u: Universe | null, broker: string): strin
 // pay for a session lookup.
 let boardSession: { id: string | null; at: number } | null = null;
 
+// Safe mode: only the broker logins named in FX_ALLOWED_LOGINS may open or read a session, so the board looks at THOSE accounts
+// only (rather than the first few of everyone's, none of which it may touch). Empty list = no change from before.
+function allowedLogins(): string[] {
+  return String(process.env.FX_ALLOWED_LOGINS || "").split(",").map((x) => x.trim()).filter(Boolean);
+}
+
 export async function resolveBoardSession(base44: any): Promise<string | null> {
   if (boardSession && Date.now() - boardSession.at < SESSION_TTL_MS) return boardSession.id;
   // The desk's approved sessions first, then any linked account's session —
   // the first one that answers a probe wins, so the board keeps quoting even
   // while the newest stored session is dead and re-opening is failing.
+  const only = allowedLogins();
   const mtPage = await base44.asServiceRole.entities.MTAccessRequest.filter(
-    { status: "approved", fx_session_id: { $exists: true } },
+    { status: "approved", fx_session_id: { $exists: true }, ...(only.length ? { mt5_login: { $in: only } } : {}) },
     { sort: "-session_synced_at", limit: 3, fields: ["fx_session_id"] },
   );
-  const accPage = await base44.asServiceRole.entities.FxAccount.filter({}, { limit: 10, fields: ["fx_session_id"] });
+  const accPage = await base44.asServiceRole.entities.FxAccount.filter(only.length ? { mt5_login: { $in: only } } : {}, { limit: 10, fields: ["fx_session_id"] });
   const mts = mtPage?.items ?? mtPage ?? [];
   const accs = (accPage?.items ?? accPage ?? []).filter((a: any) => a.fx_session_id);
   const candidates: string[] = [
@@ -219,8 +226,9 @@ export async function resolveBoardSession(base44: any): Promise<string | null> {
 // records first, then the linked trading accounts — so a flapping
 // session-open endpoint does not take the whole feed down with it.
 export async function ensureAnySession(base44: any): Promise<{ ok: boolean; sessionId?: string; error?: string }> {
+  const only = allowedLogins();
   const mtPage = await base44.asServiceRole.entities.MTAccessRequest.filter(
-    { status: "approved" },
+    { status: "approved", ...(only.length ? { mt5_login: { $in: only } } : {}) },
     { sort: "-session_synced_at", limit: 5 },
   );
   const mts = mtPage?.items ?? mtPage ?? [];
@@ -231,7 +239,7 @@ export async function ensureAnySession(base44: any): Promise<{ ok: boolean; sess
     const ensured = await ensureFxSession(base44, r, base44.asServiceRole.entities.MTAccessRequest, { forceProbe: true });
     if (ensured.ok) return ensured;
   }
-  const accPage = await base44.asServiceRole.entities.FxAccount.filter({}, { limit: 20 });
+  const accPage = await base44.asServiceRole.entities.FxAccount.filter(only.length ? { mt5_login: { $in: only } } : {}, { limit: 20 });
   const accs = accPage?.items ?? accPage ?? [];
   for (const a of accs.filter((x: any) => x.mt5_password)) {
     const ensured = await ensureFxSession(base44, a, base44.asServiceRole.entities.FxAccount, { forceProbe: true });
