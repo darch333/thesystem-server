@@ -17,8 +17,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'The System';
   const options = {
     body: data.body || '',
-    icon: 'https://media.base44.com/images/public/6a74f2003f7b0b8c2e11b5c5/b0abf31ab_logo.png',
-    badge: 'https://media.base44.com/images/public/6a74f2003f7b0b8c2e11b5c5/b0abf31ab_logo.png',
+    icon: '/files/public/static-b21328054d00fa8c.png',
+    badge: '/files/public/static-b21328054d00fa8c.png',
     tag: data.tag || 'thesystem',
     renotify: false,
     requireInteraction: false,

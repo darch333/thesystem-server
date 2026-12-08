@@ -11,19 +11,19 @@
   "theme_color": "#15181d",
   "icons": [
     {
-      "src": "https://media.base44.com/images/public/6a74f2003f7b0b8c2e11b5c5/b0abf31ab_logo.png",
+      "src": "/files/public/static-b21328054d00fa8c.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://media.base44.com/images/public/6a74f2003f7b0b8c2e11b5c5/b0abf31ab_logo.png",
+      "src": "/files/public/static-b21328054d00fa8c.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://media.base44.com/images/public/6a74f2003f7b0b8c2e11b5c5/b0abf31ab_logo.png",
+      "src": "/files/public/static-b21328054d00fa8c.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
