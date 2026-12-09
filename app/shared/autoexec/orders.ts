@@ -46,8 +46,8 @@ export interface PassCtx {
 export function planLegs(signal: any) {
   const tp1 = Number(signal?.tp1);
   const legs: any[] = [{ leg: 'A', tp: Number.isFinite(tp1) ? tp1 : null, volume: LOT_SIZE }];
-  const tp2 = Number(signal?.tp2);
-  if (Number.isFinite(tp2) && tp2 > 0) legs.push({ leg: 'B', tp: tp2, volume: LOT_SIZE });
+  // One order only: 0.01 lot aimed at TP1. There is no second order for TP2, so
+  // nothing here ever places, retries or breaks-even an "Order B".
   return legs;
 }
 
@@ -96,7 +96,7 @@ function baseRow(signal: any, internal: string, brokerSymbol: string | null, dec
     zone_hi: decision?.hi ?? stated.hi,
     stop_loss: Number(signal?.stop_loss) || null,
     tp1: Number(signal?.tp1) || null,
-    tp2: Number(signal?.tp2) || null,
+    tp2: null,
     comment: commentPrefixOf(signal.id),
     signal_created_at: signal.created_date ?? null,
   };
