@@ -7,6 +7,12 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-
 body{overscroll-behavior-y:none}
 a,button,[role=button],input,select,textarea,label,summary{touch-action:manipulation}
 
-/* 2026-12-09 look pass 2 (default design only): solid flat cards, thin border, no glass blur, no big shadows, no lift on hover. Style only. */
-html[data-design=classic] .mem-panel{border-radius:14px;background:#0b1320;border:1px solid rgba(130,160,210,.16);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
-html[data-design=classic] .mem-panel-hover:hover{transform:none;border-color:rgba(130,170,240,.38);box-shadow:none}
+/* 2026-12-09 look pass 2 (default design only): solid flat cards, plain dark background, thin visible borders, squarer corners, no glass blur, no big shadows, no lift on hover. Style only: nothing is hidden or moved. */
+html[data-design=classic] .mem-root{background:#060a12!important}
+html[data-design=classic] .mem-ambient:before{display:none!important}
+html[data-design=classic] .mem-panel{border-radius:10px;background:#0e1828;border:1px solid rgba(150,180,230,.22);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+html[data-design=classic] .mem-panel-hover:hover{transform:none;border-color:rgba(130,170,240,.5);box-shadow:none}
+html[data-design=classic] .mem-chip{border-radius:8px!important}
+html[data-design=classic] .mem-panel .rounded-2xl,html[data-design=classic] .mem-panel .rounded-xl{border-radius:8px!important}
+html[data-design=classic] .mem-panel [class*="bg-white/"],html[data-design=classic] .mem-panel [class*="bg-black/"]{background-color:#0a1220!important}
+html[data-design=classic] .mem-eyebrow{letter-spacing:.06em!important}
