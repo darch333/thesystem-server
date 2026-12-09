@@ -13,6 +13,7 @@ api() { curl -sS --max-time 20 "https://api.telegram.org/bot$TOK/$1" "${@:2}"; }
 info() { api getWebhookInfo | python3 -c 'import sys,json; r=json.load(sys.stdin).get("result",{}); print("address now:", r.get("url") or "(none)"); print("waiting updates:", r.get("pending_update_count")); print("last error:", r.get("last_error_message") or "none")'; }
 case "${1:-}" in
   info) info ;;
+  who) api getMe | python3 -c 'import sys,json; r=json.load(sys.stdin).get("result",{}); print("bot name:", r.get("first_name")); print("bot username: @"+str(r.get("username"))); print("add this bot as an ADMIN of the Telegram channel whose signals you want")'; info ;;
   switch)
     NEW="https://$HOST/api/apps/$APP/functions/telegramWebhook"
     CUR="$(api getWebhookInfo | python3 -c 'import sys,json; print(json.load(sys.stdin).get("result",{}).get("url",""))')"
@@ -27,5 +28,5 @@ case "${1:-}" in
     echo "Restoring the old address with the same webhook secret (it was copied from Base44)."
     api setWebhook --data-urlencode "url=$OLD" --data-urlencode "secret_token=$SEC" | python3 -c 'import sys,json; r=json.load(sys.stdin); print("restored" if r.get("ok") else "FAILED: "+str(r.get("description")))'
     info ;;
-  *) echo "usage: telegram-webhook.sh info|switch|restore"; exit 2 ;;
+  *) echo "usage: telegram-webhook.sh info|who|switch|restore"; exit 2 ;;
 esac
