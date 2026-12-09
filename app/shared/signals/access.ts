@@ -69,7 +69,12 @@ export async function groupAccess(svc: any, user: any, opts: { strict?: boolean 
   for (const g of groups) for (const c of tickedChannels(g)) ticked.add(String(c));
   for (const g of owned) for (const c of tickedChannels(g)) adminTicks.add(String(c));
   // No group at all: the owner's channels only.
-  if (groups.length === 0 && !isOwner && !isAdmin) {
+  // A group nobody has set up yet (no channel ticks saved and no chat of its
+  // own) is on the system defaults, exactly like a member with no group: it
+  // receives the owner's channels. The moment a group gets ticks or a chat of
+  // its own, only those apply.
+  const onSystemDefault = groups.every((g: any) => !Array.isArray(g?.signal_channels) && !g?.telegram_chat_id);
+  if ((groups.length === 0 || onSystemDefault) && !isOwner && !isAdmin) {
     const ownerPage = await read(svc.entities.Group
       .filter({ admin_user: OWNER_USER_ID }, { limit: 100 }));
     for (const g of ownerPage.items || []) {
