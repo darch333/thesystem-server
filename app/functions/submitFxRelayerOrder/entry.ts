@@ -455,6 +455,13 @@ export default async function(req) {
     const brokerReplyMs = Date.parse(brokerAnswerAt) - Date.parse(orderSentAt);
     const swipeToAnswerMs = Date.parse(brokerAnswerAt) - receivedAtMs;
     console.log(`[swipe] ${new Date().toISOString()} order accepted intent_status=${String(intentStatus)} ticket=${ticket ?? 'none'} — received→answer=${swipeToAnswerMs}ms (gate=${gateTiming?.gate_ms ?? 0}ms entitlement=${gateTiming?.entitlement_ms ?? 'n/a'}ms quote=${gateTiming?.quote_reused ? 'reused' : `${gateTiming?.quote_ms ?? 'n/a'}ms`} order-sent=${orderSentMs}ms broker-reply=${brokerReplyMs}ms) · fill follows in settle`);
+    // A broker that answers "rejected" is a refusal: say WHY, in the broker's own
+    // words (retcode table, else its comment), instead of the bare word.
+    const refusedNow = ['rejected', 'failed', 'cancelled', 'expired', 'error'].includes(String(intentStatus || '').toLowerCase());
+    const why = refusalFrom(data);
+    if (refusedNow) {
+      console.log(`[swipe] ${new Date().toISOString()} broker rejected at answer: status=${String(intentStatus)} retcode=${why.retcode ?? 'none'} reason=${why.text || 'none'} body=${JSON.stringify(data).slice(0, 400)}`);
+    }
     return Response.json({
       intent_id: intentId,
       intent_status: intentStatus,
@@ -465,7 +472,9 @@ export default async function(req) {
       confirmed: false,
       fill_pending: true,
       position: null,
-      error: null,
+      error: refusedNow
+        ? `Broker rejected the order: ${why.text || 'no reason given'}${why.retcode ? ` (code ${why.retcode})` : ''}`
+        : null,
       // One clock: the swipe as the server received it, the broker's answer,
       // and every leg between them. The browser's stamp travels beside it,
       // labelled, with its gap to the receipt.
