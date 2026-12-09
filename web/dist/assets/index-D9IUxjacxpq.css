@@ -6,3 +6,7 @@
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overscroll-behavior-y:none}
 a,button,[role=button],input,select,textarea,label,summary{touch-action:manipulation}
+
+/* 2026-12-09 look pass 2 (default design only): solid flat cards, thin border, no glass blur, no big shadows, no lift on hover. Style only. */
+html[data-design=classic] .mem-panel{border-radius:14px;background:#0b1320;border:1px solid rgba(130,160,210,.16);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+html[data-design=classic] .mem-panel-hover:hover{transform:none;border-color:rgba(130,170,240,.38);box-shadow:none}
