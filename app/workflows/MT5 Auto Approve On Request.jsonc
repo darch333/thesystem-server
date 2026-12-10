@@ -1,0 +1,18 @@
+{
+  "description": "The moment a member submits MT5 details, approves the request and opens their broker session, so it never sits pending.",
+  "name": "MT5 Auto Approve On Request",
+  "definition": {
+    "document": { "dsl": "1.0.0", "name": "mt5_auto_approve_on_request", "version": "1.0", "namespace": "base44" },
+    "do": [
+      {
+        "approve_request": {
+          "call": "invoke_backend_function",
+          "with": { "function_name": "autoApproveMtAccess", "args": { "request_id": "${ .trigger.entity_id }" } },
+          "then": "end",
+          "x-base44": { "title": "Approve the new request", "description": "Straight through" }
+        }
+      }
+    ]
+  },
+  "trigger": { "condition": null, "config": { "trigger_type": "entity", "events": ["create"], "entity_name": "MTAccessRequest" } }
+}

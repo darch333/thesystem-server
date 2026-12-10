@@ -12,7 +12,7 @@ import { hasLinkedAccount } from '../ib/readSession.ts';
 // FXRelayer session from the stored (encrypted) MT5 credentials. Approval is
 // never rolled back when the session fails: the request stays approved and is
 // flagged with session_error so the reviewer can see and retry it.
-export async function approveAndSync(base44, request) {
+export async function approveAndSync(base44, request, opts: { quiet?: boolean } = {}) {
   const id = request.id;
   const alreadyApproved = request.status === 'approved';
   if (!alreadyApproved) {
@@ -109,7 +109,7 @@ export async function approveAndSync(base44, request) {
     const member = request.user_id
       ? await base44.asServiceRole.entities.User.get(request.user_id).catch(() => null)
       : null;
-    await alertConnectFailure(base44.asServiceRole, {
+    if (!opts.quiet) await alertConnectFailure(base44.asServiceRole, {
       name: request.name || member?.full_name,
       email: member?.email,
       login: request.mt5_login,

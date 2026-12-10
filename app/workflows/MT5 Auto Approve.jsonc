@@ -1,0 +1,26 @@
+{
+  "description": "Approves pending MT5 access requests by itself, oldest first, a few at a time, so nobody waits on a manual approval. Each approval opens the member's broker session and records the broker's reason on the request if it will not connect.",
+  "name": "MT5 Auto Approve",
+  "definition": {
+    "document": { "dsl": "1.0.0", "name": "mt5_auto_approve", "version": "1.0", "namespace": "base44" },
+    "do": [
+      {
+        "approve_pending": {
+          "call": "invoke_backend_function",
+          "with": { "function_name": "autoApproveMtAccess" },
+          "then": "end",
+          "x-base44": { "title": "Approve pending requests", "description": "Oldest first, five per run, spaced out" }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled", "events": [], "schedule_mode": "recurring",
+      "cron_expression": "1,6,11,16,21,26,31,36,41,46,51,56 * * * *", "one_time_date": null, "timezone": "Europe/Dublin",
+      "interval_value": null, "interval_unit": null, "interval_anchor": null,
+      "ends_type": "never", "ends_on_date": null, "ends_after_count": null
+    }
+  }
+}
