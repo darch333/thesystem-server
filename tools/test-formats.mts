@@ -1,5 +1,5 @@
 // Offline check of the strict gold format against his real post and some near-misses. No database, nothing is stored.
-import { parseBareGold } from "../app/shared/signals/formats.ts";
+import { parseBareGold, parseLimitOrders } from "../app/shared/signals/formats.ts";
 const good = `Party time
 
 3758 - 3764
@@ -39,4 +39,25 @@ const cases: [string, string, boolean][] = [
 ];
 let bad = 0;
 for (const [name, text, want] of cases) { const r = parseBareGold(text); const okk = r.ok === want; if (!okk) bad++; console.log(`${okk ? "OK  " : "FAIL"} ${name}: ${r.ok ? JSON.stringify(r.signal) : r.errors.join("; ")}`); }
+const lim = `AP GOLD CLUB - LIMIT ORDERS
+SET UP 2 📊 VIP 📱
+
+👉 XAUUSD SELL LIMITS 3822
+
+⭕ Stoploss: 3827
+✅ Takeprofit 1: 3818
+✅ Takeprofit 2: 3813
+✅ Takeprofit 3: 3808
+✅ Takeprofit 4: 3790
+
+🛡 Trade management - once TP1 hits, set BE.
+For educational and learning purposes only. Not financial advice.`;
+const lc: [string, string, boolean][] = [
+  ["limit post", lim, true],
+  ["tiktok chatter", "https://vm.tiktok.com/ZGd4uCLuw/\n\nLike and comment pls guys ill chose a winner for a Christmas present", false],
+  ["limit with no stop", "XAUUSD SELL LIMITS 3822\nTakeprofit 1: 3818", false],
+  ["buy limit", "XAUUSD BUY LIMITS 3700\nStoploss: 3695\nTakeprofit 1: 3704", true],
+  ["wrong side", "XAUUSD SELL LIMITS 3822\nStoploss: 3800\nTakeprofit 1: 3818", false],
+];
+for (const [name, text, want] of lc) { const r = parseLimitOrders(text); const okk = r.ok === want; if (!okk) bad++; console.log(`${okk ? "OK  " : "FAIL"} ${name}: ${r.ok ? JSON.stringify(r.signal) : r.errors.join("; ")}`); }
 process.exit(bad ? 1 : 0);

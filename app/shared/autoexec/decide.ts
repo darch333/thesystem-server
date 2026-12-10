@@ -71,8 +71,11 @@ export function decideEntry(
   const postedMs = Date.parse(String(sig?.created_date || ''));
   if (!Number.isFinite(postedMs)) return blank('skip', 'The signal has no posted time.');
   const ageMin = (ctx.nowMs - postedMs) / 60000;
-  if (ageMin > ctx.maxAgeMinutes) {
-    return blank('missed', `The signal is older than ${ctx.maxAgeMinutes} minutes.`);
+  // A limit order is posted well before price reaches it, so it keeps waiting far
+  // longer than a market signal (twelve hours at most).
+  const maxAge = String(sig?.order_type || '') === 'Limit' ? Math.max(ctx.maxAgeMinutes, 720) : ctx.maxAgeMinutes;
+  if (ageMin > maxAge) {
+    return blank('missed', `The signal is older than ${maxAge} minutes.`);
   }
 
   const a = num(sig?.entry_min);

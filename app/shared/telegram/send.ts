@@ -27,7 +27,7 @@ export function tgFormatSignal(sig) {
   const s = sig || {};
   const flag = s.direction === "buy" ? "\u{1F7E2}" : "\u{1F534}";
   const lines = [
-    `${flag} <b>${s.pair || "Signal"} — ${String(s.direction || "").toUpperCase()}</b>${s.order_type ? ` (${s.order_type})` : ""}`,
+    `${flag} <b>${s.pair || "Signal"} — ${String(s.direction || "").toUpperCase()}</b>${s.order_type === "Limit" ? " \u{1F4CC} LIMIT ORDER" : s.order_type ? ` (${s.order_type})` : ""}`,
   ];
   if (s.entry_min != null && s.entry_max != null && s.entry_min !== s.entry_max) {
     lines.push(`Entry: ${s.entry_min} – ${s.entry_max}`);
@@ -41,6 +41,6 @@ export function tgFormatSignal(sig) {
     if (tp != null) lines.push(`TP${i}: ${tp}`);
     else if (label) lines.push(`TP${i}: ${label}`);
   }
-  lines.push("", `Open the desk: https://thesystem-hub.base44.app/dashboard`);
+  lines.push("", `Open the desk: https://thesystemplatform.com/dashboard`);
   return lines.join("\n");
 }

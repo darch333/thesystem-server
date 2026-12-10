@@ -21,7 +21,7 @@
 
 const PRICE = "[0-9]{3,6}(?:\\.[0-9]+)?";
 
-export const CHANNEL_FORMATS = ["bare_gold"] as const;
+export const CHANNEL_FORMATS = ["bare_gold", "limit_orders"] as const;
 
 export function parseBareGold(raw: any) {
   const text = String(raw || "").replace(/\r/g, "");
@@ -78,7 +78,71 @@ export function parseBareGold(raw: any) {
   };
 }
 
+// "limit_orders": a post that names the pair, the side and a LIMIT price on one
+// line, then the stop and numbered targets:
+//
+//     XAUUSD SELL LIMITS 3822
+//     Stoploss: 3827
+//     Takeprofit 1: 3818
+//     Takeprofit 2: 3813 ...
+//
+// Anything without a pair, a side, a limit price, a stop and TP1 is left alone.
+// The entry is stored as a small zone starting at the limit price and reaching
+// 0.5 in the trader's favour, so the engine can catch the price trading through
+// it; the engine never fills worse than the limit price.
+const ANY = "[0-9]+(?:\\.[0-9]+)?";
+export function parseLimitOrders(raw: any) {
+  const text = String(raw || "").replace(/\r/g, "");
+  const errors: string[] = [];
+  const head = text.match(new RegExp(`\\b([A-Z]{6}|GOLD)\\s+(BUY|SELL)\\s+LIMITS?\\s*[:@-]?\\s*(${ANY})`, "i"));
+  const slM = text.match(new RegExp(`stop\\s*loss\\s*[:=\\-–—]?\\s*(${ANY})`, "i"));
+  const tp: Record<string, number> = {};
+  const tpRe = new RegExp(`take\\s*profit\\s*([1-5])\\s*[:=\\-–—]?\\s*(${ANY})`, "gi");
+  let m: RegExpExecArray | null;
+  while ((m = tpRe.exec(text))) if (tp[`tp${m[1]}`] === undefined) tp[`tp${m[1]}`] = Number(m[2]);
+  if (!head) errors.push("no 'PAIR BUY/SELL LIMIT price' line");
+  if (!slM) errors.push("no Stoploss line");
+  if (tp.tp1 === undefined) errors.push("no Takeprofit 1 line");
+  let price = 0, direction = "", pair = "";
+  if (!errors.length) {
+    pair = /^gold$/i.test(head![1]) ? "XAUUSD" : head![1].toUpperCase();
+    direction = head![2].toLowerCase();
+    price = Number(head![3]);
+    const sl = Number(slM![1]);
+    const tps = Object.values(tp);
+    if (direction === "sell") {
+      if (!(sl > price)) errors.push("stop is not above the limit price");
+      if (tps.some((t) => !(t < price))) errors.push("a target is not below the limit price");
+    } else {
+      if (!(sl < price)) errors.push("stop is not below the limit price");
+      if (tps.some((t) => !(t > price))) errors.push("a target is not above the limit price");
+    }
+  }
+  if (errors.length) return { ok: false, signal: null, errors, looks_like_signal: false };
+  const band = 0.5;
+  return {
+    ok: true,
+    errors: [],
+    looks_like_signal: true,
+    signal: {
+      pair,
+      direction,
+      order_type: "Limit",
+      entry_min: direction === "sell" ? price : price - band,
+      entry_max: direction === "sell" ? price + band : price,
+      stop_loss: Number(slM![1]),
+      tp1: tp.tp1 ?? null,
+      tp2: tp.tp2 ?? null,
+      tp3: tp.tp3 ?? null,
+      tp4: tp.tp4 ?? null,
+      tp5: tp.tp5 ?? null,
+      status: "active",
+    },
+  };
+}
+
 export function parseByFormat(format: string, raw: any) {
   if (format === "bare_gold") return parseBareGold(raw);
+  if (format === "limit_orders") return parseLimitOrders(raw);
   return null;
 }

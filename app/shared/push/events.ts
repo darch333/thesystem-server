@@ -98,6 +98,16 @@ export function messageFor(kind: string, ev: any) {
       tag: `scanner:${instrument}:${direction}`,
     };
   }
+  // A limit order is named as one, in the title and the body, so nobody takes it
+  // for a signal that is live at market right now.
+  if (ev?.limit === true) {
+    return {
+      title: `${instrument} ${direction} LIMIT`,
+      body: `Limit order signal${detail ? ` · ${detail}` : ''}`,
+      url: URLS.desk,
+      tag: `desk:${instrument}:${direction}:limit`,
+    };
+  }
   return {
     title: `${instrument} ${direction}`,
     body: `Desk signal${detail ? ` · ${detail}` : ''}`,
@@ -264,12 +274,15 @@ export async function flushDigests(svc: any) {
 export async function notifyDeskSignal(svc: any, signal: any) {
   try {
     if (!signal?.id) return null;
+    const isLimit = String(signal.order_type || '') === 'Limit';
+    const isSell = String(signal.direction || signal.type || '').toLowerCase() === 'sell';
     return await publish(svc, {
       kind: 'desk',
       eventId: String(signal.id),
       instrument: signal.pair || signal.symbol,
       direction: signal.direction || signal.type,
-      detail: signal.entry_min || signal.entry ? `Entry ${signal.entry_min ?? signal.entry}` : '',
+      detail: signal.entry_min || signal.entry ? `${isLimit ? 'Limit' : 'Entry'} ${isLimit && !isSell ? signal.entry_max : signal.entry_min ?? signal.entry}` : '',
+      limit: isLimit,
       at: Date.parse(signal.created_date || '') || Date.now(),
     });
   } catch {
