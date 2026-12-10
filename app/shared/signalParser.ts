@@ -244,8 +244,16 @@ export async function storeSignal(base44, rawMessage, telegramMessageId, chatId,
   let channelFormat = "";
   if (chatId !== undefined && chatId !== null && chatId !== "") {
     try {
-      const fr = await base44.asServiceRole.entities.SignalChannel.filter({ chat_id: String(chatId) }, { limit: 1 });
-      channelFormat = String(fr.items?.[0]?.format || "");
+      // A topic inside a group can carry its own format (Signals 2 is a topic
+      // inside the PCFX group), set from the Telegram config; a whole channel
+      // can carry one on its signal-channel row. The topic's wins.
+      const tc = await base44.asServiceRole.entities.TelegramConfig.filter({ config_key: "main" }, { limit: 1 });
+      const topicKey = threadId !== undefined && threadId !== null && threadId !== "" ? `${chatId}:${threadId}` : "";
+      channelFormat = String((topicKey && tc.items?.[0]?.topic_formats?.[topicKey]) || "");
+      if (!channelFormat && !topicKey) {
+        const fr = await base44.asServiceRole.entities.SignalChannel.filter({ chat_id: String(chatId) }, { limit: 1 });
+        channelFormat = String(fr.items?.[0]?.format || "");
+      }
     } catch (e) {
       console.warn("storeSignal: channel format lookup failed", e?.message);
     }
