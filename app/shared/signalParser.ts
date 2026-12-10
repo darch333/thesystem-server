@@ -2,6 +2,7 @@ import { deskDayKey, archiveOlderBoardDays } from "./tracking/deskDay.ts";
 import { resolveBrokerSymbol } from "./fxrelayer/symbolResolve.ts";
 import { pulseBoard } from "./signals/pulse.ts";
 import { notifyDeskSignal } from "./push/events.ts";
+import { parseByFormat } from "./signals/formats.ts";
 
 // Shared parser for manual imports and authenticated Telegram deliveries.
 // Accepts signals in any wording, order, capitalisation or layout: a single
@@ -238,7 +239,19 @@ async function sameSetup(base44, signal) {
 // and the Telegram webhook. Dedupes on telegram_message_id, then creates.
 // `base44` must be a service-role client (signals are broadcast content).
 export async function storeSignal(base44, rawMessage, telegramMessageId, chatId, threadId) {
-  const { ok, signal, errors, looks_like_signal } = parseSignalMessage(rawMessage);
+  // A channel can be marked with a strict post format (see signals/formats.ts):
+  // there only a post that matches the format is taken, and nothing else is.
+  let channelFormat = "";
+  if (chatId !== undefined && chatId !== null && chatId !== "") {
+    try {
+      const fr = await base44.asServiceRole.entities.SignalChannel.filter({ chat_id: String(chatId) }, { limit: 1 });
+      channelFormat = String(fr.items?.[0]?.format || "");
+    } catch (e) {
+      console.warn("storeSignal: channel format lookup failed", e?.message);
+    }
+  }
+  const { ok, signal, errors, looks_like_signal } =
+    (channelFormat && parseByFormat(channelFormat, rawMessage)) || parseSignalMessage(rawMessage);
   if (!ok) return { ok: false, reason: "parse_failed", errors, looks_like_signal };
 
   // Telegram numbers messages per chat, not globally: the second channel's
