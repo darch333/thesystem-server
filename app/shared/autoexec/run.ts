@@ -174,6 +174,11 @@ export async function runAutoExec(base44: any, opts: any = {}) {
       signals = pageOf(page);
     }
 
+    // Limit-order signals are never taken by auto execution: they are set by the
+    // members' own swipes as real pending limits. They are left out before any
+    // decision, so they leave no outcome rows behind either.
+    signals = signals.filter((s) => String(s?.order_type || '') !== 'Limit');
+
     // A pass started by one new signal needs that signal's own rows and the
     // trades still being watched — not the day's whole ledger. A pass with NO
     // signal to decide is pure housekeeping, so it reads the wide ledger and

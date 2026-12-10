@@ -57,6 +57,8 @@ export function decideEntry(
     stopDistance: null,
   });
 
+  // Limit-order signals are not auto executed (members set them by swiping).
+  if (String(sig?.order_type || '') === 'Limit') return blank('skip', 'Limit orders are not taken by auto execution.');
   const direction = String(sig?.direction || '').toLowerCase();
   const isBuy = direction === 'buy';
   if (!isBuy && direction !== 'sell') return blank('skip', 'The signal has no direction.');
@@ -71,11 +73,8 @@ export function decideEntry(
   const postedMs = Date.parse(String(sig?.created_date || ''));
   if (!Number.isFinite(postedMs)) return blank('skip', 'The signal has no posted time.');
   const ageMin = (ctx.nowMs - postedMs) / 60000;
-  // A limit order is posted well before price reaches it, so it keeps waiting far
-  // longer than a market signal (twelve hours at most).
-  const maxAge = String(sig?.order_type || '') === 'Limit' ? Math.max(ctx.maxAgeMinutes, 720) : ctx.maxAgeMinutes;
-  if (ageMin > maxAge) {
-    return blank('missed', `The signal is older than ${maxAge} minutes.`);
+  if (ageMin > ctx.maxAgeMinutes) {
+    return blank('missed', `The signal is older than ${ctx.maxAgeMinutes} minutes.`);
   }
 
   const a = num(sig?.entry_min);
