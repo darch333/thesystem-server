@@ -328,7 +328,18 @@ export default async function(req) {
       && body.intent_id.length >= 8 && body.intent_id.length <= 64
       ? body.intent_id : null;
     const intentId = persisted ?? crypto.randomUUID();
-    const orderBody = { symbol: brokerSymbolName, side, volume, kind: 'market', intent_id: intentId };
+    // A LIMIT signal sets a real pending order at the signal's own price, read from
+    // the stored signal (never from the browser): a sell limit is its lower bound,
+    // a buy limit its upper bound. Everything else is a market order, as before.
+    const isLimit = Boolean(signalId) && String(sig?.order_type || '') === 'Limit';
+    const limitPrice = isLimit
+      ? (side === 'sell' ? Math.min(Number(sig.entry_min), Number(sig.entry_max)) : Math.max(Number(sig.entry_min), Number(sig.entry_max)))
+      : null;
+    if (isLimit && !(Number.isFinite(limitPrice) && (limitPrice as number) > 0)) {
+      return Response.json({ blocked: true, error: 'This limit signal has no valid price — nothing was sent.' });
+    }
+    const orderBody: any = { symbol: brokerSymbolName, side, volume, kind: isLimit ? 'limit' : 'market', intent_id: intentId };
+    if (isLimit) orderBody.price = limitPrice;
     if (sl !== null) orderBody.sl = sl;
     if (tp !== null) orderBody.tp = tp;
 
@@ -470,7 +481,9 @@ export default async function(req) {
       broker_symbol: brokerSymbolName,
       ticket: ticket ?? null,
       confirmed: false,
-      fill_pending: true,
+      fill_pending: !isLimit,
+      pending_limit: isLimit && !refusedNow,
+      limit_price: isLimit ? limitPrice : null,
       position: null,
       error: refusedNow
         ? `Broker rejected the order: ${why.text || 'no reason given'}${why.retcode ? ` (code ${why.retcode})` : ''}`

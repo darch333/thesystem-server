@@ -273,7 +273,7 @@ export async function runGate(
     // Every entry this member holds — live (queued/sent) and already entered
     // (closed) — so a re-entry by someone who has had this signal is refused.
     base44.asServiceRole.entities.AutoCopyOrder.filter(
-      { owner_user_id: args.user.id, status: { $in: ['queued', 'sent', 'closed'] } },
+      { owner_user_id: args.user.id, status: { $in: ['queued', 'sent', 'closed', 'pending_limit'] } },
       { limit: 200 },
     ),
     // Rule two's read: the newest signal on the swiped pair. The client sends
@@ -306,6 +306,11 @@ export async function runGate(
     (o) => o.signal_id === args.signalId && ['queued', 'sent', 'closed'].includes(String(o.status)),
   );
   const mineLive = mine.filter((o) => ['queued', 'sent'].includes(String(o.status)));
+  const isLimitSignal = String(sig.order_type || '') === 'Limit';
+  // A limit order is SET once: a second swipe would stack a second pending order.
+  if (isLimitSignal && orders.some((o) => o.signal_id === args.signalId && String(o.status) === 'pending_limit')) {
+    return refuse('You already have a limit order set on this signal — it is waiting for price to reach it.');
+  }
   // A member who has already been in this signal and closed it never re-enters
   // it, even inside its zone and inside its window.
   if (mine.some((o) => String(o.status) === 'closed')) {
@@ -328,6 +333,7 @@ export async function runGate(
       ['queued', 'sent'].includes(String(o.status)) &&
       (!Number.isFinite(postedAt) || new Date(o.created_date) >= new Date(postedAt)) &&
       o.signal_id !== args.signalId &&
+      !isLimitSignal &&
       String(o.pair || '').toUpperCase().replace(/[^A-Z0-9]/g, '') === symUpper &&
       String(o.direction || '').toLowerCase() === String(args.side).toLowerCase()
   );
@@ -339,7 +345,10 @@ export async function runGate(
   const newest = String(sig.pair || '') === String(args.bodySymbol)
     ? ((newestPage?.items ?? newestPage ?? []) as any[])[0] || null
     : await newestOnPair(base44, pairKey);
-  if (newest && newest.id !== sig.id) {
+  // A limit order and a market signal never lock each other out: a limit waits
+  // for price while market signals come and go on the same pair.
+  const sameClass = newest ? (String(newest.order_type || '') === 'Limit') === isLimitSignal : true;
+  if (newest && newest.id !== sig.id && sameClass) {
     const newestMs = Date.parse(String(newest.created_date || ''));
     const postedMs = Date.parse(String(sig.created_date || ''));
     if (!Number.isFinite(newestMs) || !Number.isFinite(postedMs) || newestMs >= postedMs) {
@@ -374,6 +383,13 @@ export async function runGate(
   if (!zone.ok) return refuse(zone.error);
 
   const stopLoss = Number.isFinite(Number(sig.stop_loss)) && Number(sig.stop_loss) > 0 ? Number(sig.stop_loss) : null;
+  // A limit order is SET at its own price and waits for the market to come to it,
+  // so the in-zone check does not apply; the broker judges the price itself.
+  if (isLimitSignal) {
+    timing.gate_ms = Date.now() - t0;
+    console.log(`[gate] ${new Date().toISOString()} PASS (limit order, no zone check) signal=${args.signalId} pair=${internalPair} → ${resolution.brokerSymbol} gate=${timing.gate_ms}ms`);
+    return { ok: true, error: null, signal: sig, resolution, quote: null, timing };
+  }
   // In zone or nothing: every swipe — the first and the hundredth — walks the
   // same gate on the same edge.
   const stage = await quoteStage(base44, internalPair, resolution.brokerSymbol as string, zone.lo, zone.hi, String(sig.direction || args.side), args.signalId, rowReadFinal, zoneMarker, stopLoss, true);
