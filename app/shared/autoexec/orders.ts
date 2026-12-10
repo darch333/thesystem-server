@@ -44,11 +44,11 @@ export interface PassCtx {
 }
 
 export function planLegs(signal: any) {
+  // One order only: 0.01 lot aimed at TP2 (TP1 when the signal has no TP2).
   const tp1 = Number(signal?.tp1);
-  const legs: any[] = [{ leg: 'A', tp: Number.isFinite(tp1) ? tp1 : null, volume: LOT_SIZE }];
-  // One order only: 0.01 lot aimed at TP1. There is no second order for TP2, so
-  // nothing here ever places, retries or breaks-even an "Order B".
-  return legs;
+  const tp2 = Number(signal?.tp2);
+  const tp = Number.isFinite(tp2) && tp2 > 0 ? tp2 : Number.isFinite(tp1) ? tp1 : null;
+  return [{ leg: 'A', tp, volume: LOT_SIZE }];
 }
 
 export function dryKeyFor(signalId: string): string {
