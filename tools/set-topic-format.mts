@@ -1,8 +1,8 @@
 // Marks ONE topic (forum thread) inside a Telegram group with a strict post format, or clears it. Other topics in the same group are untouched.
-// Usage: thesystem-run tools/set-topic-format.mts <chat-id> <topic-id> bare_gold|clear
+// Usage: thesystem-run tools/set-topic-format.mts <chat-id> <topic-id> bare_gold|limit_orders|clear
 import pg from "pg";
 const [chat, topic, fmt] = process.argv.slice(2);
-if (!chat || !topic || !["bare_gold", "clear"].includes(fmt || "")) { console.error("usage: set-topic-format.mts <chat-id> <topic-id> bare_gold|clear"); process.exit(2); }
+if (!chat || !topic || !["bare_gold", "limit_orders", "clear"].includes(fmt || "")) { console.error("usage: set-topic-format.mts <chat-id> <topic-id> bare_gold|limit_orders|clear"); process.exit(2); }
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
 const k = `${chat}:${topic}`;
 const r = fmt === "clear"
