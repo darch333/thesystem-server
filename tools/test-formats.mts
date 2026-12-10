@@ -29,6 +29,12 @@ const cases: [string, string, boolean][] = [
   ["no target", "3758 - 3764\n\nSell\n\nSL - 3768", false],
   ["chatter", "TP1 hit, nice one, move SL to entry", false],
   ["sell with stop below entry", "3758 - 3764\nSell\nSL - 3750\nTP1 - 3756", false],
+  ["his zone + Sell only (7:38)", "3763 - 3769\n\nSell", false],
+  ["his zone + Sell only (7:52)", "3772 - 3778\n\nSell", false],
+  ["first entry note", "3764.5 first entry", false],
+  ["SL hit", "SL hit guys", false],
+  ["running profit", "Below first entries\n\nRunning 35/40 pips profit\n\nLets start managing risk", false],
+  ["team message", "TEAM MESSAGE 🚨\n\nWe have FOMC later this evening, the market will be weird today due to pre pricing and pre positioning.", false],
   ["a buy", "3758 - 3764\nBuy\nSL - 3750\nTP1 - 3770\nTP2 - 3775", true],
 ];
 let bad = 0;
