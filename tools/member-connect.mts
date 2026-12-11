@@ -9,9 +9,9 @@ console.log("USER rows:", u.rows.length);
 for (const x of u.rows) console.log(JSON.stringify({ id: x.id, ...safe(x.data) }).slice(0, 500));
 const id = u.rows[0]?.id;
 for (const t of ["e_m_t_access_request", "e_client_request"]) {
-  const r = await pool.query(`select data, created_date, updated_date from ${t} where lower(data::text) like $1 order by created_date`, [`%${email}%`]);
+  const r = await pool.query(`select id, data, created_date, updated_date from ${t} where lower(data::text) like $1 order by created_date`, [`%${email}%`]);
   console.log(`\n${t}:`, r.rows.length);
-  for (const x of r.rows) console.log(new Date(x.created_date).toISOString().slice(0, 16), JSON.stringify(safe(x.data)).slice(0, 700));
+  for (const x of r.rows) console.log("id", x.id, new Date(x.created_date).toISOString().slice(0, 16), JSON.stringify(safe(x.data)).slice(0, 300));
 }
 if (id) {
   const a = await pool.query(`select data, created_date, updated_date from e_fx_account where data->>'owner_user_id' = $1 order by created_date`, [id]);
