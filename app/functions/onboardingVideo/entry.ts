@@ -100,7 +100,8 @@ export default async function (req: any) {
       const goLive = setting?.goLiveAt ? Date.parse(setting.goLiveAt) : NaN;
       const isStaff = String(user.role) === 'admin' || isOwnerId(user.id);
       const enabled = setting ? setting.enabled !== false : false;
-      const gated =
+      // Onboarding videos are switched off for everyone: members load straight in.
+      const gated = false &&
         enabled &&
         !isStaff &&
         Number.isFinite(goLive) &&
