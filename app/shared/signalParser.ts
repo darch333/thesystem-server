@@ -260,7 +260,18 @@ export async function storeSignal(base44, rawMessage, telegramMessageId, chatId,
   }
   const { ok, signal, errors, looks_like_signal } =
     (channelFormat && parseByFormat(channelFormat, rawMessage)) || parseSignalMessage(rawMessage);
-  if (!ok) return { ok: false, reason: "parse_failed", errors, looks_like_signal };
+  if (!ok) {
+    // A post in a strict-format topic, or one that looks like a signal, is never dropped silently: one line says why.
+    if (channelFormat || looks_like_signal) {
+      await logIngest(base44, {
+        reason: "rejected",
+        channel: chatId !== undefined && chatId !== null && chatId !== "" ? String(chatId) : "",
+        incoming_message_id: String(telegramMessageId ?? ""),
+        note: `${threadId !== undefined && threadId !== null && threadId !== "" ? `topic ${threadId} · ` : ""}${channelFormat || "normal"} format · ${(errors || []).join("; ")} · "${String(rawMessage || "").replace(/\s+/g, " ").slice(0, 80)}"`.slice(0, 400),
+      });
+    }
+    return { ok: false, reason: "parse_failed", errors, looks_like_signal };
+  }
 
   // Telegram numbers messages per chat, not globally: the second channel's
   // post #1 would otherwise collide with the first channel's #1 and be
