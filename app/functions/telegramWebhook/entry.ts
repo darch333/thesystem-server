@@ -166,11 +166,13 @@ export default async function(req) {
       // topic replies to, and on a rename. Remembered per chat:topic so reports can say "Signals 2", not 7026.
       const tid = post.message_thread_id != null ? String(post.message_thread_id) : "";
       const tname = post.forum_topic_created?.name || post.forum_topic_edited?.name || post.reply_to_message?.forum_topic_created?.name || "";
+      console.log("telegramWebhook.topic", JSON.stringify({ cid, tid, tname, has_reply: !!post.reply_to_message, reply_keys: Object.keys(post.reply_to_message || {}), ftc: post.reply_to_message?.forum_topic_created ?? null }));
       if (cid && tid && tname) {
         const names = cfg.topic_names || {};
         if (names[`${cid}:${tid}`] !== tname) {
           names[`${cid}:${tid}`] = tname;
           await svc.entities.TelegramConfig.update(cfg.id, { topic_names: names });
+          console.log("telegramWebhook.topic saved", `${cid}:${tid}`, tname);
         }
       }
     } catch (e) {
