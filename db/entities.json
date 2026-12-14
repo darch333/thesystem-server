@@ -4390,6 +4390,21 @@
     "type": "string",
     "enum": null,
     "default": null
+   },
+   "news_alerts": {
+    "type": "boolean",
+    "enum": null,
+    "default": false
+   },
+   "news_currencies": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "news_lead_min": {
+    "type": "number",
+    "enum": null,
+    "default": 15
    }
   }
  },

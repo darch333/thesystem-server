@@ -33,6 +33,9 @@ export const SWITCH_FIELDS = [
   'trade_stop_risk',
 ];
 
+export const NEWS_LEADS = [5, 10, 15, 30];
+export const NEWS_CURRENCIES = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD'];
+
 export const rowsOf = (page: any): any[] => (Array.isArray(page) ? page : page?.items || []);
 
 export type Person = { userId: string; subs: any[] };
@@ -74,6 +77,10 @@ export async function prefsFor(svc: any, userId: string) {
   const row = rowsOf(page)[0] || null;
   const prefs: any = { has_row: Boolean(row), id: row?.id || null };
   for (const field of SWITCH_FIELDS) prefs[field] = row ? row[field] !== false : true;
+  // Economic-news alerts are opt-in: off until the member switches them on and picks currencies.
+  prefs.news_alerts = row?.news_alerts === true;
+  prefs.news_currencies = Array.isArray(row?.news_currencies) ? row.news_currencies.map(String) : [];
+  prefs.news_lead_min = NEWS_LEADS.includes(Number(row?.news_lead_min)) ? Number(row.news_lead_min) : 15;
   return prefs;
 }
 
@@ -82,6 +89,11 @@ export async function savePrefs(svc: any, userId: string, patch: any) {
   for (const field of SWITCH_FIELDS) {
     if (patch?.[field] !== undefined) clean[field] = patch[field] === true;
   }
+  if (patch?.news_alerts !== undefined) clean.news_alerts = patch.news_alerts === true;
+  if (Array.isArray(patch?.news_currencies)) {
+    clean.news_currencies = [...new Set(patch.news_currencies.map((c: any) => String(c).toUpperCase()))].filter((c: any) => NEWS_CURRENCIES.includes(c));
+  }
+  if (patch?.news_lead_min !== undefined && NEWS_LEADS.includes(Number(patch.news_lead_min))) clean.news_lead_min = Number(patch.news_lead_min);
   const page = await svc.entities.NotificationSetting
     .filter({ owner_user_id: userId }, { limit: 1 })
     .catch(() => null);

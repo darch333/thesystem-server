@@ -4,6 +4,7 @@ import { sendWebPush } from '../../shared/push/webpush.ts';
 import { prefsFor, savePrefs, rowsOf, deviceLabel } from '../../shared/push/store.ts';
 import { publish, flushDigests, notifyChallengeTrade, messageFor, tradeAlertsFor, TRADE_KINDS } from '../../shared/push/events.ts';
 import { sendSundayReset } from '../../shared/push/weekly.ts';
+import { runNewsAlerts, sendNewsTest } from '../../shared/push/news.ts';
 import { OWNER_USER_ID } from '../../shared/access/owner.ts';
 import { fxGet } from '../../shared/fxrelayer/urls.ts';
 
@@ -29,6 +30,9 @@ function prefsOut(prefs: any) {
     trade_breakeven: prefs.trade_breakeven,
     trade_targets: prefs.trade_targets,
     trade_stop_risk: prefs.trade_stop_risk,
+    news_alerts: prefs.news_alerts === true,
+    news_currencies: prefs.news_currencies || [],
+    news_lead_min: prefs.news_lead_min || 15,
   };
 }
 
@@ -194,6 +198,18 @@ export default async function (req: Request): Promise<Response> {
         detail: r.old_value || null,
       })),
     });
+  }
+
+  // ── economic-news alerts ──────────────────────────────────────────────────
+  // newsAlerts  the scheduled pass (owner or a scheduled run): reads the shared calendar and sends each opted-in
+  //             member one push per high-impact event, a few minutes ahead. Read-only on every account.
+  // newsTest    a sample to the caller's own devices only.
+  if (action === 'newsAlerts') {
+    if (!owner) return Response.json({ ok: false, error: 'Owner only.' }, { status: 403 });
+    return Response.json(await runNewsAlerts(base44, svc, { dryRun: body?.dry_run === true }));
+  }
+  if (action === 'newsTest') {
+    return Response.json(await sendNewsTest(svc, user.id));
   }
 
   // ── the scheduled passes ──────────────────────────────────────────────────
