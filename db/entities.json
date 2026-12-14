@@ -6208,7 +6208,8 @@
     "enum": [
      "duplicate_message",
      "duplicate_ignored",
-     "edited"
+     "edited",
+     "rejected"
     ],
     "default": null
    },
