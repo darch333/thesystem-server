@@ -3,6 +3,7 @@ import { resolveBrokerSymbol } from "./fxrelayer/symbolResolve.ts";
 import { pulseBoard } from "./signals/pulse.ts";
 import { notifyDeskSignal } from "./push/events.ts";
 import { parseByFormat } from "./signals/formats.ts";
+import { parseFlexible } from "./signals/flexible.ts";
 
 // Shared parser for manual imports and authenticated Telegram deliveries.
 // Accepts signals in any wording, order, capitalisation or layout: a single
@@ -258,8 +259,18 @@ export async function storeSignal(base44, rawMessage, telegramMessageId, chatId,
       console.warn("storeSignal: channel format lookup failed", e?.message);
     }
   }
-  const { ok, signal, errors, looks_like_signal } =
-    (channelFormat && parseByFormat(channelFormat, rawMessage)) || parseSignalMessage(rawMessage);
+  // Reader order: the topic's exact format, then the normal reader, then the catch-all that takes ANY layout carrying
+  // an entry, a stop loss and a take profit that make sense for the side.
+  let parsed: any = (channelFormat && parseByFormat(channelFormat, rawMessage)) || null;
+  if (!parsed?.ok) {
+    const std: any = parseSignalMessage(rawMessage);
+    if (std.ok) parsed = std;
+    else {
+      const flex: any = parseFlexible(rawMessage, { defaultPair: channelFormat === "bare_gold" ? "XAUUSD" : null });
+      parsed = flex.ok ? flex : (parsed || std);
+    }
+  }
+  const { ok, signal, errors, looks_like_signal } = parsed;
   if (!ok) {
     // A post in a strict-format topic, or one that looks like a signal, is never dropped silently: one line says why.
     if (channelFormat || looks_like_signal) {
