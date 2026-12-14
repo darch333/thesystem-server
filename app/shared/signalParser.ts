@@ -261,13 +261,27 @@ export async function storeSignal(base44, rawMessage, telegramMessageId, chatId,
   }
   // Reader order: the topic's exact format, then the normal reader, then the catch-all that takes ANY layout carrying
   // an entry, a stop loss and a take profit that make sense for the side.
+  const goldOnly = channelFormat === "bare_gold" || channelFormat === "limit_orders";
   let parsed: any = (channelFormat && parseByFormat(channelFormat, rawMessage)) || null;
   if (!parsed?.ok) {
     const std: any = parseSignalMessage(rawMessage);
     if (std.ok) parsed = std;
     else {
-      const flex: any = parseFlexible(rawMessage, { defaultPair: channelFormat === "bare_gold" ? "XAUUSD" : null });
+      const flex: any = parseFlexible(rawMessage, { defaultPair: goldOnly ? "XAUUSD" : null });
       parsed = flex.ok ? flex : (parsed || std);
+    }
+  }
+  // Signals 2 and the limit-orders topic carry gold and nothing else: whatever the post names or omits, it is XAUUSD.
+  // A single limit price gets the same small catch band the exact limit-orders reader gives it.
+  if (goldOnly && parsed?.ok && parsed.signal) {
+    parsed.signal.pair = "XAUUSD";
+    if (channelFormat === "limit_orders") {
+      parsed.signal.order_type = "Limit";
+      const lo = Number(parsed.signal.entry_min), hi = Number(parsed.signal.entry_max);
+      if (lo === hi) {
+        if (parsed.signal.direction === "sell") parsed.signal.entry_max = lo + 0.5;
+        else parsed.signal.entry_min = lo - 0.5;
+      }
     }
   }
   const { ok, signal, errors, looks_like_signal } = parsed;
