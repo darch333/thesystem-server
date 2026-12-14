@@ -39,8 +39,9 @@ export default async function (req: Request) {
 
     await billingFor(svc, user, { exempt }); // makes sure the record exists
     const rec = await record(svc, user.id);
-    const origin = new URL(req.url).origin;
-    const base = String(secrets.get('APP_URL') || '').replace(/\/$/, '') || origin;
+    // Never the request's own address: behind the proxy that is the server's internal one, which a phone cannot open.
+    const host = String(secrets.get('PUBLIC_HOST') || '').trim();
+    const base = (String(secrets.get('APP_URL') || secrets.get('PUBLIC_URL') || '') || (host ? `https://${host}` : '') || 'https://thesystemplatform.com').replace(/\/$/, '');
 
     if (action === 'checkout') {
       let customer = rec?.stripe_customer_id || '';
