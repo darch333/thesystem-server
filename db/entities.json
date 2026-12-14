@@ -7263,5 +7263,63 @@
     "default": null
    }
   }
+ },
+ "BillingAccount": {
+  "table": "e_billing_account",
+  "required": [
+   "user_id"
+  ],
+  "fields": {
+   "user_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "trial_ends_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "paid_until": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "grace_until": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "cancel_at_period_end": {
+    "type": "boolean",
+    "enum": null,
+    "default": null
+   },
+   "exempt": {
+    "type": "boolean",
+    "enum": null,
+    "default": null
+   },
+   "stripe_customer_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "stripe_subscription_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_event_at": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   }
+  }
  }
 }

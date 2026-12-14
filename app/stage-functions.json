@@ -28,6 +28,8 @@
     "closeFxRelayerPosition",
     "telegramWebhook",
     "explainSignal",
-    "jaredChat"
+    "jaredChat",
+    "billing",
+    "stripeWebhook"
   ]
 }

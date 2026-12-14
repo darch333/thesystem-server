@@ -19,6 +19,19 @@ const pool = new pg.Pool({ connectionString: cfg.databaseUrl, max: 20 });
 const meta = JSON.parse(fs.readFileSync(path.join(root, "db/entities.json"), "utf8"));
 const rls = JSON.parse(fs.readFileSync(path.join(root, "db/rls.json"), "utf8"));
 
+// An entity added after the first install gets its table here, once, the first time the server starts with it.
+try {
+  const have = new Set((await pool.query(`select table_name from information_schema.tables where table_schema='public'`)).rows.map((r: any) => r.table_name));
+  for (const [name, m] of Object.entries<any>(meta)) {
+    const t = String(m.table || "");
+    if (!/^e_[a-z0-9_]+$/.test(t) || have.has(t)) continue;
+    await pool.query(`CREATE TABLE IF NOT EXISTS ${t} (id text PRIMARY KEY, created_date timestamptz NOT NULL DEFAULT now(), updated_date timestamptz NOT NULL DEFAULT now(), created_by text, created_by_id text, is_sample boolean NOT NULL DEFAULT false, data jsonb NOT NULL DEFAULT '{}'::jsonb)`);
+    await pool.query(`CREATE INDEX IF NOT EXISTS ${t}_created_idx ON ${t} (created_date DESC)`);
+    await pool.query(`CREATE INDEX IF NOT EXISTS ${t}_data_gin ON ${t} USING gin (data jsonb_path_ops)`);
+    console.log(`[db] created table ${t} for ${name}`);
+  }
+} catch (e: any) { console.error("[db] could not check tables:", e?.message || e); }
+
 // In safe mode no backend function runs unless it is named in SAFE_FUNCTIONS (comma list).
 // This is on top of the fact that the broker, Telegram and email secrets are simply not on this server yet.
 // "@db-only" stands for every function that can only touch this server's own database (list made by tools/fn-audit.mjs).

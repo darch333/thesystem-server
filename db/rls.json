@@ -2235,5 +2235,34 @@
     "role": "admin"
    }
   }
+ },
+ "BillingAccount": {
+  "read": {
+   "$or": [
+    {
+     "data.user_id": "{{user.id}}"
+    },
+    {
+     "user_condition": {
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  "create": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "update": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  },
+  "delete": {
+   "user_condition": {
+    "role": "__backend_only__"
+   }
+  }
  }
 }

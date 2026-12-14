@@ -1173,3 +1173,17 @@ CREATE INDEX e_zone_gate_created_idx ON e_zone_gate (created_date DESC);
 CREATE INDEX e_zone_gate_data_gin ON e_zone_gate USING gin (data jsonb_path_ops);
 CREATE INDEX e_zone_gate_key_idx ON e_zone_gate ((data->>'key'));
 CREATE INDEX e_zone_gate_symbol_idx ON e_zone_gate ((data->>'symbol'));
+
+CREATE TABLE IF NOT EXISTS e_billing_account (
+  id text PRIMARY KEY,
+  created_date timestamptz NOT NULL DEFAULT now(),
+  updated_date timestamptz NOT NULL DEFAULT now(),
+  created_by text,
+  created_by_id text,
+  is_sample boolean NOT NULL DEFAULT false,
+  data jsonb NOT NULL DEFAULT '{}'::jsonb
+);
+CREATE INDEX IF NOT EXISTS e_billing_account_created_idx ON e_billing_account (created_date DESC);
+CREATE INDEX IF NOT EXISTS e_billing_account_data_gin ON e_billing_account USING gin (data jsonb_path_ops);
+CREATE INDEX IF NOT EXISTS e_billing_account_user_idx ON e_billing_account ((data->>'user_id'));
+CREATE INDEX IF NOT EXISTS e_billing_account_customer_idx ON e_billing_account ((data->>'stripe_customer_id'));
