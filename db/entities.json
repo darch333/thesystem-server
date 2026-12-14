@@ -6573,6 +6573,16 @@
     "type": "string",
     "enum": null,
     "default": null
+   },
+   "topic_names": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "topic_formats": {
+    "type": "object",
+    "enum": null,
+    "default": null
    }
   }
  },

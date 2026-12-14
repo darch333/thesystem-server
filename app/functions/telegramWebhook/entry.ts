@@ -162,6 +162,17 @@ export default async function(req) {
         seen[cid] = { title: post.chat?.title || post.chat?.username || "chat", type: post.chat?.type };
         await svc.entities.TelegramConfig.update(cfg.id, { seen_chats: seen });
       }
+      // Topic names: Telegram carries a topic's name on the topic-creation message, which every post inside the
+      // topic replies to, and on a rename. Remembered per chat:topic so reports can say "Signals 2", not 7026.
+      const tid = post.message_thread_id != null ? String(post.message_thread_id) : "";
+      const tname = post.forum_topic_created?.name || post.forum_topic_edited?.name || post.reply_to_message?.forum_topic_created?.name || "";
+      if (cid && tid && tname) {
+        const names = cfg.topic_names || {};
+        if (names[`${cid}:${tid}`] !== tname) {
+          names[`${cid}:${tid}`] = tname;
+          await svc.entities.TelegramConfig.update(cfg.id, { topic_names: names });
+        }
+      }
     } catch (e) {
       console.warn("telegramWebhook: chat capture failed", e?.message);
     }
