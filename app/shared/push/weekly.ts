@@ -66,7 +66,7 @@ async function deliver(svc: any, targets: any[]) {
       batch.map((t) =>
         sendWebPush(
           { endpoint: t.sub.endpoint, p256dh: t.sub.p256dh, auth: t.sub.auth },
-          message(),
+          t.message || message(),
           { ttl: 3600, urgency: 'normal' },
         ),
       ),
@@ -99,6 +99,51 @@ async function deliver(svc: any, targets: any[]) {
   return { sent, failed, users: deliveredUsers.size, retired: deadIds.length };
 }
 
+// ── THE PERSONAL RECAP ──────────────────────────────────────────────────────
+// Each member's own closed trades from the last seven days (their journal),
+// boiled down to one line. A member with no closed trade that week gets the
+// ordinary Sunday reset instead. Reads only; nothing on any account is touched.
+export function recapMessage(stats: { n: number; wins: number; pips: number; best: any }) {
+  const rate = stats.n ? Math.round((stats.wins / stats.n) * 100) : 0;
+  const pips = Math.round(stats.pips);
+  const best = stats.best && Number(stats.best.pips) > 0 ? ` Best: ${String(stats.best.symbol || '').toUpperCase()} +${Math.round(Number(stats.best.pips))}.` : '';
+  return {
+    title: 'Your week on The System',
+    body: `${stats.n} trade${stats.n === 1 ? '' : 's'} · ${rate}% wins · ${pips >= 0 ? '+' : ''}${pips} pips.${best} Tap to review, then reset for the week ahead.`,
+    url: SUNDAY_URL,
+    tag: 'weekly:recap',
+    at: Date.now(),
+  };
+}
+
+export async function weeklyStats(svc: any, nowMs = Date.now()): Promise<Map<string, { n: number; wins: number; pips: number; best: any }>> {
+  const since = new Date(nowMs - 7 * 86_400_000).toISOString().slice(0, 10);
+  const out = new Map<string, { n: number; wins: number; pips: number; best: any }>();
+  let cursor: string | null = null;
+  for (let page = 0; page < 6; page += 1) {
+    const res: any = await svc.entities.TradeJournal
+      .filter({ trade_date: { $gte: since } }, { limit: 1000, ...(cursor ? { cursor } : {}) })
+      .catch(() => null);
+    const rows = rowsOf(res);
+    for (const r of rows) {
+      const id = String(r.owner_user_id || r.created_by_id || '');
+      if (!id || !['win', 'loss', 'breakeven'].includes(String(r.outcome || ''))) continue;
+      const cur = out.get(id) || { n: 0, wins: 0, pips: 0, best: null };
+      cur.n += 1;
+      if (r.outcome === 'win') cur.wins += 1;
+      const p = Number(r.pips);
+      if (Number.isFinite(p)) {
+        cur.pips += p;
+        if (!cur.best || p > Number(cur.best.pips)) cur.best = r;
+      }
+      out.set(id, cur);
+    }
+    cursor = res?.next_cursor || null;
+    if (!rows.length || !res?.has_more || !cursor) break;
+  }
+  return out;
+}
+
 // The whole job.
 //
 //   onlyUserId  the owner's own test: that one member's devices and nobody
@@ -115,7 +160,9 @@ export async function sendSundayReset(svc: any, opts: { onlyUserId?: string; now
       .filter({ owner_user_id: opts.onlyUserId, active: true }, { limit: 20 })
       .catch(() => null);
     const subs = rowsOf(page);
-    const res = await deliver(svc, subs.map((sub: any) => ({ sub, userId: opts.onlyUserId })));
+    const mine = (await weeklyStats(svc, nowMs).catch(() => new Map())).get(String(opts.onlyUserId));
+    const testMsg = mine && mine.n > 0 ? recapMessage(mine) : undefined;
+    const res = await deliver(svc, subs.map((sub: any) => ({ sub, userId: opts.onlyUserId, message: testMsg })));
     await addRows(svc, [
       ledgerRow(`push:weekly:test:${opts.onlyUserId}:${nowMs}`, {
         instrument: SUNDAY_TITLE,
@@ -173,9 +220,12 @@ export async function sendSundayReset(svc: any, opts: { onlyUserId?: string; now
     ),
   );
 
+  const stats = await weeklyStats(svc, nowMs).catch(() => new Map());
   const targets: any[] = [];
   for (const id of fresh) {
-    for (const sub of byUser.get(id)!) targets.push({ sub, userId: id });
+    const st = stats.get(id);
+    const msg = st && st.n > 0 ? recapMessage(st) : undefined;
+    for (const sub of byUser.get(id)!) targets.push({ sub, userId: id, message: msg });
   }
   const res = await deliver(svc, targets);
 
