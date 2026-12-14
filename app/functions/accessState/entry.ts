@@ -13,7 +13,7 @@ export default async function(req) {
 
     const answer = await resolveAccessDecision(base44, user);
     // Billing rides along on the same answer. Staff are exempt; when billing is off this is a no-op.
-    if (answer?.allowed && enforcing()) {
+    if (answer?.allowed && enforcing(user)) {
       const staff = answer.via === 'admin' || answer.via === 'admin_linked' || answer.via === 'ib' || answer.is_ib || answer.leads_group || answer.scope === 'admin' || answer.scope === 'group' || answer.scope === 'owner';
       answer.billing = await billingFor(base44.asServiceRole, user, { exempt: !!staff }).catch(() => null);
     }

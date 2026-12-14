@@ -12,7 +12,11 @@ export const TRIAL_DAYS = 14;
 export const GRACE_DAYS = 3;
 const DAY = 86_400_000;
 
-export const enforcing = () => String(secrets.get("BILLING_ENFORCE") || "") === "1";
+// BILLING_ENFORCE=1 bills everyone. BILLING_ENFORCE=test bills ONLY the emails listed in BILLING_TEST_EMAILS
+// (comma separated) and bills them even if they are staff, so the owner can try the whole flow on their own login.
+export const testEmails = () => String(secrets.get("BILLING_TEST_EMAILS") || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+export const isTester = (user: any) => String(secrets.get("BILLING_ENFORCE") || "") === "test" && testEmails().includes(String(user?.email || "").toLowerCase());
+export const enforcing = (user?: any) => String(secrets.get("BILLING_ENFORCE") || "") === "1" || (user ? isTester(user) : false);
 
 export type BillingView = {
   enforced: boolean;
@@ -60,8 +64,9 @@ async function recordFor(svc: any, userId: string) {
 
 // The member's billing view. The first time an enforced member is seen, their trial clock starts.
 export async function billingFor(svc: any, user: any, opts: { exempt?: boolean; now?: number } = {}): Promise<BillingView> {
-  if (!enforcing()) return view({ enforced: false, state: "off" });
+  if (!enforcing(user)) return view({ enforced: false, state: "off" });
   const now = opts.now ?? Date.now();
+  if (isTester(user)) opts = { ...opts, exempt: false };
   if (opts.exempt) return view({ state: "exempt" });
   let rec = await recordFor(svc, user.id);
   if (!rec) {

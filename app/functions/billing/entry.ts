@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
-import { billingFor, enforcing } from '../../shared/billing/state.ts';
+import { billingFor, enforcing, isTester } from '../../shared/billing/state.ts';
 import { stripeCall, stripeConfigured } from '../../shared/billing/stripe.ts';
 import { adminIdentity } from '../../shared/access/staff.ts';
 import { resolveScope } from '../../shared/access/scope.ts';
@@ -26,14 +26,14 @@ export default async function (req: Request) {
     const svc = base44.asServiceRole;
     const body: any = await req.json().catch(() => ({}));
     const action = String(body?.action || 'status');
-    const exempt = await exemptFor(svc, user);
+    const exempt = isTester(user) ? false : await exemptFor(svc, user);
 
     if (action === 'status') {
       const billing = await billingFor(svc, user, { exempt });
       return Response.json({ billing, ready: stripeConfigured() });
     }
 
-    if (!enforcing()) return Response.json({ error: 'Billing is not switched on yet.' }, { status: 409 });
+    if (!enforcing(user)) return Response.json({ error: 'Billing is not switched on yet.' }, { status: 409 });
     if (exempt) return Response.json({ error: 'Your account does not need a subscription.' }, { status: 409 });
     if (!stripeConfigured()) return Response.json({ error: 'Billing is not set up yet. Please try again soon.' }, { status: 503 });
 
