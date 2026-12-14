@@ -7165,6 +7165,11 @@
     "enum": null,
     "default": null
    },
+   "chart_layouts": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
    "favourites": {
     "type": "array",
     "enum": null,
