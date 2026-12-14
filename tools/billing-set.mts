@@ -16,7 +16,7 @@ if (act !== "show") {
     : act === "exempt" ? { exempt: true } : act === "unexempt" ? { exempt: false } : null;
   if (!patch) { console.error("unknown action"); process.exit(2); }
   if (r.rows[0]) await pool.query(`update e_billing_account set data = data || $2::jsonb, updated_date = now() where id = $1`, [r.rows[0].id, JSON.stringify(patch)]);
-  else await pool.query(`insert into e_billing_account (data) values ($1::jsonb)`, [JSON.stringify({ user_id: id, ...patch })]);
+  else await pool.query(`insert into e_billing_account (id, data) values (gen_random_uuid()::text, $1::jsonb)`, [JSON.stringify({ user_id: id, ...patch })]);
   r = await pool.query(`select id, data from e_billing_account where data->>'user_id' = $1`, [id]);
 }
 console.log(r.rows[0] ? JSON.stringify(r.rows[0].data) : "no billing record yet");
