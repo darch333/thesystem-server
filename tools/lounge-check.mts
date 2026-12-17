@@ -9,9 +9,11 @@ const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 1 })
 const u = await pool.query(`SELECT id FROM e_user WHERE lower(data->>'email')=$1`, [email]);
 if (!u.rows[0]) { console.error("no member with that email"); process.exit(1); }
 const token = signToken({ sub: u.rows[0].id }, process.env.JWT_SECRET!, 600);
+const t0 = Date.now();
 const r = await fetch(`http://127.0.0.1:${process.env.PORT || "8080"}/api/apps/${process.env.APP_ID}/functions/loungeStats`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: "{}" });
 const j: any = await r.json().catch(() => ({}));
 if (!r.ok) { console.log(`HTTP ${r.status}: ${j.error || "failed"}`); process.exit(1); }
+console.log(`Answered in ${Date.now() - t0} ms`);
 const b = j[which];
 console.log(`${which} board: ${b.label || ""}`);
 console.log(`Built ${String(j.generated_at).slice(0, 19)}  window ${new Date(b.starts_ms).toISOString().slice(0, 16)} to ${new Date(b.ends_ms).toISOString().slice(0, 16)}`);

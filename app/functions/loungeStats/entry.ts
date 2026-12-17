@@ -23,6 +23,7 @@ import { periodAt } from '../../shared/lounge/periods.ts';
 
 const CACHE_KEY = 'board';
 const CACHE_TTL_MS = 60 * 1000;
+let inflight: Promise<any> | null = null;
 
 const listOf = (page: any) =>
   page?.items ?? (Array.isArray(page) ? page : []) ?? [];
@@ -83,7 +84,9 @@ function groupWinners(rows: any[]) {
 }
 
 async function compute(svc: any, nowMs: number) {
+  const t0 = Date.now();
   const ctx = await loadLounge(svc);
+  console.log('loungeStats.loaded', Date.now() - t0, 'ms', ctx.trades.length, 'trades');
 
   // Badges and winners are written from what the trades prove, once each.
   const computedAwards = new Map<string, Record<string, string>>();
@@ -132,6 +135,7 @@ async function compute(svc: any, nowMs: number) {
     ),
   };
   await writeCache(svc, payload);
+  console.log('loungeStats.computed', Date.now() - t0, 'ms');
   return payload;
 }
 
@@ -151,13 +155,26 @@ export default async function (req: Request): Promise<Response> {
     const nowMs = Date.now();
     let payload = await readCache(svc);
     const age = payload?.computed_at ? nowMs - Date.parse(payload.computed_at) : Infinity;
-    if (forced || !payload || !Number.isFinite(age) || age > CACHE_TTL_MS) {
-      try {
-        payload = await compute(svc, nowMs);
-      } catch (e: any) {
-        // A failed recompute never blanks the board: the saved copy still goes out.
-        if (!payload?.weekly || !payload?.monthly) {
-          return Response.json({ error: e?.message || 'Lounge stats failed' }, { status: 500 });
+    const stale = !payload || !Number.isFinite(age) || age > CACHE_TTL_MS;
+    if (forced || stale) {
+      // ONE recompute at a time, shared by everyone who asks while it runs: a
+      // room full of members never starts a room full of heavy reads.
+      const run = () => {
+        if (!inflight) inflight = compute(svc, Date.now()).finally(() => { inflight = null; });
+        return inflight;
+      };
+      // A member with a saved board (and not pressing Refresh) is answered at once
+      // from it while the new one builds; Refresh and an empty store wait for it.
+      if (!forced && payload?.weekly && payload?.monthly) {
+        run().catch(() => null);
+      } else {
+        try {
+          payload = await run();
+        } catch (e: any) {
+          // A failed recompute never blanks the board: the saved copy still goes out.
+          if (!payload?.weekly || !payload?.monthly) {
+            return Response.json({ error: e?.message || 'Lounge stats failed' }, { status: 500 });
+          }
         }
       }
     }
