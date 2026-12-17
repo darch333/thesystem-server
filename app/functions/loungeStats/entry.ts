@@ -169,7 +169,10 @@ export default async function (req: Request): Promise<Response> {
         run().catch(() => null);
       } else {
         try {
-          payload = await run();
+          // Refresh waits up to 20 s for the new board; a slower rebuild keeps
+          // running and the saved board is answered meanwhile, so the button never hangs.
+          const fresh = await Promise.race([run(), new Promise<null>((r) => setTimeout(() => r(null), payload?.weekly && payload?.monthly ? 20000 : 170000))]);
+          if (fresh) payload = fresh;
         } catch (e: any) {
           // A failed recompute never blanks the board: the saved copy still goes out.
           if (!payload?.weekly || !payload?.monthly) {

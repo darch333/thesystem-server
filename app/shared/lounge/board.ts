@@ -161,13 +161,16 @@ function disciplineOf(trades: any[]): number {
 
 // Everything the engine needs, read once.
 export async function loadLounge(svc: any) {
+  const t0 = Date.now();
+  const timed = <T>(label: string, p: Promise<T>): Promise<T> =>
+    p.then((v: any) => { console.log("loungeStats.load", label, Date.now() - t0, "ms", Array.isArray(v) ? v.length : ""); return v; });
   const [usersPage, journalRows, historyRows, accountRows, awardRows, winnerRows, ibRows, pnlRows] = await Promise.all([
-    svc.entities.User.list().catch(() => []),
+    timed("users", svc.entities.User.list().catch(() => [])),
     // Every field the one gain rule reads: the close moment (a position's
     // identity), the account it was taken on, and the ids a duplicate can hide
     // behind. Without these the rule cannot tell one position from two copies of
     // it, and a trade stored twice would be counted twice.
-    loadAll(svc.entities.TradeJournal, {}, [
+    timed("journal", loadAll(svc.entities.TradeJournal, {}, [
       "owner_user_id",
       "created_by_id",
       "symbol",
@@ -182,9 +185,9 @@ export async function loadLounge(svc: any) {
       "ticket",
       "broker_account_id",
       "broker_login_masked",
-    ]),
-    loadPages(svc.entities.FxHistoryCache, {}, { sort: "-synced_at", limit: 200 }, 2000),
-    loadAll(svc.entities.FxAccount, {}, ["owner_user_id", "balance", "currency", "active", "synced_at", "updated_date"], 1000),
+    ])),
+    timed("history", loadPages(svc.entities.FxHistoryCache, {}, { sort: "-synced_at", limit: 200 }, 2000)),
+    timed("accounts", loadAll(svc.entities.FxAccount, {}, ["owner_user_id", "balance", "currency", "active", "synced_at", "updated_date"], 1000)),
     svc.entities.AchievementAward
       .filter({}, { limit: 5000, fields: ["award_key", "owner_user_id", "achievement_key", "earned_at"] })
       .then(listOf)
@@ -193,10 +196,10 @@ export async function loadLounge(svc: any) {
     // The durable closed positions the IB reader stores. A member whose history
     // snapshot is stale (broker not answering, session closed) still has their
     // closed trades here, so the board no longer misses them.
-    loadAll(svc.entities.IbPosition, {}, ["user_id", "ticket", "position_id", "symbol", "volume", "profit", "closed_at", "opened_at"], 50000).catch(() => []),
+    timed("ibpositions", loadAll(svc.entities.IbPosition, {}, ["user_id", "ticket", "position_id", "symbol", "volume", "profit", "closed_at", "opened_at"], 50000).catch(() => [])),
     // The balance each member's account last read, from the store the giveaway
     // board uses. Used only where the account row itself holds no real balance.
-    loadAll(svc.entities.PnlCache, {}, ["owner_user_id", "balance", "currency", "synced_at"], 5000).catch(() => []),
+    timed("pnl", loadAll(svc.entities.PnlCache, {}, ["owner_user_id", "balance", "currency", "synced_at"], 5000).catch(() => [])),
   ]);
 
   // The journal's own closed trades: the rows it stored, plus the FXRelayer
