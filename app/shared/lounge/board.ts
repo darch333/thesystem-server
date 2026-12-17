@@ -62,6 +62,78 @@ async function loadAll(entity: any, query: any, fields: string[], cap = 20000) {
   return out;
 }
 
+
+async function loadPages(entity: any, query: any, opts: any, cap: number) {
+  const out: any[] = [];
+  let cursor: string | undefined;
+  for (let i = 0; i < 40 && out.length < cap; i++) {
+    const page = await entity.filter(query, { ...opts, ...(cursor ? { cursor } : {}) }).catch(() => null);
+    if (!page) break;
+    out.push(...(page?.items ?? (Array.isArray(page) ? page : [])));
+    if (Array.isArray(page) || !page?.has_more || !page?.next_cursor) break;
+    cursor = page.next_cursor;
+  }
+  return out;
+}
+
+const DAY = 86400000;
+const dayMs = (v: any) => {
+  const ms = Date.parse(String(v || "").slice(0, 10));
+  return Number.isFinite(ms) ? ms : null;
+};
+const sigOf = (owner: string, symbol: any, volume: any, profit: any) =>
+  `${owner}|${String(symbol || "").toUpperCase()}|${(Number(volume) || 0).toFixed(2)}|${(Number(profit) || 0).toFixed(2)}`;
+
+// IB-stored closed positions that no other source already holds. A position
+// counts once: it is skipped when its ticket is already known, or when the same
+// member already has the same instrument, size and result on that day or the
+// day either side (a trade can close after midnight). Matching is by count, so
+// two genuinely identical trades are both kept when both sources hold both.
+export function ibOnlyTrades(ibRows: any[], known: any[]): any[] {
+  const ids = new Set<string>();
+  const counts = new Map<string, number>();
+  for (const t of known) {
+    for (const id of [t?.external_id, t?.position_id, t?.ticket]) if (id) ids.add(String(id));
+    const owner = memberOf(t);
+    if (!owner) continue;
+    const d = dayMs(t?.trade_date || t?.closed_at || t?.placed_at);
+    if (d === null) continue;
+    const key = `${sigOf(owner, t?.symbol || t?.pair, t?.volume, t?.profit)}|${d}`;
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  const out: any[] = [];
+  for (const r of ibRows || []) {
+    const owner = r?.user_id;
+    const closed = r?.closed_at;
+    if (!owner || !closed || !r?.symbol || r?.profit === null || r?.profit === undefined || !Number.isFinite(Number(r?.profit))) continue;
+    const idHit = [r.ticket, r.position_id].some((id) => id && ids.has(String(id)));
+    if (idHit) continue;
+    const d = dayMs(closed);
+    if (d === null) continue;
+    const base = sigOf(owner, r.symbol, r.volume, r.profit);
+    let matched = false;
+    for (const off of [0, -DAY, DAY]) {
+      const key = `${base}|${d + off}`;
+      const n = counts.get(key) || 0;
+      if (n > 0) { counts.set(key, n - 1); matched = true; break; }
+    }
+    if (matched) continue;
+    const profit = Number(r.profit);
+    out.push({
+      owner_user_id: owner,
+      external_id: r.ticket || r.position_id || null,
+      symbol: r.symbol,
+      volume: Number(r.volume) || 0,
+      profit,
+      outcome: profit > 0 ? "win" : profit < 0 ? "loss" : "breakeven",
+      trade_date: String(closed).slice(0, 10),
+      closed_at: closed,
+      source: "ib",
+    });
+  }
+  return out;
+}
+
 function listOf(page: any): any[] {
   return page?.items ?? (Array.isArray(page) ? page : []) ?? [];
 }
@@ -89,7 +161,7 @@ function disciplineOf(trades: any[]): number {
 
 // Everything the engine needs, read once.
 export async function loadLounge(svc: any) {
-  const [usersPage, journalRows, historyRows, accountRows, awardRows, winnerRows] = await Promise.all([
+  const [usersPage, journalRows, historyRows, accountRows, awardRows, winnerRows, ibRows] = await Promise.all([
     svc.entities.User.list().catch(() => []),
     // Every field the one gain rule reads: the close moment (a position's
     // identity), the account it was taken on, and the ids a duplicate can hide
@@ -111,16 +183,17 @@ export async function loadLounge(svc: any) {
       "broker_account_id",
       "broker_login_masked",
     ]),
-    svc.entities.FxHistoryCache
-      .filter({}, { limit: 400, sort: "-synced_at" })
-      .then(listOf)
-      .catch(() => []),
+    loadPages(svc.entities.FxHistoryCache, {}, { sort: "-synced_at", limit: 200 }, 2000),
     loadAll(svc.entities.FxAccount, {}, ["owner_user_id", "balance", "currency", "active", "synced_at", "updated_date"], 1000),
     svc.entities.AchievementAward
       .filter({}, { limit: 5000, fields: ["award_key", "owner_user_id", "achievement_key", "earned_at"] })
       .then(listOf)
       .catch(() => []),
     svc.entities.LoungeWinner.filter({}, { limit: 500 }).then(listOf).catch(() => []),
+    // The durable closed positions the IB reader stores. A member whose history
+    // snapshot is stale (broker not answering, session closed) still has their
+    // closed trades here, so the board no longer misses them.
+    loadAll(svc.entities.IbPosition, {}, ["user_id", "ticket", "position_id", "symbol", "volume", "profit", "closed_at", "opened_at"], 50000).catch(() => []),
   ]);
 
   // The journal's own closed trades: the rows it stored, plus the FXRelayer
@@ -132,7 +205,8 @@ export async function loadLounge(svc: any) {
   const fromHistory = historyTrades(historyRows).filter(
     (t: any) => !t.external_id || !stored.has(String(t.external_id))
   );
-  const tradeRows = [...journalRows, ...fromHistory];
+  const known = [...journalRows, ...fromHistory];
+  const tradeRows = [...known, ...ibOnlyTrades(ibRows, known)];
 
   const members = new Map<string, any>();
   for (const u of listOf(usersPage)) {
