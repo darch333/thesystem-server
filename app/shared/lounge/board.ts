@@ -326,6 +326,8 @@ export function buildBoard(ctx: any, period: Period) {
       });
       if (!inPeriod.length) continue;
       const net = inPeriod.reduce((s: number, t: any) => s + (Number(t.profit) || 0), 0);
+      // Only accounts in profit for the period are shown on the board.
+      if (!(r2(net) > 0)) continue;
       const allNet = bucket.all.reduce((s: number, t: any) => s + (Number(t.profit) || 0), 0);
       const wins = inPeriod.filter(isWin).length;
       const account = bucket.account;
