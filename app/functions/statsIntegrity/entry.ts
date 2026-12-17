@@ -42,7 +42,7 @@ async function paged(svc: any, entity: string, query: any, sort = '-created_date
   return out;
 }
 
-Deno.serve(async (req) => {
+export default async function (req: Request): Promise<Response> {
   const base44 = createClientFromRequest(req);
   const me = await base44.auth.me().catch(() => null);
   if (!me?.id) return Response.json({ error: 'Unauthorised' }, { status: 401 });
@@ -434,4 +434,4 @@ Deno.serve(async (req) => {
       sub_ib_total: (net.subIbs || []).length,
     },
   });
-});
+}
