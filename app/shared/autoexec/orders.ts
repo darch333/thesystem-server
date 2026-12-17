@@ -44,10 +44,10 @@ export interface PassCtx {
 }
 
 export function planLegs(signal: any) {
-  // One order only: 0.01 lot aimed at TP2 (TP1 when the signal has no TP2).
+  // One order only: 0.01 lot aimed at TP1 (TP2 only when the signal has no TP1).
   const tp1 = Number(signal?.tp1);
   const tp2 = Number(signal?.tp2);
-  const tp = Number.isFinite(tp2) && tp2 > 0 ? tp2 : Number.isFinite(tp1) ? tp1 : null;
+  const tp = Number.isFinite(tp1) && tp1 > 0 ? tp1 : Number.isFinite(tp2) && tp2 > 0 ? tp2 : null;
   return [{ leg: 'A', tp, volume: LOT_SIZE }];
 }
 
@@ -469,12 +469,12 @@ export async function enterSignal(signal: any, internal: string, resolution: any
       status: 'dry_run',
       legs,
       reason: legs.length === 1
-        ? `DRY RUN: would place one order (no TP2 on the signal) — ${planText}.`
+        ? `DRY RUN: would place one order aimed at TP1 — ${planText}.`
         : `DRY RUN: would place two orders — ${planText}.`,
       breakeven_status: legs.length > 1 ? 'waiting' : 'skipped',
       breakeven_note: legs.length > 1
         ? 'DRY RUN: would move Order B to break-even at its own entry once Order A closes at TP1.'
-        : 'No TP2 on the signal, so there is no Order B to move.',
+        : 'One order only (aimed at TP1), so there is no Order B to move.',
       entry_price: decision.price ?? null,
       quote_bid: quote.bid ?? null,
       quote_ask: quote.ask ?? null,
@@ -637,7 +637,7 @@ export async function enterSignal(signal: any, internal: string, resolution: any
   const reason = [
     halfFilled
       ? `Order A is open on its own — ${failure}`
-      : legs.length > 1 ? 'Two orders sent.' : 'One order sent — the signal has no TP2.',
+      : legs.length > 1 ? 'Two orders sent.' : 'One order sent, aimed at TP1.',
     ...notes,
   ].join(' ');
 
@@ -656,7 +656,7 @@ export async function enterSignal(signal: any, internal: string, resolution: any
     breakeven_status: bLeg?.ok ? 'waiting' : 'skipped',
     breakeven_note: bLeg?.ok
       ? 'Waiting for Order A to reach TP1.'
-      : halfFilled ? 'Order B is not open, so there is nothing to move.' : 'No TP2 on the signal, so there is no Order B to move.',
+      : halfFilled ? 'Order B is not open, so there is nothing to move.' : 'One order only (aimed at TP1), so there is no Order B to move.',
     urgent_unprotected: urgent,
     urgent_ticket: urgentTicket,
     urgent_note: urgentNote || null,
