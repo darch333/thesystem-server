@@ -307,7 +307,17 @@ export function buildBoard(ctx: any, period: Period) {
       const wins = inPeriod.filter(isWin).length;
       const account = bucket.account;
       // The capital this period's profit was made on — the same rule Home reads.
-      const start = startingBalance({ balance: account?.balance, bonus: account?.bonus, net: r2(allNet) });
+      let start = startingBalance({ balance: account?.balance, bonus: account?.bonus, net: r2(allNet) });
+      // A member who has withdrawn profit holds a balance below their all-time
+      // profit, so the rule above has nothing to divide by and the row lost its
+      // percentage. Fall back to the capital at the start of THIS period: the
+      // balance now, less what the period itself (and anything since) made.
+      if (start === null) {
+        const since = bucket.all
+          .filter((t: any) => { const ms = tradeTime(t); return ms !== null && ms >= period.starts_ms; })
+          .reduce((s: number, t: any) => s + (Number(t.profit) || 0), 0);
+        start = startingBalance({ balance: account?.balance, bonus: account?.bonus, net: r2(since) });
+      }
       // An anonymous member keeps their row, rank and figures; only the name and
       // picture are replaced, by a stable alias so two anonymous rows never read
       // as the same person.
