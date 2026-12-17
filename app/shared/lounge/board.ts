@@ -161,7 +161,7 @@ function disciplineOf(trades: any[]): number {
 
 // Everything the engine needs, read once.
 export async function loadLounge(svc: any) {
-  const [usersPage, journalRows, historyRows, accountRows, awardRows, winnerRows, ibRows] = await Promise.all([
+  const [usersPage, journalRows, historyRows, accountRows, awardRows, winnerRows, ibRows, pnlRows] = await Promise.all([
     svc.entities.User.list().catch(() => []),
     // Every field the one gain rule reads: the close moment (a position's
     // identity), the account it was taken on, and the ids a duplicate can hide
@@ -194,6 +194,9 @@ export async function loadLounge(svc: any) {
     // snapshot is stale (broker not answering, session closed) still has their
     // closed trades here, so the board no longer misses them.
     loadAll(svc.entities.IbPosition, {}, ["user_id", "ticket", "position_id", "symbol", "volume", "profit", "closed_at", "opened_at"], 50000).catch(() => []),
+    // The balance each member's account last read, from the store the giveaway
+    // board uses. Used only where the account row itself holds no real balance.
+    loadAll(svc.entities.PnlCache, {}, ["owner_user_id", "balance", "currency", "synced_at"], 5000).catch(() => []),
   ]);
 
   // The journal's own closed trades: the rows it stored, plus the FXRelayer
@@ -236,6 +239,26 @@ export async function loadLounge(svc: any) {
       active: a.active === true,
       synced: Number(a.synced_at || Date.parse(a.updated_date) || 0) || 0,
     });
+  }
+  // Newest stored balance per member, and where an account row has none (a
+  // wiped-to-zero read, or no account row at all) that balance stands in.
+  const msOfSync = (v: any) => { const n = Number(v); return Number.isFinite(n) ? (n > 1e12 ? n : n * 1000) : 0; };
+  const pnlByOwner = new Map<string, any>();
+  for (const row of pnlRows || []) {
+    const o = row?.owner_user_id;
+    if (!o) continue;
+    const prev = pnlByOwner.get(o);
+    if (!prev || msOfSync(row.synced_at) >= msOfSync(prev.synced_at)) pnlByOwner.set(o, row);
+  }
+  for (const [owner, row] of pnlByOwner) {
+    const bal = Number(row?.balance);
+    if (!Number.isFinite(bal) || bal <= 0) continue;
+    const list = accountsByOwner.get(owner);
+    if (!list || !list.length) {
+      accountsByOwner.set(owner, [{ id: "", login: null, balance: bal, bonus: 0, currency: row.currency || "USD", active: true, synced: msOfSync(row.synced_at) }]);
+    } else if (!(Number(list[0].balance) > 0) && list.every((a: any) => !(Number(a.balance) > 0))) {
+      for (const a of list) a.balance = bal;
+    }
   }
   for (const list of accountsByOwner.values()) {
     list.sort((x, y) => (x.active === y.active ? y.synced - x.synced : x.active ? -1 : 1));
