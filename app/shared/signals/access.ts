@@ -100,7 +100,10 @@ export async function groupAccess(svc: any, user: any, opts: { strict?: boolean 
 // One exception: a signal marked private_to a user is for that user alone (the owner's own tests), everywhere it is read.
 export function signalVisible(signal: any, _access: SignalAccess, userId: string): boolean {
   const only = signal?.private_to ? String(signal.private_to) : "";
-  return !only || only === String(userId);
+  if (only && only !== String(userId)) return false;
+  // A partner's signals: listed members only (her sign-up code's members, her, the owner and staff).
+  const viewers = Array.isArray(signal?.viewer_ids) ? signal.viewer_ids.map(String) : [];
+  return viewers.length === 0 || viewers.includes(String(userId));
 }
 
 // The non-archived board for one member, filtered by the rules above.

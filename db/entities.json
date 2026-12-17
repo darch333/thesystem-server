@@ -2650,6 +2650,16 @@
     "type": "string",
     "enum": null,
     "default": null
+   },
+   "exclusive_signals": {
+    "type": "boolean",
+    "enum": null,
+    "default": null
+   },
+   "partner_tag": {
+    "type": "string",
+    "enum": null,
+    "default": null
    }
   }
  },
@@ -6182,6 +6192,11 @@
    },
    "archived_day": {
     "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "viewer_ids": {
+    "type": "array",
     "enum": null,
     "default": null
    }

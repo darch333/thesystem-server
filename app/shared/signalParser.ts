@@ -228,7 +228,7 @@ async function sameSetup(base44, signal) {
         entry_max: signal.entry_max,
         created_date: { $gte: new Date(Date.now() - DUPLICATE_WINDOW_MS).toISOString() },
       },
-      { sort: "created_date", limit: 20, fields: ["id", "created_date", "pair", "direction", "entry_min", "entry_max", "stop_loss", "tp1", "tp2", "tp3", "tp4", "tp5", "group_id", "channel", "origin_chat_id", "status", "peak_tp", "best_tp"] },
+      { sort: "created_date", limit: 20, fields: ["id", "created_date", "pair", "direction", "entry_min", "entry_max", "stop_loss", "tp1", "tp2", "tp3", "tp4", "tp5", "group_id", "channel", "origin_chat_id", "status", "peak_tp", "best_tp", "viewer_ids"] },
     );
     return page?.items || [];
   } catch {
@@ -311,6 +311,7 @@ export async function storeSignal(base44, rawMessage, telegramMessageId, chatId,
   // stamps the signal so fan-out reaches only that group's channel and that
   // group's members — never the other groups.
   let groupId = null;
+  let partnerGroup: any = null;
   const originChatId = chatId === undefined || chatId === null || chatId === "" ? null : String(chatId);
   // The forum topic the post landed in, stored exactly as Telegram reported it.
   // It is what tells two desks inside one group apart, so it is recorded beside
@@ -321,9 +322,10 @@ export async function storeSignal(base44, rawMessage, telegramMessageId, chatId,
     try {
       const grp = await base44.asServiceRole.entities.Group.filter(
         { telegram_chat_id: originChatId },
-        { limit: 1, fields: ["id"] }
+        { limit: 1, fields: ["id", "name", "admin_user", "exclusive_signals", "partner_tag"] }
       );
       groupId = grp.items[0]?.id || null;
+      if (grp.items[0]?.exclusive_signals === true) partnerGroup = grp.items[0];
     } catch (e) {
       console.warn("storeSignal: group lookup failed", e?.message);
     }
@@ -364,6 +366,29 @@ export async function storeSignal(base44, rawMessage, telegramMessageId, chatId,
     }
   }
 
+  // A partner's signals (a group marked "exclusive signals"): tagged with her name
+  // and listed to her sign-up code's members, her, the owner and staff only.
+  let viewerIds: string[] = [];
+  if (partnerGroup) {
+    try {
+      const ids = new Set<string>(["6a74f2003f7b0b8c2e11b5c6"]);
+      if (partnerGroup.admin_user) ids.add(String(partnerGroup.admin_user));
+      const reqs = await base44.asServiceRole.entities.MTAccessRequest.filter(
+        { group_id: partnerGroup.id, status: "approved" },
+        { limit: 1000, fields: ["user_id"] }
+      );
+      for (const r of reqs.items || []) if (r.user_id) ids.add(String(r.user_id));
+      const staff = await base44.asServiceRole.entities.User.filter({ role: "admin" }, { limit: 100, fields: ["id"] });
+      for (const u of staff.items || []) ids.add(String(u.id));
+      viewerIds = [...ids];
+    } catch (e) {
+      console.warn("storeSignal: partner viewers failed", e?.message);
+      // Never publish a partner signal to everyone because a read failed.
+      viewerIds = ["6a74f2003f7b0b8c2e11b5c6"];
+    }
+    source = `partner:${String(partnerGroup.partner_tag || partnerGroup.name || "Partner").slice(0, 24)}`;
+  }
+
   const fingerprint = signalFingerprint(signal);
   const logFields = {
     pair: signal.pair,
@@ -394,7 +419,12 @@ export async function storeSignal(base44, rawMessage, telegramMessageId, chatId,
   // The same setup, posted again from another chat or resent: nothing new is
   // stored and nothing is announced. The check-and-create below closes the
   // window where two copies arrive at the same instant.
-  const twins = await sameSetup(base44, signal);
+  // A partner's signal is only a twin of her own earlier post, and ours only of ours:
+  // the same levels posted in both places are two signals for two sets of clients.
+  const twins = (await sameSetup(base44, signal)).filter((r: any) => {
+    const theirs = Array.isArray(r?.viewer_ids) && r.viewer_ids.length > 0;
+    return partnerGroup ? theirs && String(r?.origin_chat_id || "") === String(originChatId || "") : !theirs;
+  });
 
   const twin = twins.find((r) => signalFingerprint(r) === fingerprint);
   if (twin) {
@@ -472,6 +502,7 @@ export async function storeSignal(base44, rawMessage, telegramMessageId, chatId,
     ...(channel ? { channel } : {}),
     ...(originThreadId ? { origin_thread_id: originThreadId } : {}),
     ...(source ? { source } : {}),
+    ...(viewerIds.length ? { viewer_ids: viewerIds } : {}),
     board_day: boardDay,
     archived: false,
     ...signal,

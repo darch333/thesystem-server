@@ -59,6 +59,7 @@ export function decideEntry(
 
   // Limit-order signals are not auto executed (members set them by swiping).
   if (String(sig?.order_type || '') === 'Limit') return blank('skip', 'Limit orders are not taken by auto execution.');
+  if (Array.isArray(sig?.viewer_ids) && sig.viewer_ids.length > 0) return blank('skip', 'A partner signal is for her own clients, not the owner engine.');
   const direction = String(sig?.direction || '').toLowerCase();
   const isBuy = direction === 'buy';
   if (!isBuy && direction !== 'sell') return blank('skip', 'The signal has no direction.');

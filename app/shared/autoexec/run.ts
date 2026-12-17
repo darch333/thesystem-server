@@ -178,6 +178,8 @@ export async function runAutoExec(base44: any, opts: any = {}) {
     // members' own swipes as real pending limits. They are left out before any
     // decision, so they leave no outcome rows behind either.
     signals = signals.filter((s) => String(s?.order_type || '') !== 'Limit');
+    // A partner's signals are for her own clients; the owner's engine never copies them.
+    signals = signals.filter((s) => !(Array.isArray(s?.viewer_ids) && s.viewer_ids.length > 0));
 
     // A pass started by one new signal needs that signal's own rows and the
     // trades still being watched — not the day's whole ledger. A pass with NO
