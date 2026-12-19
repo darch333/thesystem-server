@@ -37,6 +37,41 @@ const toList = (v: any) => (typeof v === "string" && v ? v.split(",") : undefine
 const num = (v: any) => (v === undefined || v === "" ? undefined : Number(v));
 const safeUser = (u: any) => (u ? { ...u } : u);
 
+
+// ---- Maintenance wall: while the file /etc/thesystem/MAINTENANCE exists, everyone gets a "back soon" page.
+// Turn on/off with tools/maintenance.sh. Telegram and Stripe webhooks, /health and the owner's bypass link still work.
+const MAINT_FILE = process.env.MAINTENANCE_FILE || "/etc/thesystem/MAINTENANCE";
+let maintCache: { at: number; key: string | null } = { at: 0, key: null };
+function maintenanceKey(): string | null {
+  const now = Date.now();
+  if (now - maintCache.at < 1500) return maintCache.key;
+  let key: string | null = null;
+  try { key = (fs.readFileSync(MAINT_FILE, "utf8").split("\n")[0] || "").trim() || "none"; } catch { key = null; }
+  maintCache = { at: now, key };
+  return key;
+}
+const WALL = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>We'll be back soon</title><style>html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;background:#0b0f14;color:#e8eef5;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;padding:24px;box-sizing:border-box}.c{max-width:420px}h1{font-size:28px;margin:0 0 12px}p{color:#9fb0c3;line-height:1.5;margin:0 0 8px}.d{width:12px;height:12px;border-radius:50%;background:#2dd4bf;margin:0 auto 22px;animation:p 1.6s ease-in-out infinite}@keyframes p{50%{opacity:.25}}</style></head><body><div class="c"><div class="d"></div><h1>We'll be back soon</h1><p>The System is offline for a short while.</p><p>Your trades and account are safe. Please check back shortly.</p></div></body></html>`;
+function maintenanceWall(req: http.IncomingMessage, res: http.ServerResponse, url: URL): boolean {
+  const key = maintenanceKey();
+  if (!key) return false;
+  const path = url.pathname;
+  if (path === "/health") return false;
+  if (/^\/api\/apps\/[^/]+\/functions\/(telegramWebhook|stripeWebhook)$/.test(path)) return false;
+  const cookies = String(req.headers.cookie || "");
+  if (key !== "none" && cookies.split(/;\s*/).includes(`tsbypass=${key}`)) return false;
+  if (key !== "none" && url.searchParams.get("bypass") === key) {
+    res.statusCode = 302; res.setHeader("Set-Cookie", `tsbypass=${key}; Path=/; Max-Age=43200; Secure; SameSite=Lax`);
+    res.setHeader("Location", "/"); res.setHeader("Cache-Control", "no-store"); res.end(); return true;
+  }
+  res.setHeader("Retry-After", "600"); res.setHeader("Cache-Control", "no-store");
+  if (path.startsWith("/api/")) {
+    res.statusCode = 503; res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ error: "maintenance", message: "We'll be back soon" })); return true;
+  }
+  res.statusCode = 503; res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.end(req.method === "HEAD" ? undefined : WALL); return true;
+}
+
 export function createApp(d: Deps) {
   const rls = { ...d.rls, User: USER_RLS };
   const noMemory = (db: Db) => db;
@@ -62,6 +97,7 @@ export function createApp(d: Deps) {
       res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
     }
     if (req.method === "OPTIONS") { res.statusCode = 204; return res.end(); }
+    if (maintenanceWall(req, res, url)) return;
     const send = (status: number, body: any) => { res.statusCode = status; res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(body)); };
     try {
       if (url.pathname === "/health") { await d.db.query("select 1"); return send(200, { ok: true, safeMode: !d.cfg.liveMode }); }
