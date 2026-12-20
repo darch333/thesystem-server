@@ -682,9 +682,17 @@ export async function tagHowTaken(svc: any, userId: string, result: any) {
   const orders = await allRows(svc, "AutoCopyOrder", { owner_user_id: userId }, "-created_date");
   const byTicket = new Map<string, any>();
   const loose: any[] = [];
+  // A real order beats a "Reconciled" backfill of the same position, and a limit that was set from a signal card
+  // is found by the ticket of the pending order, which becomes the position's ticket when it fills.
+  const put = (t: string, o: any) => {
+    if (!t) return;
+    const cur = byTicket.get(t);
+    if (!cur || (String(cur.tag || "") === "Reconciled" && String(o.tag || "") !== "Reconciled")) byTicket.set(t, o);
+  };
   for (const o of orders) {
+    put(o?.order_ticket != null ? String(o.order_ticket) : "", o);
     const t = o?.broker_ticket != null ? String(o.broker_ticket) : "";
-    if (t) { if (!byTicket.has(t)) byTicket.set(t, o); } else if (String(o.status || "") !== "failed") loose.push(o);
+    if (t) put(t, o); else if (String(o.status || "") !== "failed") loose.push(o);
   }
   const used = new Set<any>();
   const verdict = (o: any) => {

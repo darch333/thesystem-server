@@ -102,7 +102,13 @@ function advance(signal: any, price: number) {
 
   const market = /market|instant|now/i.test(String(signal.order_type || ''));
   const inZone = zone.ok && price >= zone.lo - tol && price <= zone.hi + tol;
-  const entryHit = signal.entry_hit === true || market || inZone;
+  // A limit/stop is filled by price trading INTO its zone — and also by price that moved clean through the zone between two
+  // reads (a fast move skips the narrow band). The previous read is the stored last_price; a first read never counts as a cross.
+  const pending = /limit|stop/i.test(String(signal.order_type || ''));
+  const prev = Number(signal.last_price);
+  const crossed = pending && zone.ok && Number.isFinite(prev) && prev > 0
+    && ((prev < zone.lo - tol && price > zone.hi + tol) || (prev > zone.hi + tol && price < zone.lo - tol));
+  const entryHit = signal.entry_hit === true || market || inZone || crossed;
 
   const patch: any = {
     last_price: price,
