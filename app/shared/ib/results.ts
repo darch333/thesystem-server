@@ -632,34 +632,82 @@ export function rollupFromResults(results: any[]) {
 
 export { FRESH_MS, CACHE_PREFIX, startingBalance, gainPct, realCloses };
 // ── How each trade was taken ────────────────────────────────────────────────
-// Matches a client's trades to the platform's own order records (AutoCopyOrder) by broker ticket:
+// Matches a client's trades to the platform's own order records (AutoCopyOrder):
 //   "swipe"  — an order made from a signal card (has a signal), market or limit;
 //   "market" — an order placed from the app with no signal (chart / trade panel);
 //   "mt5"    — no platform order exists: the client placed it themselves in MT5
 //              (a "Reconciled" backfill means the platform only found it on the broker).
+// First by broker ticket; an order whose ticket was never saved is matched by
+// instrument + direction + opening time (within 5 minutes), each order used once.
 export type HowTaken = "swipe" | "market" | "mt5";
+const PAGE = 500, MAX_PAGES = 20;
+const norm = (v: any) => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const ms = (v: any) => { const t = v ? new Date(v).getTime() : NaN; return Number.isFinite(t) ? t : null; };
+
+async function allRows(svc: any, entity: string, query: any, sort: string) {
+  const out: any[] = [];
+  let cursor: string | undefined;
+  for (let i = 0; i < MAX_PAGES; i += 1) {
+    const page: any = await svc.entities[entity].filter(query, { limit: PAGE, sort, ...(cursor ? { cursor } : {}) }).catch(() => null);
+    const rows: any[] = Array.isArray(page) ? page : page?.items || [];
+    out.push(...rows);
+    cursor = (!Array.isArray(page) && page?.next_cursor) || undefined;
+    if (!cursor || !rows.length) break;
+  }
+  return out;
+}
+
+// Every stored closed position for the client, back to the first one on record.
+async function storedClosed(svc: any, userId: string) {
+  const rows = await allRows(svc, "IbPosition", { user_id: userId }, "-closed_at");
+  return rows.map((r: any) => ({
+    ticket: r.ticket || null, position_id: r.position_id || null, symbol: r.symbol || "", direction: r.direction || null,
+    volume: num(r.volume), entry_price: num(r.entry_price), exit_price: num(r.exit_price), profit: num(r.profit), pips: num(r.pips),
+    opened_at: r.opened_at || null, closed_at: r.closed_at || null,
+  }));
+}
+
 export async function tagHowTaken(svc: any, userId: string, result: any) {
-  if (!result || (!result.closed?.length && !result.open?.length)) return result;
-  const page = await svc.entities.AutoCopyOrder
-    .filter({ owner_user_id: userId }, { sort: "-created_date", limit: 1000 })
-    .catch(() => null);
-  const orders: any[] = Array.isArray(page) ? page : page?.items || [];
+  if (!result) return result;
+  // Backdate: lay the client's whole stored history over the short live list.
+  const stored = await storedClosed(svc, userId).catch(() => []);
+  if (stored.length) {
+    const have = new Set<string>();
+    for (const t of result.closed || []) { if (t.position_id) have.add(String(t.position_id)); if (t.ticket) have.add(String(t.ticket)); }
+    const extra = stored.filter((t: any) => !(t.position_id && have.has(String(t.position_id))) && !(t.ticket && have.has(String(t.ticket))));
+    result.closed = [...(result.closed || []), ...extra].sort((a: any, b: any) => String(b.closed_at || "").localeCompare(String(a.closed_at || "")));
+  }
+  if (!result.closed?.length && !result.open?.length) return result;
+
+  const orders = await allRows(svc, "AutoCopyOrder", { owner_user_id: userId }, "-created_date");
   const byTicket = new Map<string, any>();
+  const loose: any[] = [];
   for (const o of orders) {
     const t = o?.broker_ticket != null ? String(o.broker_ticket) : "";
-    if (t && !byTicket.has(t)) byTicket.set(t, o);
+    if (t) { if (!byTicket.has(t)) byTicket.set(t, o); } else if (String(o.status || "") !== "failed") loose.push(o);
   }
-  const howOf = (...ids: any[]): { how: HowTaken; limit: boolean } => {
-    for (const id of ids) {
-      const o = id != null ? byTicket.get(String(id)) : null;
-      if (!o) continue;
-      if (String(o.tag || "") === "Reconciled") return { how: "mt5", limit: false };
-      const isSwipe = !!o.signal_id || String(o.tag || "") === "Signal copy";
-      return { how: isSwipe ? "swipe" : "market", limit: isSwipe && String(o.order_type || "") === "Limit" };
-    }
-    return { how: "mt5", limit: false };
+  const used = new Set<any>();
+  const verdict = (o: any) => {
+    if (String(o.tag || "") === "Reconciled") return { how: "mt5" as HowTaken, limit: false };
+    const isSwipe = !!o.signal_id || String(o.tag || "") === "Signal copy";
+    return { how: (isSwipe ? "swipe" : "market") as HowTaken, limit: isSwipe && String(o.order_type || "") === "Limit" };
   };
-  for (const t of result.closed || []) Object.assign(t, howOf(t.position_id, t.ticket));
-  for (const t of result.open || []) Object.assign(t, howOf(t.ticket));
+  const howOf = (t: any, ...ids: any[]) => {
+    for (const id of ids) { const o = id != null ? byTicket.get(String(id)) : null; if (o) return verdict(o); }
+    const at = ms(t.opened_at); const sym = norm(t.symbol);
+    if (at != null && sym) {
+      let best: any = null, gap = 5 * 60 * 1000;
+      for (const o of loose) {
+        if (used.has(o) || (o.direction && t.direction && o.direction !== t.direction)) continue;
+        const p = norm(o.pair); if (!p || !(sym.startsWith(p) || p.startsWith(sym))) continue;
+        const ot = ms(o.broker_confirmed_at) ?? ms(o.swipe_received_at) ?? ms(o.created_date); if (ot == null) continue;
+        const d = Math.abs(ot - at); if (d <= gap) { gap = d; best = o; }
+      }
+      if (best) { used.add(best); return verdict(best); }
+    }
+    return { how: "mt5" as HowTaken, limit: false };
+  };
+  for (const t of result.closed || []) Object.assign(t, howOf(t, t.position_id, t.ticket));
+  for (const t of result.open || []) Object.assign(t, howOf(t, t.ticket));
   return result;
 }
