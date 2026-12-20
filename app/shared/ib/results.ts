@@ -313,6 +313,7 @@ function shape(client: any, args: {
     open,
     closed: closed.map((t: any) => ({
       ticket: t.ticket || null,
+      position_id: t.position_id != null ? String(t.position_id) : null,
       symbol: t.symbol || "",
       direction: t.direction || null,
       volume: num(t.volume),
@@ -630,3 +631,35 @@ export function rollupFromResults(results: any[]) {
 // one shared read.
 
 export { FRESH_MS, CACHE_PREFIX, startingBalance, gainPct, realCloses };
+// ── How each trade was taken ────────────────────────────────────────────────
+// Matches a client's trades to the platform's own order records (AutoCopyOrder) by broker ticket:
+//   "swipe"  — an order made from a signal card (has a signal), market or limit;
+//   "market" — an order placed from the app with no signal (chart / trade panel);
+//   "mt5"    — no platform order exists: the client placed it themselves in MT5
+//              (a "Reconciled" backfill means the platform only found it on the broker).
+export type HowTaken = "swipe" | "market" | "mt5";
+export async function tagHowTaken(svc: any, userId: string, result: any) {
+  if (!result || (!result.closed?.length && !result.open?.length)) return result;
+  const page = await svc.entities.AutoCopyOrder
+    .filter({ owner_user_id: userId }, { sort: "-created_date", limit: 1000 })
+    .catch(() => null);
+  const orders: any[] = Array.isArray(page) ? page : page?.items || [];
+  const byTicket = new Map<string, any>();
+  for (const o of orders) {
+    const t = o?.broker_ticket != null ? String(o.broker_ticket) : "";
+    if (t && !byTicket.has(t)) byTicket.set(t, o);
+  }
+  const howOf = (...ids: any[]): { how: HowTaken; limit: boolean } => {
+    for (const id of ids) {
+      const o = id != null ? byTicket.get(String(id)) : null;
+      if (!o) continue;
+      if (String(o.tag || "") === "Reconciled") return { how: "mt5", limit: false };
+      const isSwipe = !!o.signal_id || String(o.tag || "") === "Signal copy";
+      return { how: isSwipe ? "swipe" : "market", limit: isSwipe && String(o.order_type || "") === "Limit" };
+    }
+    return { how: "mt5", limit: false };
+  };
+  for (const t of result.closed || []) Object.assign(t, howOf(t.position_id, t.ticket));
+  for (const t of result.open || []) Object.assign(t, howOf(t.ticket));
+  return result;
+}

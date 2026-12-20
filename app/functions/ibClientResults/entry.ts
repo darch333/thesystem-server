@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { resolveIbNetwork, clientOf } from '../../shared/ib/network.ts';
-import { clientResults, resultsForClients, MAX_LIVE_PER_CALL } from '../../shared/ib/results.ts';
+import { clientResults, resultsForClients, tagHowTaken, MAX_LIVE_PER_CALL } from '../../shared/ib/results.ts';
 import { runPortalAction } from '../../shared/ib/portal.ts';
 import { liveMembers } from '../../shared/ib/liveMembers.ts';
 
@@ -64,6 +64,7 @@ export default async function (req) {
         return Response.json({ error: 'That client is not in your network.' }, { status: 403 });
       }
       const result = await clientResults(svc, client, {});
+      await tagHowTaken(svc, String(oneId), result).catch(() => {});
       return Response.json({ ok: true, client: result });
     }
 
