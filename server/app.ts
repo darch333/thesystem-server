@@ -231,7 +231,7 @@ export function createApp(d: Deps) {
           const email = String(b.email || "").trim().toLowerCase(); const pw = String(b.password || "");
           if (!email.includes("@") || pw.length < 8) return send(400, { error: "A valid email and a password of at least 8 characters are needed" });
           const exists = await d.db.query(`SELECT 1 FROM auth_credentials WHERE lower(email)=$1`, [email]);
-          if (exists.rows[0]) return send(409, { error: "An account with that email already exists" });
+          if (exists.rows[0]) { console.log(`[auth] register 409 ${email.replace(/^(.{2}).*(@.*)$/, "$1***$2")}`); return send(409, { error: "An account with that email already exists" }); }
           const user = await svc.User.create({ email, full_name: b.full_name || b.name || email.split("@")[0], role: "user" });
           await d.db.query(`INSERT INTO auth_credentials(user_id,email,password_hash) VALUES ($1,$2,$3)`, [user.id, email, hashPassword(pw)]);
           d.hooks?.onAuth?.("signup", { user_id: user.id, email });
