@@ -74,8 +74,14 @@ export default async function(req) {
       // The password is stored encrypted and never logged or echoed back.
       const encrypted = await encryptText(await deriveKey(encKey), password);
       const mine = await listMine();
-      const account = await base44.asServiceRole.entities.FxAccount.create({
-        owner_user_id: user.id,
+      // One MT5 login is one account. Linking it again (a retry after a failed
+      // connect, a corrected password) reuses the record already there instead
+      // of stacking copies, each of which would keep reopening the same broker
+      // login in the background and trip the open lock (423) for all of them.
+      const same = mine.filter(
+        (a: any) => String(a.mt5_login) === String(login) && String(a.mt5_server).toLowerCase() === String(server).toLowerCase()
+      );
+      const fresh = {
         label,
         platform,
         mt5_server: server,
@@ -84,10 +90,23 @@ export default async function(req) {
         fx_session_id: null,
         session_error: null,
         session_synced_at: null,
-        status: 'pending',
-        // The first account a member links becomes active straight away.
-        active: mine.length === 0
-      });
+        status: 'pending'
+      };
+      let account: any;
+      if (same.length > 0) {
+        const keep = same.find((a: any) => a.active) || same[0];
+        for (const dup of same) {
+          if (dup.id !== keep.id) await base44.asServiceRole.entities.FxAccount.delete(dup.id).catch(() => null);
+        }
+        account = await base44.asServiceRole.entities.FxAccount.update(keep.id, fresh);
+      } else {
+        account = await base44.asServiceRole.entities.FxAccount.create({
+          owner_user_id: user.id,
+          ...fresh,
+          // The first account a member links becomes active straight away.
+          active: mine.length === 0
+        });
+      }
       try {
         // A brand-new account connects through the connect path's own open:
         // the main session code's 502 rule, retried a few times with a live
