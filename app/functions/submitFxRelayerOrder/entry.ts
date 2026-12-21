@@ -254,6 +254,7 @@ export default async function(req) {
     //    a 422 binding or any unknown outcome) NO order is sent and nothing is
     //    retried in the background — the member is told to try again shortly.
     let sessionId = null;
+    let reopenArgs: any = null;
     let accountId = null;
     const providedSession = typeof body?.session_id === 'string' && body.session_id ? String(body.session_id) : null;
     const held = SESSION_CACHE.get(user.id);
@@ -278,6 +279,12 @@ export default async function(req) {
       const engine = await engineGuard(base44.asServiceRole);
       console.log(`[swipe-timing] engine guard ${Date.now() - tEng0}ms`);
       const tPre0 = Date.now();
+      reopenArgs = {
+        userId: user.id,
+        session: { sessionId: mine.sessionId, ids: [mine.sessionId], account: mine.record ?? null },
+        engineSessionId: engine.sessionId,
+        engineOpen: engine.open,
+      };
       const pre = await resolveSwipeSession({
         sessionId: mine.sessionId,
         freshAt: null,
@@ -345,7 +352,7 @@ export default async function(req) {
 
     const orderSentAt = new Date().toISOString();
     console.log(`[swipe] ${orderSentAt} order sent to FXRelayer symbol=${brokerSymbolName} (internal ${internalPair}) side=${side} volume=${volume} — legs so far net=${netMs}ms gate=${gateTiming?.gate_ms ?? 0}ms (quote ${gateTiming?.quote_reused ? `reused ${((gateTiming.quote_age_ms ?? 0) / 1000).toFixed(1)}s old` : `fetched ${gateTiming?.quote_ms ?? 'n/a'}ms`})`);
-    const res = await fetch(`${FX_BASE}/sessions/${encodeURIComponent(sessionId)}/orders`, {
+    const sendOrder = (sid: string) => fetch(`${FX_BASE}/sessions/${encodeURIComponent(sid)}/orders`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${apiKey}`,
@@ -355,12 +362,43 @@ export default async function(req) {
       body: JSON.stringify(orderBody),
       signal: AbortSignal.timeout(30000)
     });
+    let res = await sendOrder(sessionId);
     // The raw reply is kept as well as the parsed one: a refused order now
     // stores the broker's own words, which is the only way a 404 stops being a
     // guess.
-    const raw = await res.text().catch(() => '');
+    let raw = await res.text().catch(() => '');
     let data: any = null;
     try { data = raw ? JSON.parse(raw) : null; } catch { data = null; }
+    // 404 = the session the order was sent on had died since it was last
+    // checked (a remembered session id can outlive its session). Find or
+    // reopen a live one and send the SAME intent once more: the idempotency key
+    // means the broker can never take it twice.
+    if (res.status === 404) {
+      SESSION_CACHE.delete(user.id);
+      if (!reopenArgs) {
+        const m: any = await memberTradeSession(base44.asServiceRole, user, { provided: null, withRecord: true }).catch(() => null);
+        const eg: any = await engineGuard(base44.asServiceRole).catch(() => null);
+        if (m?.sessionId) {
+          reopenArgs = {
+            userId: user.id,
+            session: { sessionId: m.sessionId, ids: [m.sessionId], account: m.record ?? null },
+            engineSessionId: eg?.sessionId ?? '',
+            engineOpen: eg?.open ?? 0,
+          };
+        }
+      }
+    }
+    if (res.status === 404 && reopenArgs) {
+      const again: any = await sessionForRead(base44, base44.asServiceRole, { ...reopenArgs, force: true }).catch(() => null);
+      if (again?.ok && again.sessionId) {
+        console.log(`[swipe] ${new Date().toISOString()} session ${String(sessionId).slice(0, 6)}… was dead, retrying on ${String(again.sessionId).slice(0, 6)}… (${again.how})`);
+        sessionId = again.sessionId;
+        SESSION_CACHE.set(user.id, { sessionId, accountId, at: Date.now() });
+        res = await sendOrder(sessionId);
+        raw = await res.text().catch(() => '');
+        try { data = raw ? JSON.parse(raw) : null; } catch { data = null; }
+      }
+    }
     if (!res.ok && res.status === 409) {
       // 409 means FXRelayer already holds this intent id — the intent was
       // decided on an earlier attempt, so ITS record is the real answer. The
