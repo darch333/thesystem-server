@@ -118,7 +118,31 @@ if (window.self === window.top) {
 </script>
   <script src="/assets/chartprefs-Kp3vN8qLzyxwvutsrqpoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.js"></script>
   <script src="/assets/chartlayouts-Qm7Lp3Zsxxxxxxxxxxxxxxx.js"></script>
-</head>
+    <script>
+      /* A new release reaches an open tab or an installed app by itself: when the
+         page's main file changes on the server the app reloads (never while a
+         field is being typed in). */
+      (function () {
+        try {
+          var cur = (document.querySelector('script[src*="/assets/index-"]') || {}).src || '';
+          if (!cur) return;
+          var name = cur.split('/').pop();
+          var check = function () {
+            if (document.hidden) return;
+            fetch('/', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (h) {
+              var m = h.match(/assets\/(index-[^"']+\.js)/);
+              if (!m || m[1] === name) return;
+              var a = document.activeElement;
+              if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+              location.reload();
+            }).catch(function () {});
+          };
+          setInterval(check, 120000);
+          document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+        } catch (e) {}
+      })();
+    </script>
+  </head>
   <body>
     <div id="root"></div>
   </body>
