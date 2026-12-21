@@ -85,6 +85,7 @@ const app: any = createApp({
     };
   })() : undefined,
   sendResetEmail: async (email, token) => { if (cfg.liveMode || process.env.ALLOW_EMAIL === "true" || process.env.RESET_EMAIL === "true") await integrations.sendEmail(email, "Reset your password", `Use this link to choose a new password. It works for one hour.\n\n${appUrl}/reset-password?token=${token}\n\nIf you did not ask for this, ignore this email.`); },
+  sendOtpEmail: async (email, code) => { if (!(cfg.liveMode || process.env.ALLOW_EMAIL === "true" || process.env.RESET_EMAIL === "true")) throw new Error("email is switched off"); await integrations.sendEmail(email, "Your The System verification code", `Your verification code is ${code}\n\nIt works for 15 minutes. If you did not sign up, ignore this email.`); },
   hooks: { onChange: (e: string, t: string, row: any, old?: any) => { engine.onEntity(e, t as any, row, old); rt?.publish(e, t, row); }, onAuth: engine.onAuth },
 });
 runner = startRunner({

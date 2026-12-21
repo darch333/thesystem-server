@@ -4,7 +4,7 @@ import fs from "node:fs";
 import http from "node:http";
 import { entities as makeEntities, type Db, type EntityMeta } from "./store.ts";
 import { checkPassword, hashPassword, randomToken, signToken, verifyToken } from "./auth.ts";
-import { createHash } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 import type { Config } from "./config.ts";
 import type { Actor } from "./rls.ts";
 import type { createIntegrations } from "./integrations.ts";
@@ -16,6 +16,8 @@ export type Deps = {
   runFunction?: (name: string, req: { method: string; headers: Record<string, string>; body: Buffer }) => Promise<{ status: number; headers: Record<string, string>; body: Buffer }>;
   integrations?: ReturnType<typeof createIntegrations>;
   sendResetEmail?: (email: string, token: string) => Promise<void>;
+  // Sends the 6-digit sign-up code. Throws when email is not available, and then sign-up simply skips the code step.
+  sendOtpEmail?: (email: string, code: string) => Promise<void>;
   // Asks the member's old home (Base44) whether this email and password are right. Used only for members who have no password stored here yet.
   checkOldLogin?: (email: string, password: string) => Promise<boolean>;
   google?: ReturnType<typeof createGoogle>;   // "Continue with Google", when it has been set up
@@ -40,6 +42,7 @@ const safeUser = (u: any) => (u ? { ...u } : u);
 
 // ---- Maintenance wall: while the file /etc/thesystem/MAINTENANCE exists, everyone gets a "back soon" page.
 // Turn on/off with tools/maintenance.sh. Telegram and Stripe webhooks, /health and the owner's bypass link still work.
+const otps = new Map<string, { hash: string; exp: number; tries: number; sent: number }>();
 const MAINT_FILE = process.env.MAINTENANCE_FILE || "/etc/thesystem/MAINTENANCE";
 let maintCache: { at: number; key: string | null } = { at: 0, key: null };
 function maintenanceKey(): string | null {
@@ -195,6 +198,12 @@ export function createApp(d: Deps) {
 
       // ---- sign-in ----
       if (rest[0] === "auth") {
+        const issueOtp = async (email: string) => {
+          if (!d.sendOtpEmail) throw new Error("email is not set up");
+          const code = String(randomInt(0, 1000000)).padStart(6, "0");
+          await d.sendOtpEmail(email, code);               // only remembered once the email really went out
+          otps.set(email, { hash: createHash("sha256").update(code).digest("hex"), exp: Date.now() + 15 * 60000, tries: 0, sent: Date.now() });
+        };
         const b = req.method === "POST" ? json() : {};
         const svc = makeEntities(d.db, d.meta, rls, { service: true }, d.hooks);
         if (rest[1] === "login") {
@@ -226,6 +235,31 @@ export function createApp(d: Deps) {
           const user = await svc.User.create({ email, full_name: b.full_name || b.name || email.split("@")[0], role: "user" });
           await d.db.query(`INSERT INTO auth_credentials(user_id,email,password_hash) VALUES ($1,$2,$3)`, [user.id, email, hashPassword(pw)]);
           d.hooks?.onAuth?.("signup", { user_id: user.id, email });
+          // Send the 6-digit code. If email cannot be sent right now, do not strand the new member on a code screen that
+          // will never get a code: tell the app they are verified and let them straight in.
+          let verified = false;
+          try { await issueOtp(email); } catch (e: any) { verified = true; console.error("signup code not sent, letting the member in:", e?.message || e); }
+          return send(200, { access_token: signToken({ sub: user.id }, d.cfg.jwtSecret, 60 * 60 * 24 * 30), user, verified });
+        }
+        if (rest[1] === "resend-otp") {
+          const email = String(b.email || "").trim().toLowerCase();
+          const { rows } = await d.db.query(`SELECT 1 FROM auth_credentials WHERE lower(email)=$1`, [email]);
+          if (!rows[0]) return send(200, { success: true }); // same answer either way
+          const last = otps.get(email);
+          if (last && Date.now() - last.sent < 30000) return send(429, { error: "Please wait a few seconds before asking for another code", message: "Please wait a few seconds before asking for another code" });
+          try { await issueOtp(email); } catch { return send(503, { error: "We could not send the email right now. Please try again in a few minutes.", message: "We could not send the email right now. Please try again in a few minutes." }); }
+          return send(200, { success: true });
+        }
+        if (rest[1] === "verify-otp") {
+          const email = String(b.email || "").trim().toLowerCase(); const code = String(b.otp_code || "").trim();
+          const o = otps.get(email);
+          if (!o || o.exp < Date.now()) return send(400, { error: "That code has expired. Ask for a new one.", message: "That code has expired. Ask for a new one." });
+          if (o.tries >= 5) { otps.delete(email); return send(429, { error: "Too many wrong tries. Ask for a new code.", message: "Too many wrong tries. Ask for a new code." }); }
+          if (createHash("sha256").update(code).digest("hex") !== o.hash) { o.tries += 1; return send(400, { error: "That code is not right", message: "That code is not right" }); }
+          otps.delete(email);
+          const { rows } = await d.db.query(`SELECT user_id FROM auth_credentials WHERE lower(email)=$1`, [email]);
+          if (!rows[0]) return send(400, { error: "No account for that email" });
+          const user = await svc.User.get(rows[0].user_id);
           return send(200, { access_token: signToken({ sub: user.id }, d.cfg.jwtSecret, 60 * 60 * 24 * 30), user });
         }
         if (rest[1] === "reset-password-request") {
