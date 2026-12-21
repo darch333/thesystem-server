@@ -24,8 +24,12 @@ export async function run(q: Q, apply: boolean, log: (s: string) => void = conso
     const dupe = gone[0]; planned++;
     const refs: Record<string, number> = {};
     for (const t of tables) { const r = await q(`select count(*)::int as n from ${t} where data::text like $1`, [`%${dupe.id}%`]); if (r.rows[0].n) refs[t] = r.rows[0].n; }
+    // Rows the kept record ALREADY has in the same tables: moving the dropped record's rows on top could leave two rows for one person.
+    const overlap: Record<string, number> = {};
+    for (const t of Object.keys(refs)) { const r = await q(`select count(*)::int as n from ${t} where data::text like $1`, [`%${keep.id}%`]); if (r.rows[0].n) overlap[t] = r.rows[0].n; }
     const copy = Object.keys(dupe.data || {}).filter((k) => !["email", "role", "id"].includes(k) && EMPTY(keep.data?.[k]) && !EMPTY(dupe.data[k]));
-    log(`${apply ? "MERGE" : "PLAN "} ${email}\n   keep  ${keep.id} (created ${String(keep.created_date).slice(0, 10)})\n   drop  ${dupe.id} (created ${String(dupe.created_date).slice(0, 10)})  sign-in is on: ${hasCred.has(dupe.id) ? "the dropped one -> will move to the kept one" : hasCred.has(keep.id) ? "the kept one" : "neither"}\n   fields copied over: ${copy.join(", ") || "none"}\n   other records pointing at the dropped one: ${Object.entries(refs).map(([t, n]) => `${t}=${n}`).join(", ") || "none"}`);
+    log(`${apply ? "MERGE" : "PLAN "} ${email}\n   keep  ${keep.id} (created ${String(keep.created_date).slice(0, 10)})\n   drop  ${dupe.id} (created ${String(dupe.created_date).slice(0, 10)})  sign-in is on: ${hasCred.has(dupe.id) ? "the dropped one -> will move to the kept one" : hasCred.has(keep.id) ? "the kept one" : "neither"}\n   fields copied over: ${copy.join(", ") || "none"}\n   other records pointing at the dropped one: ${Object.entries(refs).map(([t, n]) => `${t}=${n}`).join(", ") || "none"}\n   rows the kept one ALREADY has in those tables: ${Object.entries(overlap).map(([t, n]) => `${t}=${n}`).join(", ") || "none"}`);
+    if (Object.keys(overlap).length && !process.argv.includes("--allow-overlap")) { log(`   ${apply ? "NOT MERGED" : "WOULD NOT MERGE"}: both records have their own rows, needs a look first`); skipped++; planned--; continue; }
     if (!apply) continue;
     await q("begin");
     try {
