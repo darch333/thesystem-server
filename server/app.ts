@@ -232,6 +232,10 @@ export function createApp(d: Deps) {
           if (!email.includes("@") || pw.length < 8) return send(400, { error: "A valid email and a password of at least 8 characters are needed" });
           const exists = await d.db.query(`SELECT 1 FROM auth_credentials WHERE lower(email)=$1`, [email]);
           if (exists.rows[0]) { console.log(`[auth] register 409 ${email.replace(/^(.{2}).*(@.*)$/, "$1***$2")}`); return send(409, { error: "An account with that email already exists" }); }
+          // A member who came over from Base44 already has a record here (with their data) but no sign-in yet. Making a second,
+          // empty record for them is what split accounts in two. They sign in with their old password or use Forgot password.
+          const known = await d.db.query(`SELECT 1 FROM e_user WHERE lower(trim(data->>'email'))=$1 LIMIT 1`, [email]);
+          if (known.rows[0]) { const msg = "You already have an account with this email. Use Sign in with your old password, or tap Forgot password to set a new one."; console.log(`[auth] register blocked, member exists ${email.replace(/^(.{2}).*(@.*)$/, "$1***$2")}`); return send(409, { error: msg, message: msg }); }
           const user = await svc.User.create({ email, full_name: b.full_name || b.name || email.split("@")[0], role: "user" });
           await d.db.query(`INSERT INTO auth_credentials(user_id,email,password_hash) VALUES ($1,$2,$3)`, [user.id, email, hashPassword(pw)]);
           d.hooks?.onAuth?.("signup", { user_id: user.id, email });

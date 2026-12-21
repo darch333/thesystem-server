@@ -17,6 +17,7 @@ const srv = http.createServer(app.handler); await new Promise<void>((r) => srv.l
 const serverUrl = `http://127.0.0.1:${(srv.address() as any).port}`;
 let bad = 0; const t = (n: string, ok: boolean, x?: any) => { if (!ok) bad++; console.log(ok ? "ok  " : "FAIL", n, ok ? "" : JSON.stringify(x)?.slice(0, 300)); };
 const anon = createClient({ serverUrl, appId: "thesystem" });
+const svc = createClient({ serverUrl, appId: "thesystem", serviceToken: app.signServiceToken() }).asServiceRole;
 
 const r1: any = await anon.auth.register({ email: "a@x.com", password: "password123" });
 t("register with email working: not marked verified, code emailed", r1.verified === false && /^\d{6}$/.test(sent["a@x.com"] || ""), { r1, sent });
@@ -34,4 +35,8 @@ const r2: any = await anon.auth.register({ email: "b@x.com", password: "password
 t("email unavailable: member is let straight in (verified true + token)", r2.verified === true && !!r2.access_token, r2);
 let rs = 0; try { await anon.auth.resendOtp("a@x.com"); } catch (e: any) { rs = e?.response?.status || 1; }
 t("resend says so plainly when email is down", rs !== 0, rs);
+await svc.entities.User.create({ email: "imported@x.com", full_name: "Imported", role: "user" });
+let blocked = 0; try { await anon.auth.register({ email: "Imported@x.com", password: "password123" }); } catch (e: any) { blocked = 1; }
+const cnt = (await pg.query(`select count(*)::int n from e_user where lower(data->>'email')='imported@x.com'`)).rows[0].n;
+t("imported member pressing Create account is refused and no second record is made", blocked === 1 && cnt === 1, { blocked, cnt });
 srv.close(); console.log(bad ? `${bad} FAILED` : "all passed"); process.exit(bad ? 1 : 0);
