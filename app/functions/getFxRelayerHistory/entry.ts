@@ -83,7 +83,13 @@ async function ownSnapshot(base44, user, key) {
         { owner_user_id: user.id },
         { limit: 20 }
       );
-      candidates.push(...(histPage?.items ?? histPage ?? []));
+      // A snapshot stored against ANOTHER account (for example one the member
+      // deleted) is never this account's history, so it can't stand in for it.
+      const mine = (histPage?.items ?? histPage ?? []).filter((r) => {
+        const k = String(r?.key || '');
+        return !k.startsWith('history:own:acct:') || k === key;
+      });
+      candidates.push(...mine);
     }
   }
   if (!candidates.length) return null;

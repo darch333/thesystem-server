@@ -158,6 +158,21 @@ export default async function(req) {
         return Response.json({ error: 'That MT5 account is not on your profile' }, { status: 403 });
       }
       await base44.asServiceRole.entities.FxAccount.delete(acc.id);
+      // The removed account's stored numbers go with it, so a fresh account
+      // never starts from (or merges into) the old one's history and P&L.
+      // Journal notes and photos are kept; they stay tied to the old account
+      // and are no longer shown against the new one.
+      const ents = base44.asServiceRole.entities;
+      await ents.FxHistoryCache.deleteMany({ key: `history:own:acct:${acc.id}` }).catch(() => null);
+      await ents.PnlCache.deleteMany({ key: `pnl:${user.id}:${acc.id}` }).catch(() => null);
+      const left = await listMine();
+      if (left.length === 0) {
+        // Last account gone: older snapshots not tied to an account were its.
+        const old = await ents.FxHistoryCache.filter({ owner_user_id: user.id }, { limit: 50 }).catch(() => null);
+        for (const r of old?.items ?? old ?? []) {
+          if (!String(r?.key || '').startsWith('history:own:acct:')) await ents.FxHistoryCache.delete(r.id).catch(() => null);
+        }
+      }
       // If the removed account was active, hand the baton to the next one so
       // swipe-to-copy keeps working without a dead account in the way.
       if (acc.active) {
