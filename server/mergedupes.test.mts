@@ -17,7 +17,7 @@ await q(`insert into e_user(id,data,created_date) values ($1,$2,'2026-10-01'),($
   [O2, JSON.stringify({ email: "y@x.com" }), N2, JSON.stringify({ email: "y@x.com" }), O3, JSON.stringify({ email: "z@x.com" }), N3, JSON.stringify({ email: "z@x.com" })]);
 await q(`insert into auth_credentials(user_id,email,password_hash) values ($1,'y@x.com','h'),($2,'z@x.com','h')`, [N2, N3]);
 await q(`insert into e_ib_position(id,data) values ('p-old',$1),('p-new',$2)`, [JSON.stringify({ user_id: O2 }), JSON.stringify({ user_id: N2 })]);
-await q(`insert into e_fx_account(id,data) values ('f1',$1),('f2',$2)`, [JSON.stringify({ user_id: O3 }), JSON.stringify({ user_id: N3 })]);
+await q(`insert into e_fx_account(id,data) values ('f1',$1),('f2',$2)`, [JSON.stringify({ owner_user_id: O3, mt5_login: "1", mt5_server: "S", synced_at: 100 }), JSON.stringify({ owner_user_id: N3, mt5_login: "1", mt5_server: "S", synced_at: 200 })]);
 const lines: string[] = [];
 await run(q, false, (s) => lines.push(s));
 t("dry run changes nothing", (await q(`select count(*)::int n from e_user`)).rows[0].n === 7);
@@ -29,5 +29,7 @@ t("references moved", (await q(`select data from ${tbl} where id='r1'`)).rows[0]
 t("data kept and gaps filled, role untouched", (await q(`select data from e_user where id=$1`, [OLD])).rows[0].data.favourites[0] === "XAUUSD" && (await q(`select data from e_user where id=$1`, [OLD])).rows[0].data.terms_version === "9");
 t("unrelated member untouched", users.some((u: any) => u.id === SOLO));
 t("rebuildable duplicate deleted, kept one's own row stays", (await q(`select id from e_ib_position`)).rows.map((r: any) => r.id).join() === "p-old", (await q(`select id from e_ib_position`)).rows);
-t("two broker accounts: that person is left alone for a human", (await q(`select count(*)::int n from e_user where data->>'email'='z@x.com'`)).rows[0].n === 2);
+const fxr = (await q(`select id, data from e_fx_account`)).rows;
+t("same broker login on both: freshest row kept, repointed to the kept member", fxr.length === 1 && fxr[0].id === "f2" && fxr[0].data.owner_user_id === O3, fxr);
+t("that person merged into one record", (await q(`select count(*)::int n from e_user where data->>'email'='z@x.com'`)).rows[0].n === 1);
 console.log(bad ? `${bad} FAILED` : "all passed"); process.exit(bad ? 1 : 0);
