@@ -98,6 +98,12 @@ export function connectRefusal(creds: { server?: unknown; login?: unknown; error
   if (serverIssue(creds.server)) {
     return 'We could not connect: the server name does not look like a StarTrader server. Copy it again from the StarTrader email and retry.';
   }
+  // The broker accepted the login and the connection service failed afterwards
+  // (the sync step): the password is NOT the problem, so it must not be blamed.
+  const stage = String(creds?.error?.failureStage || '');
+  if (stage === 'broker_sync' || stage === 'broker_handshake') {
+    return 'Your login details look right, but the connection service could not finish setting up the account. This is on our side, not your password. It has been logged and we are on it. Please try again in a few minutes.';
+  }
   const status = Number(creds?.error?.status) || 0;
   if (status === 401 || status === 403) {
     return 'We could not connect: the broker refused that password. Check the password in the StarTrader email and retry.';

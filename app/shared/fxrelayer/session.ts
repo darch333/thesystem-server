@@ -272,6 +272,7 @@ async function openFxSession(
   let lastStatus = 0;
   let lastCode: string | null = null;
   let lastMessage: string | null = null;
+  let lastStage: string | null = null;
   let sessionCleared = false;
   let unknown = false;
 
@@ -337,6 +338,7 @@ async function openFxSession(
       : typeof data?.code === 'string' ? data.code
       : typeof data?.error?.code === 'string' ? data.error.code
       : null;
+    lastStage = typeof data?.error?.details?.failure_stage === 'string' ? data.error.details.failure_stage : null;
     lastMessage = typeof data?.error?.message === 'string' ? data.error.message
       : typeof data?.message === 'string' ? data.message
       : null;
@@ -396,6 +398,7 @@ async function openFxSession(
     ? ` — ${lastMessage}` : '';
   const err = new Error(`FXRelayer rejected the session request (${lastStatus || 'unreachable'})${detail}${safeMessage}`);
   (err as any).status = lastStatus;
+  (err as any).failureStage = lastStage;
   // The one failure the flow cannot burn its way through: FXRelayer holds a
   // session for this login that the API key cannot see or close — a stuck
   // provider-side binding. Callers mark the account connection-blocked and

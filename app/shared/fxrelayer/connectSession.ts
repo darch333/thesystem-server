@@ -137,6 +137,7 @@ export async function openSessionForConnect(opts: {
   err.status = Number(last?.status) || 0;
   err.attempts = attempts || tries;
   err.bindingBlocked = last?.bindingBlocked === true;
+  err.failureStage = last?.failureStage ?? null;
   err.cause = last;
   throw err;
 }
