@@ -4,6 +4,6 @@ import { signToken } from "../server/auth.ts";
 const mode = process.argv[2] === "repair" ? "repair" : "preview";
 const OWNER = "6a74f2003f7b0b8c2e11b5c6";
 const token = signToken({ sub: OWNER }, process.env.JWT_SECRET!, 900);
-const call = async (m: string) => { const r = await fetch(`http://127.0.0.1:${process.env.PORT || "8080"}/api/apps/${process.env.APP_ID}/functions/repairConnections`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ mode: m }) }); const t = await r.text(); return `HTTP ${r.status} ${t.slice(0, 3500)}`; };
-if (mode === "repair") console.log("preview:", (await call("preview")).slice(0, 1500), "\n");
+const call = async (m: string) => { const r = await fetch(`http://127.0.0.1:${process.env.PORT || "8080"}/api/apps/${process.env.APP_ID}/functions/repairConnections`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ mode: m }) }); const t = await r.text(); return `HTTP ${r.status} ${t.slice(0, 6000)}`; };
+if (mode === "repair") await call("preview");
 console.log(mode + ":", await call(mode));
