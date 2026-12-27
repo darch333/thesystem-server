@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { resolveAccessDecision } from '../../shared/access/gate.ts';
 import { billingFor, enforcing } from '../../shared/billing/state.ts';
+import { isOwnerId } from '../../shared/access/owner.ts';
 
 // The single access decision the app gate uses. The gate itself is one shared
 // function (shared/access/gate.ts) so the answer an IB's Accept produces and the
@@ -12,10 +13,11 @@ export default async function(req) {
     if (!user) return Response.json({ error: 'Unauthorised' }, { status: 401 });
 
     const answer = await resolveAccessDecision(base44, user);
-    // Billing rides along on the same answer. Staff are exempt; when billing is off this is a no-op.
+    // Billing rides along on the same answer. Only the app's owner is never billed: admins, IBs and group
+    // owners pay like everyone else (one person can still be excused with billing-set.mts <email> exempt).
+    // When billing is off this is a no-op.
     if (answer?.allowed && enforcing(user)) {
-      const staff = answer.via === 'admin' || answer.via === 'admin_linked' || answer.via === 'ib' || answer.is_ib || answer.leads_group || answer.scope === 'admin' || answer.scope === 'group' || answer.scope === 'owner';
-      answer.billing = await billingFor(base44.asServiceRole, user, { exempt: !!staff }).catch(() => null);
+      answer.billing = await billingFor(base44.asServiceRole, user, { exempt: isOwnerId(user.id) }).catch(() => null);
     }
     return Response.json(answer);
   } catch {

@@ -2,15 +2,13 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
 import { billingFor, enforcing, isTester } from '../../shared/billing/state.ts';
 import { stripeCall, stripeConfigured } from '../../shared/billing/stripe.ts';
-import { adminIdentity } from '../../shared/access/staff.ts';
-import { resolveScope } from '../../shared/access/scope.ts';
+import { isOwnerId } from '../../shared/access/owner.ts';
 
 // Member-facing billing: status, start a $10/month checkout, open the card portal.
-async function exemptFor(svc: any, user: any) {
-  const staff = await adminIdentity(svc, user).catch(() => null);
-  if (staff?.isAdminPerson) return true;
-  const scope = await resolveScope(svc, user).catch(() => null);
-  return !!scope && (scope.isAdmin || scope.isIb || scope.kind === 'group');
+// Only the app's owner is never billed. Admins, IBs and group owners pay like every other member.
+// One person can still be excused with tools/billing-set.mts <email> exempt (their record's exempt flag).
+async function exemptFor(_svc: any, user: any) {
+  return isOwnerId(user?.id);
 }
 
 async function record(svc: any, userId: string) {
