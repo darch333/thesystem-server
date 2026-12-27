@@ -16,6 +16,6 @@ if (!apply) { console.log("\nDry run. Add --apply to let her in."); await pool.e
 const now = new Date().toISOString();
 if (cr.length) await pool.query(`update e_client_request set data = data || jsonb_build_object('status','accepted','decided_at',$2::text) where data->>'user_id'=$1`, [u.id, now]);
 else await pool.query(`insert into e_client_request (id, data) values (gen_random_uuid()::text, $1::jsonb)`, [JSON.stringify({ user_id: u.id, group_id: d.group_id || "", group_name: null, ib_user_id: "", name: d.full_name || email, email, status: "accepted", decided_at: now, at: now })]);
-await pool.query(`update e_user set data = data || '{"access_status":"active","details_needed":false}'::jsonb where id=$1`, [u.id]);
+await pool.query(`update e_user set data = data || '{"access_status":"active","details_needed":false,"details_waived":true}'::jsonb where id=$1`, [u.id]);
 console.log("Done. She is let in with no MT5 form. If she still sees a form, tell me what it says.");
 await pool.end();

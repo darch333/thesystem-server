@@ -89,7 +89,9 @@ export async function resolveAccessDecision(base44: any, user: any) {
   // admins and IBs are never asked, because they are staff, not clients.
   const joinedRows = acceptedPage?.items || [];
   const detail = mergedDetail(user, requests, joinedRows);
-  const gaps = missingDetails(detail);
+  // A member an admin has waived (details_waived, set by tools/let-in.mts) is never asked for the form.
+  const waived = user.details_waived === true;
+  const gaps = waived ? [] : missingDetails(detail);
 
   // ── The group-code step ──────────────────────────────────────────────────
   // A client the platform cannot place — in no group at all, or in a group whose
@@ -101,7 +103,7 @@ export async function resolveAccessDecision(base44: any, user: any) {
   const heldGroupId = String(user.group_id || '');
   const heldGroup = heldGroupId ? (groups || []).find((g: any) => String(g?.id) === heldGroupId) || null : null;
   const groupCodeAnswer = {
-    needed: !heldGroup || !heldGroup.admin_user,
+    needed: !waived && (!heldGroup || !heldGroup.admin_user),
     reason: !heldGroup ? 'no_group' : !heldGroup.admin_user ? 'no_owner' : null,
     group_name: heldGroup?.name || null,
   };
@@ -113,7 +115,7 @@ export async function resolveAccessDecision(base44: any, user: any) {
     // Marked by the details sweep: the form is a required step on this open, and
     // the screen says why. It blocks nothing else — their access, group and
     // approval are untouched.
-    needs_details: user.details_needed === true,
+    needs_details: !waived && user.details_needed === true,
     // Only what they have already given, so the form is pre-filled and never
     // asks again for a field that is already known. Never a password.
     prefill: {
