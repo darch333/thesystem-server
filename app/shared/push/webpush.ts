@@ -141,6 +141,8 @@ export async function sendWebPush(target: PushTarget, message: unknown, opts?: {
     const detail = (await res.text().catch(() => '')).slice(0, 120);
     return { ok: false, status: res.status, gone: false, error: `push service ${res.status}${detail ? `: ${detail}` : ''}` };
   } catch (error: any) {
-    return { ok: false, status: 0, gone: false, error: String(error?.message || error).slice(0, 160) };
+    const msg = String(error?.message || error).slice(0, 160);
+    // A saved key that cannot be read will never work: retire the device so it stops failing, and the member can switch alerts on again.
+    return { ok: false, status: 0, gone: /base64|decode/i.test(msg), error: msg };
   }
 }

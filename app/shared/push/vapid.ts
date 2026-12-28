@@ -30,7 +30,7 @@ export function vipB64url(bytes: Uint8Array): string {
 }
 
 export function unB64url(text: string): Uint8Array {
-  const pad = text.replace(/-/g, '+').replace(/_/g, '/');
+  const pad = String(text || '').replace(/\s+/g, '').replace(/=+$/, '').replace(/-/g, '+').replace(/_/g, '/');
   const raw = atob(pad + '='.repeat((4 - (pad.length % 4)) % 4));
   const out = new Uint8Array(raw.length);
   for (let i = 0; i < raw.length; i += 1) out[i] = raw.charCodeAt(i);

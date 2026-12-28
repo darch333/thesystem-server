@@ -20,6 +20,12 @@ const off = await q(`select count(*)::int n from e_notification_setting where da
 console.log("\nmembers with Signals desk alerts switched off:", off[0].n);
 const evs = await q(`select date_trunc('day', created_date)::date d, count(*) filter (where data->>'reason'='event')::int events, count(*) filter (where data->>'reason'='stale_skipped')::int stale, count(*) filter (where data->>'reason'='sent')::int sent from e_repair_log where data->>'timeframe'='PUSH' and created_date > now() - interval '5 days' group by 1 order by 1`);
 console.log("\n== per day: events | skipped as stale | sent =="); for (const r of evs) console.log(String(r.d).slice(0, 10), r.events, r.stale, r.sent);
+const bykind = await q(`select date_trunc('day', created_date)::date d, coalesce(data->'old_value'->>'kind','?') k, count(*)::int n from e_repair_log where data->>'timeframe'='PUSH' and data->>'reason'='sent' and created_date > now() - interval '5 days' group by 1,2 order by 1,2`);
+console.log("\n== sent per day by kind =="); for (const r of bykind) console.log(String(r.d).slice(0, 10), r.k, r.n);
+const evk = await q(`select date_trunc('day', created_date)::date d, coalesce(data->'old_value'->>'kind','?') k, count(*)::int n, coalesce(max((data->'old_value'->>'recipients')::int),0) maxrec from e_repair_log where data->>'timeframe'='PUSH' and data->>'reason'='event' and created_date > now() - interval '5 days' group by 1,2 order by 1,2`);
+console.log("\n== events per day by kind (most recipients on one) =="); for (const r of evk) console.log(String(r.d).slice(0, 10), r.k, r.n, r.maxrec);
+const made = await q(`select created_date::date d, count(*)::int n from e_push_subscription where data->>'active'='true' group by 1 order by 1 desc limit 8`);
+console.log("\n== active devices by day they were added =="); for (const r of made) console.log(String(r.d).slice(0, 10), r.n);
 if (email) {
   const u = (await q(`select id from e_user where lower(trim(data->>'email'))=$1`, [email]))[0];
   if (!u) console.log("\nno member", email);
