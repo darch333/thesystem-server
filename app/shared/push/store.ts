@@ -68,13 +68,17 @@ export function addRows(svc: any, rows: any[]) {
   return svc.entities.RepairLog.bulkCreate(rows.slice(0, 500)).catch(() => null);
 }
 
+// A member can end up with more than one settings row (two saves landing at once). The newest one is the one that counts.
+const stamp = (r: any) => Date.parse(r?.updated_at || r?.updated_date || r?.created_date || '') || 0;
+export const newestRow = (rows: any[]) => (rows || []).reduce((best: any, r: any) => (!best || stamp(r) >= stamp(best) ? r : best), null);
+
 // The member's switches. No row means every type is on — nothing is ever
 // switched off for someone who has not touched the settings.
 export async function prefsFor(svc: any, userId: string) {
   const page = await svc.entities.NotificationSetting
-    .filter({ owner_user_id: userId }, { limit: 1 })
+    .filter({ owner_user_id: userId }, { limit: 20 })
     .catch(() => null);
-  const row = rowsOf(page)[0] || null;
+  const row = newestRow(rowsOf(page));
   const prefs: any = { has_row: Boolean(row), id: row?.id || null };
   for (const field of SWITCH_FIELDS) prefs[field] = row ? row[field] !== false : true;
   // Economic-news alerts are opt-in: off until the member switches them on and picks currencies.
@@ -95,9 +99,9 @@ export async function savePrefs(svc: any, userId: string, patch: any) {
   }
   if (patch?.news_lead_min !== undefined && NEWS_LEADS.includes(Number(patch.news_lead_min))) clean.news_lead_min = Number(patch.news_lead_min);
   const page = await svc.entities.NotificationSetting
-    .filter({ owner_user_id: userId }, { limit: 1 })
+    .filter({ owner_user_id: userId }, { limit: 20 })
     .catch(() => null);
-  const row = rowsOf(page)[0] || null;
+  const row = newestRow(rowsOf(page));
   const fresh: any = { owner_user_id: userId, updated_at: new Date().toISOString() };
   const saved = row
     ? await svc.entities.NotificationSetting.update(row.id, { ...clean, updated_at: fresh.updated_at })
@@ -121,11 +125,15 @@ export async function subsFor(svc: any, userId: string): Promise<any[]> {
 export async function listeners(svc: any, kind: string): Promise<Person[]> {
   const pref = KIND_PREF[kind];
   const [subPage, setPage] = await Promise.all([
-    svc.entities.PushSubscription.filter({ active: true }, { limit: 1000 }).catch(() => null),
-    svc.entities.NotificationSetting.list({ limit: 500 }).catch(() => null),
+    svc.entities.PushSubscription.filter({ active: true }, { limit: 5000 }).catch(() => null),
+    svc.entities.NotificationSetting.list({ limit: 5000 }).catch(() => null),
   ]);
   const subs = rowsOf(subPage);
-  const settings = new Map(rowsOf(setPage).map((s: any) => [String(s.owner_user_id), s]));
+  const settings = new Map<string, any>();
+  for (const s of rowsOf(setPage)) {
+    const id = String(s.owner_user_id);
+    if (!settings.has(id) || stamp(s) >= stamp(settings.get(id))) settings.set(id, s);
+  }
   const byUser = new Map<string, any[]>();
   for (const sub of subs) {
     const id = String(sub.owner_user_id || '');
