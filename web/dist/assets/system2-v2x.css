@@ -1,0 +1,217 @@
+/* ============================================================
+   SYSTEM 2 — the new look. Preview only.
+   Every rule is scoped to html[data-s2], which is only ever set when the
+   visitor opens the site with ?look=charcoal or ?look=violet. Nobody gets it
+   by accident. ?look=off removes it. Remove the one line in index.html that
+   loads this file and the whole look is gone.
+   Charcoal = neutral black. Violet = deep purple. Same rules, two palettes.
+   ============================================================ */
+
+html[data-s2] {
+  --s2-font: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --s2-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --s2-r: 24px;
+  --s2-ease: cubic-bezier(.22, 1, .36, 1);
+  color-scheme: dark;
+}
+html[data-s2="charcoal"] {
+  --s2-bg: #0b0b0d; --s2-card: #141416; --s2-card2: #1c1c20;
+  --s2-line: rgba(255,255,255,.10); --s2-text: #f2f2f5; --s2-mute: #9a9aa4;
+  --s2-acc: #8b5cf6; --s2-nav: rgba(28,28,32,.94);
+  --s2-pill: #f2f2f5; --s2-pill-ink: #0b0b0d;
+  --s2-h-bg: 240 9% 4%; --s2-h-card: 240 6% 8%; --s2-h-card2: 240 6% 12%;
+  --s2-h-line: 240 5% 18%; --s2-h-text: 240 14% 96%; --s2-h-mute: 240 5% 63%;
+  --s2-h-pill: 240 14% 96%; --s2-h-pill-ink: 240 9% 4%;
+}
+html[data-s2="violet"] {
+  --s2-bg: #130b26; --s2-card: #1f1340; --s2-card2: #2a1b52;
+  --s2-line: rgba(180,160,255,.16); --s2-text: #f4f0ff; --s2-mute: #b2a2dd;
+  --s2-acc: #8b5cf6; --s2-nav: #1f1340;
+  --s2-pill: #8b5cf6; --s2-pill-ink: #150a2b;
+  --s2-h-bg: 262 61% 9%; --s2-h-card: 259 53% 16%; --s2-h-card2: 262 52% 22%;
+  --s2-h-line: 259 35% 28%; --s2-h-text: 261 100% 97%; --s2-h-mute: 258 40% 77%;
+  --s2-h-pill: 258 90% 66%; --s2-h-pill-ink: 262 62% 10%;
+}
+
+/* ---- The palette: the app's own colour variables, re-pointed ---- */
+html[data-s2] .mem-root,
+html[data-s2] [data-theme] .mem-root,
+html[data-s2] body {
+  --background: var(--s2-h-bg) !important;
+  --foreground: var(--s2-h-text) !important;
+  --card: var(--s2-h-card) !important;
+  --card-foreground: var(--s2-h-text) !important;
+  --popover: var(--s2-h-card2) !important;
+  --popover-foreground: var(--s2-h-text) !important;
+  --muted: var(--s2-h-card2) !important;
+  --muted-foreground: var(--s2-h-mute) !important;
+  --border: var(--s2-h-line) !important;
+  --input: var(--s2-h-line) !important;
+  --primary: var(--s2-h-pill) !important;
+  --primary-foreground: var(--s2-h-pill-ink) !important;
+  --secondary: var(--s2-h-card2) !important;
+  --secondary-foreground: var(--s2-h-text) !important;
+  --accent: 258 90% 66% !important;
+  --accent-foreground: 0 0% 100% !important;
+  --ring: 258 90% 66% !important;
+  background: var(--s2-bg) !important;
+  color: var(--s2-text);
+  font-family: var(--s2-font);
+  -webkit-font-smoothing: antialiased;
+}
+html[data-s2] body { background: var(--s2-bg) !important; }
+
+/* ---- Calm ground: no light field, no grid ---- */
+html[data-s2] .mem-ambient,
+html[data-s2] .im-backdrop { display: none !important; }
+
+/* ---- Cards: one solid surface, big radius, no glass, no glow ---- */
+html[data-s2] .mem-panel {
+  border-radius: var(--s2-r) !important;
+  border: 1px solid var(--s2-line) !important;
+  background: var(--s2-card) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+html[data-s2] .mem-panel-hover { transition: border-color .3s var(--s2-ease), background .3s var(--s2-ease), transform .3s var(--s2-ease); }
+html[data-s2] .mem-panel-hover:hover { transform: none !important; box-shadow: none !important; border-color: hsl(var(--s2-h-text) / .28) !important; }
+html[data-s2] .mem-panel-hover:active { transform: scale(.985) !important; }
+
+/* ---- Type ---- */
+html[data-s2] .mem-title { color: var(--s2-text) !important; font-family: var(--s2-font); font-weight: 500; letter-spacing: -.03em; }
+html[data-s2] .mem-eyebrow { color: var(--s2-mute) !important; font-weight: 500; letter-spacing: .22em; }
+html[data-s2] .mem-sub { color: var(--s2-mute) !important; }
+html[data-s2] h1, html[data-s2] h2, html[data-s2] h3 { font-family: var(--s2-font); letter-spacing: -.02em; }
+html[data-s2] .tabular-nums, html[data-s2] .font-mono, html[data-s2] [class*="tabular"] { font-family: var(--s2-mono); font-variant-numeric: tabular-nums; }
+
+/* ---- Pills and filters ---- */
+html[data-s2] .mem-chip {
+  border-radius: 999px !important;
+  border: 1px solid var(--s2-line) !important;
+  background: transparent !important;
+  color: var(--s2-mute) !important;
+  font-weight: 500; letter-spacing: 0; font-size: 12px; padding: .5rem 1rem;
+  transition: background .25s var(--s2-ease), color .25s var(--s2-ease), border-color .25s var(--s2-ease), transform .15s var(--s2-ease);
+}
+html[data-s2] .mem-chip:hover { color: var(--s2-text) !important; border-color: hsl(var(--s2-h-text) / .3) !important; }
+html[data-s2] .mem-chip:active { transform: scale(.97); }
+html[data-s2] .mem-chip-active {
+  background: var(--s2-pill) !important;
+  color: var(--s2-pill-ink) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  font-weight: 600;
+}
+
+/* ---- Buttons and fields from the shared kit ---- */
+html[data-s2] .mem-root button { transition: transform .15s var(--s2-ease), background .25s var(--s2-ease), opacity .2s; }
+html[data-s2] .mem-root button:active:not(:disabled) { transform: scale(.97); }
+html[data-s2] .mem-root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html[data-s2] .mem-root select,
+html[data-s2] .mem-root textarea {
+  background: var(--s2-card) !important;
+  border-color: var(--s2-line) !important;
+  border-radius: 16px !important;
+  color: var(--s2-text) !important;
+}
+html[data-s2] .mem-root input:focus, html[data-s2] .mem-root select:focus, html[data-s2] .mem-root textarea:focus {
+  outline: none !important; border-color: hsl(var(--s2-h-text) / .55) !important; box-shadow: none !important;
+}
+/* Sheets and dialogs take the raised surface with the big top radius */
+html[data-s2] [role="dialog"] {
+  background: var(--s2-card) !important;
+  border: 1px solid var(--s2-line) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 30px 80px -30px #000 !important;
+}
+html[data-s2] [data-radix-popper-content-wrapper] > * { border-radius: 18px; }
+
+/* ---- The bottom bar: one floating pill, a solid light pill for the live item ---- */
+html[data-s2] .mem-tab-panel {
+  --tab-accent: var(--s2-pill-ink);
+  --tab-ink: var(--s2-mute);
+  --tab-frost: transparent;
+  --tab-tint: transparent;
+  background: var(--s2-nav) !important;
+  border: 1px solid var(--s2-line) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 18px 40px -18px #000 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-s2] .mem-tab-frost { background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; border: 0 !important; }
+html[data-s2] .mem-tab-lens-glass,
+html[data-s2] .mem-tab-lens[data-on="true"] .mem-tab-lens-glass {
+  background: var(--s2-pill) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-s2] .mem-tab-lens-glow { display: none !important; }
+html[data-s2] .mem-tab-item[data-active="true"] { color: var(--s2-pill-ink) !important; }
+html[data-s2] .mem-tab-label { font-weight: 600; letter-spacing: 0; }
+
+/* ---- Motion: gentle, and off when the phone asks for less ---- */
+@keyframes s2-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+html[data-s2] .mem-panel { animation: s2-rise .45s var(--s2-ease) both; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-s2] *, html[data-s2] *::before, html[data-s2] *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ===== v2: side menu, headlines, cards, chips ===== */
+/* Desktop side menu: flat dark column, solid light pill for the live item */
+html[data-s2] .mem-dock {
+  background: var(--s2-card) !important;
+  border-right: 1px solid var(--s2-line) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-s2] .mem-nav-item {
+  border-radius: 16px !important;
+  color: var(--s2-mute) !important;
+  transition: background .25s var(--s2-ease), color .25s var(--s2-ease);
+}
+html[data-s2] .mem-nav-item:hover { background: var(--s2-card2) !important; color: var(--s2-text) !important; }
+html[data-s2] .mem-nav-item-active {
+  background: var(--s2-pill) !important;
+  color: var(--s2-pill-ink) !important;
+  box-shadow: none !important;
+}
+html[data-s2] .mem-nav-item-active * { color: var(--s2-pill-ink) !important; }
+html[data-s2] .mem-nav-marker { display: none !important; }
+html[data-s2] .mem-nav-label { font-weight: 600; letter-spacing: 0; }
+html[data-s2] .mem-rail-divider { background: var(--s2-line) !important; }
+html[data-s2] .mem-avatar-ring { box-shadow: none !important; border: 1px solid var(--s2-line) !important; }
+
+/* Page headlines: big, tight, with the quiet eyebrow above */
+html[data-s2] .mem-title {
+  font-size: clamp(30px, 5.6vw, 44px) !important;
+  line-height: 1.04 !important;
+  letter-spacing: -.035em !important;
+  font-weight: 600 !important;
+}
+html[data-s2] .mem-eyebrow {
+  letter-spacing: .14em !important;
+  font-size: 11px !important;
+  color: var(--s2-mute) !important;
+}
+
+/* Cards: more air, softer edge, a faint top highlight */
+html[data-s2] .mem-panel {
+  padding-block: 4px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;
+}
+html[data-s2][data-s2="violet"] .mem-panel { box-shadow: inset 0 1px 0 rgba(200,180,255,.07) !important; }
+
+/* Buttons: pill shaped, solid light for the main action */
+html[data-s2] .mem-root button:not([role="tab"]):not(.mem-tab-item):not(.mem-nav-item) { border-radius: 999px; }
+html[data-s2] .mem-root button[class*="bg-primary"] { background: var(--s2-pill) !important; color: var(--s2-pill-ink) !important; box-shadow: none !important; }
+
+/* Numbers read as numbers */
+html[data-s2] .mem-root .tabular-nums, html[data-s2] .mem-root [class*="font-mono"] { font-family: var(--s2-mono) !important; }
+
+/* Scrollbars out of the way */
+html[data-s2] * { scrollbar-width: thin; scrollbar-color: var(--s2-line) transparent; }
