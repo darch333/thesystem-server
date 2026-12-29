@@ -42,6 +42,20 @@
         document.documentElement.setAttribute('data-design', d === 'terminal' ? 'terminal' : d === 'classic' ? 'classic' : 'pro');
       } catch (e) {}
     </script>
+    <script>
+      /* System 2 preview: open the site with ?look=charcoal or ?look=violet to try it, ?look=off to leave.
+         It is remembered on this device only. Remove this block to remove the preview completely. */
+      try {
+        var q = new URLSearchParams(location.search).get('look');
+        if (q === 'charcoal' || q === 'violet') localStorage.setItem('system2:look', q);
+        else if (q === 'off') localStorage.removeItem('system2:look');
+        var l = localStorage.getItem('system2:look');
+        if (l === 'charcoal' || l === 'violet') {
+          document.documentElement.setAttribute('data-s2', l);
+          document.write('<link rel="stylesheet" href="/assets/system2-v1x.css">');
+        }
+      } catch (e) {}
+    </script>
     <script type="module" crossorigin src="/assets/index-Dmlj-0XNxzyxwvutsrqpoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-D9IUxjacxprzyxwvutsrqpoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.css">
     <script type="module">
