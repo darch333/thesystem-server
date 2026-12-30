@@ -31,6 +31,12 @@ export const CAP_HEADROOM = 10;
 export const CREDENTIALS_ISSUE =
   /invalid|unauthori[sz]ed|authori[sz]ation\s*fail|auth(entication)?\s*fail|wrong\s+password|login\s*fail|credential/i;
 
+// The relay's generic 502 wording ("Proxy or broker connection/authentication
+// failed") says nothing about the member's login, so it must not count as a
+// refused password. Only the broker's own words (invalid account, bad login) do.
+export const credentialsRefused = (text: string) =>
+  CREDENTIALS_ISSUE.test(String(text || '').replace(/proxy or broker connection\/authentication failed/gi, ''));
+
 // A reply that says the relay will not take another session. Matched against
 // the relay's own words on the record, never against a bare status.
 export const SESSION_LIMIT =
@@ -189,7 +195,7 @@ function accountEntry(
   else if (accountLabel === ctx.liveTestingLabel) skip = 'LIVE TESTING account';
   else if (ctx.engineSessionId && str(account.fx_session_id) === ctx.engineSessionId) skip = 'The engine account';
   else if (ctx.inFlight.has(owner)) skip = 'An order is in flight';
-  else if (CREDENTIALS_ISSUE.test(sessionError)) skip = 'The credentials were refused';
+  else if (credentialsRefused(sessionError)) skip = 'The credentials were refused';
   else if (!hasPassword) skip = NEEDS_DETAILS;
 
   return {
@@ -218,7 +224,7 @@ function requestEntry(
   let skip: string | null = null;
   if (ctx.engineBusy) skip = 'The engine holds an open pair';
   else if (ctx.inFlight.has(owner)) skip = 'An order is in flight';
-  else if (CREDENTIALS_ISSUE.test(sessionError)) skip = 'The credentials were refused';
+  else if (credentialsRefused(sessionError)) skip = 'The credentials were refused';
   else if (!hasPassword) skip = NEEDS_DETAILS;
 
   return {

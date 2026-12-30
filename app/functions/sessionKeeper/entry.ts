@@ -145,7 +145,7 @@ export default async function (req: Request): Promise<Response> {
       if (a.status === 'blocked') return false;
       if (str(a.label) === LIVE_TESTING_LABEL) return false;
       if (engineSessionId && str(a.fx_session_id) === engineSessionId) return false;
-      if (CREDENTIALS_ISSUE.test(str(a.session_error))) return false;
+      if (CREDENTIALS_ISSUE.test(str(a.session_error).replace(/proxy or broker connection\/authentication failed/gi, ''))) return false;
       if (inFlight.has(str(a.owner_user_id))) return false;
       return true;
     });
