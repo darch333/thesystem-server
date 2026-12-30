@@ -75,6 +75,40 @@ function maintenanceWall(req: http.IncomingMessage, res: http.ServerResponse, ur
   res.end(req.method === "HEAD" ? undefined : WALL); return true;
 }
 
+
+// ---- Paywall lock (server side). The app shows a paywall screen, but a screen alone can be skipped, so the
+// server refuses every data and function call from a member whose trial is over and who has not paid.
+// Same rule as app/shared/billing/state.ts: BILLING_ENFORCE=1 bills everyone, =test only BILLING_TEST_EMAILS;
+// the owner and anyone with exempt=true are never locked; paid_until / grace / trial_ends_at decide the rest.
+// A member with no billing record yet is refused too (never cached): the app's first call, accessState, starts their
+// 14-day trial, so nobody can skip the paywall by never asking for it.
+const OWNER_ID = "6a74f2003f7b0b8c2e11b5c6";
+const LOCK_OPEN_FUNCTIONS = new Set(["accessState", "billing", "stripeWebhook", "telegramWebhook"]);
+const LOCK_OPEN_ENTITIES = new Set(["User", "BillingAccount"]);
+const lockCache = new Map<string, { at: number; locked: boolean }>();
+async function paywallLocked(db: Db, actor: any): Promise<boolean> {
+  const mode = String(process.env.BILLING_ENFORCE || "");
+  if (!actor?.id || actor.service || actor.id === OWNER_ID) return false;
+  if (mode === "test") {
+    const tests = String(process.env.BILLING_TEST_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+    if (!tests.includes(String(actor.email || "").toLowerCase())) return false;
+  } else if (mode !== "1") return false;
+  const hit = lockCache.get(actor.id);
+  if (hit && Date.now() - hit.at < 30_000) return hit.locked;
+  const { rows } = await db.query(`SELECT data FROM e_billing_account WHERE data->>'user_id'=$1 LIMIT 1`, [actor.id]);
+  const b = rows[0]?.data;
+  if (!b) return true;
+  let locked = false;
+  if (b.exempt !== true) {
+    const now = Date.now();
+    const t = (v: any) => Date.parse(String(v || ""));
+    const live = (v: any) => Number.isFinite(t(v)) && t(v) > now;
+    locked = !(live(b.paid_until) || live(b.grace_until) || live(b.trial_ends_at));
+  }
+  lockCache.set(actor.id, { at: Date.now(), locked });
+  return locked;
+}
+
 export function createApp(d: Deps) {
   const rls = { ...d.rls, User: USER_RLS };
   const noMemory = (db: Db) => db;
@@ -156,6 +190,12 @@ export function createApp(d: Deps) {
       const raw = ["GET", "HEAD"].includes(req.method || "") ? Buffer.alloc(0) : await readBody(req);
       const json = () => { try { return raw.length ? JSON.parse(raw.toString("utf8")) : {}; } catch { throw Object.assign(new Error("invalid JSON"), { status: 400 }); } };
       const q = Object.fromEntries(url.searchParams);
+
+      // ---- paywall lock: a locked member can only reach the paywall's own calls ----
+      if (actor?.id && (rest[0] === "entities" || rest[0] === "functions" || rest[0] === "integration-endpoints")) {
+        const open = (rest[0] === "functions" && LOCK_OPEN_FUNCTIONS.has(String(rest[1]))) || (rest[0] === "entities" && LOCK_OPEN_ENTITIES.has(String(rest[1])));
+        if (!open && await paywallLocked(d.db, actor)) return send(402, { error: "Your free trial has ended. Subscribe to keep using The System.", message: "Your free trial has ended. Subscribe to keep using The System.", code: "subscription_required" });
+      }
 
       // ---- what the screens ask before anyone has signed in ----
       if (m[1] === "public") {
