@@ -441,3 +441,10 @@
 [data-design="bank"][data-s2] button[class*="fixed"][class*="rounded-full"][class*="right-4"] svg { width:20px; height:20px; }
 [data-design="bank"][data-s2] button[class*="fixed"][class*="rounded-full"][class*="right-4"] { background:var(--bk-pill) !important; color:var(--bk-pill-ink) !important; }
 [data-design="bank"][data-s2] .bk-embedded p.text-sm, [data-design="bank"][data-s2] .bk-embedded .text-sm.leading-relaxed { font-size:13px; line-height:1.45; }
+/* phone: the chart (and every panel inside it) ends above the floating tab bar */
+@media (max-width:767px) {
+  [data-design="bank"][data-s2] .studio-root { bottom:calc(86px + env(safe-area-inset-bottom)) !important; height:auto !important; }
+  [data-design="bank"][data-s2] .studio-root button[class*="bg-[#11141b]"][class*="rounded-full"] { margin-bottom:0 !important; transform:none; }
+  [data-design="bank"][data-s2] .studio-root .st-flyout { bottom:calc(96px + env(safe-area-inset-bottom)) !important; }
+}
+[data-design="bank"][data-s2] .studio-root:has(.st-flyout) button[class*="bg-[#11141b]"][class*="rounded-full"] { visibility:hidden; }
