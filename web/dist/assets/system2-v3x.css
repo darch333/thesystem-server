@@ -350,3 +350,26 @@
 [data-design="bank"][data-s2] .bk-sheet-row[data-section="scanners"]::after { content: "Live charts, read by the engine."; }
 [data-design="bank"][data-s2] .bk-sheet-row:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
 [data-design="bank"][data-s2] .bk-sheet-head .bk-title { font-size: 34px; }
+
+
+/* ===== flaw pass ===== */
+/* Journal tab label fits its pill */
+[data-design="bank"][data-s2] .bk-dock button:nth-child(4) > span:last-child { font-size: 0 !important; }
+[data-design="bank"][data-s2] .bk-dock button:nth-child(4) > span:last-child::after { content: "Journal"; font-size: 10.5px; letter-spacing: -.01em; }
+/* the sub line under a headline gets air */
+[data-design="bank"][data-s2] .bk-sub { margin-top: 12px; line-height: 1.45; }
+/* big titles inside embedded screens come down so the page headline is the only giant one */
+[data-design="bank"][data-s2] .bk-embedded .mem-title, [data-design="bank"][data-s2] .bk-embedded h1, [data-design="bank"][data-s2] .bk-embedded h2.text-2xl, [data-design="bank"][data-s2] .bk-embedded h2[class*="text-3xl"], [data-design="bank"][data-s2] .bk-embedded h2[class*="text-4xl"] {
+  font-size: clamp(22px, 6vw, 28px) !important; line-height: 1.1 !important; letter-spacing: -.03em !important;
+}
+[data-design="bank"][data-s2] .bk-embedded .mem-sub { font-size: 13.5px; line-height: 1.45; }
+/* toolbar chip rows flow from the left */
+[data-design="bank"][data-s2] .bk-embedded .flex-wrap.justify-end { justify-content: flex-start; }
+/* the quiet accent chips (Lounge, 10x link) take the neutral pill */
+[data-design="bank"][data-s2] .bk-embedded button[class*="bg-slate"], [data-design="bank"][data-s2] .bk-embedded a[class*="bg-slate"] { background: var(--bk-pill) !important; color: var(--bk-pill-ink) !important; }
+/* desktop top bar: nothing collides */
+[data-design="bank"][data-s2] .bk-tab { padding-inline: 11px; }
+[data-design="bank"][data-s2] .bk-top-inner { gap: 10px; }
+[data-design="bank"][data-s2] .bk-search-full { flex: 0 1 190px; margin-left: 6px; }
+[data-design="bank"][data-s2] .bk-more-wrap { margin-right: 6px; }
+[data-design="bank"][data-s2] .bk-top-inner { max-width: 1320px; }
