@@ -319,3 +319,34 @@
 /* done / locked states */
 [data-design="bank"][data-s2] .bk-embedded .rounded-full.border.px-4.py-3 { border-radius: 999px !important; padding-block: 20px !important; }
 [data-design="bank"][data-s2] .bk-embedded .border-emerald-400\/30.bg-emerald-500\/10 { background: var(--bk-up-soft) !important; border-color: rgba(57,192,122,.5) !important; }
+
+
+/* ===== More: a grid of tiles, each saying what is inside ===== */
+[data-design="bank"][data-s2] .bk-sheet-list { padding: 4px 16px 40px; }
+[data-design="bank"][data-s2] .bk-sheet-list-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 720px; }
+[data-design="bank"][data-s2] .bk-sheet-row {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px;
+  min-height: 156px; padding: 18px 16px 16px; text-align: left; border-radius: 26px;
+  background: linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,0) 46%), var(--bk-elev-2);
+  border: 1px solid var(--bk-line); box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+  font-size: 17px; font-weight: 600; letter-spacing: -.02em; color: var(--bk-ink);
+  transition: transform .35s var(--bk-ease), background .3s var(--bk-ease);
+}
+[data-design="bank"][data-s2] .bk-sheet-row:active { transform: scale(.97); }
+[data-design="bank"][data-s2] .bk-sheet-row .bk-ic { width: 42px; height: 42px; margin-bottom: 12px; background: var(--bk-bg); border: 1px solid var(--bk-line); }
+[data-design="bank"][data-s2] .bk-sheet-row .bk-chev { position: absolute; top: 18px; right: 16px; margin: 0; width: 16px; height: 16px; opacity: .6; }
+[data-design="bank"][data-s2] .bk-sheet-row::after {
+  display: block; font-size: 12.5px; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: var(--bk-muted); max-width: 17em;
+}
+[data-design="bank"][data-s2] .bk-sheet-row[data-section="news"]::after { content: "The economic calendar and what moves the pairs on your board."; }
+[data-design="bank"][data-s2] .bk-sheet-row[data-section="stats"]::after { content: "Win rate, pips and the desk's record for the period."; }
+[data-design="bank"][data-s2] .bk-sheet-row[data-section="autocopier"]::after { content: "The one-swipe path from a signal to a live position."; }
+[data-design="bank"][data-s2] .bk-sheet-row[data-section="challenge"]::after { content: "Grow a small account ten times over."; }
+[data-design="bank"][data-s2] .bk-sheet-row[data-section="academy"]::after { content: "Every module, in your own time."; }
+[data-design="bank"][data-s2] .bk-sheet-row[data-section="live"]::after { content: "Live rooms and past sessions."; }
+[data-design="bank"][data-s2] .bk-sheet-row[data-section="lounge"]::after { content: "The board, the chat and the results."; }
+[data-design="bank"][data-s2] .bk-sheet-row[data-section="settings"]::after { content: "Account, broker connection, alerts and how the app looks."; }
+[data-design="bank"][data-s2] .bk-sheet-row[data-section="admin"]::after { content: "Members, access and the owner's controls."; }
+[data-design="bank"][data-s2] .bk-sheet-row[data-section="scanners"]::after { content: "Live charts, read by the engine."; }
+[data-design="bank"][data-s2] .bk-sheet-row:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
+[data-design="bank"][data-s2] .bk-sheet-head .bk-title { font-size: 34px; }
