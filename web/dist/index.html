@@ -43,48 +43,90 @@
       } catch (e) {}
     </script>
     <script>
-      /* System 2 preview: open the site with ?look=charcoal or ?look=violet to try it, ?look=off to leave.
-         It is remembered on this device only. Remove this block to remove the preview completely. */
-      try {
-        var q = new URLSearchParams(location.search).get('look');
-        if (q === 'charcoal' || q === 'violet') localStorage.setItem('system2:look', q);
-        else if (q === 'off') localStorage.removeItem('system2:look');
-        var l = localStorage.getItem('system2:look');
-        if (l === 'charcoal' || l === 'violet') {
-          document.documentElement.setAttribute('data-s2', l);
-          document.write('<link rel="stylesheet" href="/assets/system2-v3x.css">');
-          (function () {
-  var MAP = {
-    "Signals": ["Today's board.", "Signals"],
-    "Trades": ["One tap to manage.", "Active"],
-    "Journal": ["Trade by trade.", "Journal"],
-    "News": ["Before it moves.", "News"],
-    "Scanners": ["Read by the engine.", "Scanners"],
-    "10x Challenge": ["From a small account.", "Challenge"],
-    "Giveaways": ["Opt in, trade to win.", "Giveaways"],
-    "Autocopier": ["Signal to position.", "Autocopier"],
-    "Academy": ["In your own time.", "Academy"],
-    "Pro Live": ["And the replays.", "Pro Live"],
-    "Lounge": ["The board, the chat.", "Lounge"],
-    "StarTrader Setup": ["Then copy the desk.", "Setup"],
-    "Settings": ["Your rules.", "Settings"],
-    "Stats": ["Then the desk's.", "Stats"]
-  };
-  function tag() {
-    if (!document.documentElement.hasAttribute("data-s2")) return;
-    var els = document.querySelectorAll(".bk-title");
-    for (var i = 0; i < els.length; i++) {
-      var e = els[i], t = (e.textContent || "").trim(), m = MAP[t];
-      if (m) { if (e.getAttribute("data-lead") !== m[0]) { e.setAttribute("data-lead", m[0]); e.setAttribute("data-eyebrow", m[1]); } }
-    }
-  }
-  var timer = null;
-  new MutationObserver(function () { if (timer) return; timer = setTimeout(function () { timer = null; tag(); }, 60); })
-    .observe(document.documentElement, { childList: true, subtree: true });
-})();
-
+      /* System 2 look. Only ever switched on for the owner's own account: the page waits for the
+         signed-in account to come back from the server and checks its id. Nobody else gets it, on any
+         device. ?look=violet picks the purple one, ?look=charcoal the black one, ?look=off turns it off
+         on this device. Remove this block to remove the look completely. */
+      (function () {
+        var OWNER = '6a74f2003f7b0b8c2e11b5c6';
+        try {
+          var q = new URLSearchParams(location.search).get('look');
+          if (q === 'charcoal' || q === 'violet' || q === 'off') localStorage.setItem('system2:look', q);
+        } catch (e) {}
+        var loaded = false;
+        function on() {
+          var l = 'charcoal';
+          try { l = localStorage.getItem('system2:look') || 'charcoal'; } catch (e) {}
+          if (l === 'off') { document.documentElement.removeAttribute('data-s2'); return; }
+          document.documentElement.setAttribute('data-s2', l === 'violet' ? 'violet' : 'charcoal');
+          if (!loaded) {
+            loaded = true;
+            var k = document.createElement('link'); k.rel = 'stylesheet'; k.href = '/assets/system2-v3x.css';
+            document.head.appendChild(k);
+            (function () {
+              var MAP = {
+                "Signals": ["Today's board.", "Signals"],
+                "Trades": ["One tap to manage.", "Active"],
+                "Journal": ["Trade by trade.", "Journal"],
+                "News": ["Before it moves.", "News"],
+                "Scanners": ["Read by the engine.", "Scanners"],
+                "10x Challenge": ["From a small account.", "Challenge"],
+                "Giveaways": ["Opt in, trade to win.", "Giveaways"],
+                "Autocopier": ["Signal to position.", "Autocopier"],
+                "Academy": ["In your own time.", "Academy"],
+                "Pro Live": ["And the replays.", "Pro Live"],
+                "Lounge": ["The board, the chat.", "Lounge"],
+                "StarTrader Setup": ["Then copy the desk.", "Setup"],
+                "Settings": ["Your rules.", "Settings"],
+                "Stats": ["Then the desk's.", "Stats"]
+              };
+              function tag() {
+                if (!document.documentElement.hasAttribute("data-s2")) return;
+                var els = document.querySelectorAll(".bk-title");
+                for (var i = 0; i < els.length; i++) {
+                  var e = els[i], t = (e.textContent || "").trim(), m = MAP[t];
+                  if (m) { if (e.getAttribute("data-lead") !== m[0]) { e.setAttribute("data-lead", m[0]); e.setAttribute("data-eyebrow", m[1]); } }
+                }
+              }
+              var timer = null;
+              new MutationObserver(function () { if (timer) return; timer = setTimeout(function () { timer = null; tag(); }, 60); })
+                .observe(document.documentElement, { childList: true, subtree: true });
+            })();
+            
+          }
         }
-      } catch (e) {}
+        function check(url, text) {
+          if (!/\/entities\/User\/me(\?|$)/.test(url)) return;
+          try {
+            var u = JSON.parse(text);
+            if (u && u.id === OWNER) on(); else document.documentElement.removeAttribute('data-s2');
+          } catch (e) {}
+        }
+        try {
+          var xo = XMLHttpRequest.prototype.open;
+          XMLHttpRequest.prototype.open = function (m, url) {
+            var self = this, u = String(url || '');
+            this.addEventListener('load', function () { try { check(u, self.responseText); } catch (e) {} });
+            return xo.apply(this, arguments);
+          };
+        } catch (e) {}
+        var f = window.fetch;
+        if (!f) return;
+        window.fetch = function (input) {
+          var url = typeof input === 'string' ? input : (input && input.url) || '';
+          var p = f.apply(this, arguments);
+          if (/\/entities\/User\/me(\?|$)/.test(url)) {
+            p.then(function (r) {
+              try {
+                r.clone().json().then(function (u) {
+                  if (u && u.id === OWNER) on(); else document.documentElement.removeAttribute('data-s2');
+                }).catch(function () {});
+              } catch (e) {}
+            }).catch(function () {});
+          }
+          return p;
+        };
+      })();
     </script>
     <script type="module" crossorigin src="/assets/index-Dmlj-0XNxzyxwvutsrqpoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-D9IUxjacxprzyxwvutsrqpoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.css">
