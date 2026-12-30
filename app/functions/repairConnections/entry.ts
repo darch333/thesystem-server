@@ -216,6 +216,10 @@ export default async function (req: Request): Promise<Response> {
 
 // One member, through the existing path for their kind. Returns the row the
 // owner sees plus, when the relay itself told us to stop, the reason to stop.
+// The broker answered and said no to THIS account (a wrong login or server): that is
+// one member's details, not the relay struggling, so the press carries on.
+const brokerSaidNo = (text: string) => /stage=broker_|rejection=broker_/i.test(text);
+
 async function attempt(
   job: any,
   base44: any,
@@ -242,7 +246,7 @@ async function attempt(
           outcome: res?.busy ? 'waiting' : 'failing',
           reason: lastError || scrub(res?.error) || 'The session could not be reopened',
         },
-        stop: stop || stopReason(0, lastError),
+        stop: brokerSaidNo(lastError) ? null : stop || stopReason(0, lastError),
       };
     }
 
@@ -258,7 +262,7 @@ async function attempt(
         outcome: 'failing',
         reason: lastError || scrub(res?.error) || 'The session could not be opened',
       },
-      stop: stopReason(status, lastError),
+      stop: brokerSaidNo(lastError) ? null : stopReason(status, lastError),
     };
   } catch (error: any) {
     const lastError = await lastErrorOf(svc, job);

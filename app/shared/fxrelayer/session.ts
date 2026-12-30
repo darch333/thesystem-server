@@ -273,6 +273,7 @@ async function openFxSession(
   let lastCode: string | null = null;
   let lastMessage: string | null = null;
   let lastStage: string | null = null;
+  let lastRejection: string | null = null;
   let sessionCleared = false;
   let unknown = false;
 
@@ -339,6 +340,7 @@ async function openFxSession(
       : typeof data?.error?.code === 'string' ? data.error.code
       : null;
     lastStage = typeof data?.error?.details?.failure_stage === 'string' ? data.error.details.failure_stage : null;
+    lastRejection = typeof data?.error?.details?.broker_rejection === 'string' ? data.error.details.broker_rejection : null;
     lastMessage = typeof data?.error?.message === 'string' ? data.error.message
       : typeof data?.message === 'string' ? data.message
       : null;
@@ -393,7 +395,13 @@ async function openFxSession(
   // Surface only the machine code, never the body, which could echo the
   // account details this request carried. A message is attached only when it
   // cannot contain the login or password that were sent.
-  const detail = lastCode ? ` code=${lastCode}` : '';
+  // The relay's own machine words for WHERE it failed (proxy_negotiation, broker_handshake)
+  // and why the broker said no (broker_invalid_account): fixed codes, never the account.
+  const safeWord = (w: string | null) => (w && /^[a-z0-9_]{1,40}$/i.test(w) ? w : null);
+  const detail =
+    (lastCode ? ` code=${lastCode}` : '') +
+    (safeWord(lastStage) ? ` stage=${safeWord(lastStage)}` : '') +
+    (safeWord(lastRejection) ? ` rejection=${safeWord(lastRejection)}` : '');
   const safeMessage = lastMessage && !lastMessage.includes(login) && !lastMessage.includes(password)
     ? ` — ${lastMessage}` : '';
   const err = new Error(`FXRelayer rejected the session request (${lastStatus || 'unreachable'})${detail}${safeMessage}`);
