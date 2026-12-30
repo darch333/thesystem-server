@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { resolveScope } from '../../shared/access/scope.ts';
+import { isTesterEmail } from '../../shared/access/testers.ts';
 
 // Who may use which interface design, decided on the server — and the app-wide
 // switches that travel with the same answer, so a member's screen reads them once
@@ -30,10 +31,13 @@ export default async function(req) {
     // answer under a name that says what it means.
     const scope = await resolveScope(base44.asServiceRole, user);
 
+    // A named tester gets every design and starts on the newest one (Bank, which carries the System 2 look).
+    const tester = isTesterEmail(user.email);
+    const saved = typeof user.ui_design === 'string' ? user.ui_design : null;
     return Response.json({
-      is_owner: scope.isAdmin,
-      full_designs: scope.isAdmin,
-      design: typeof user.ui_design === 'string' ? user.ui_design : null,
+      is_owner: scope.isAdmin || tester,
+      full_designs: scope.isAdmin || tester,
+      design: tester && (!saved || saved === 'classic') ? 'bank' : saved,
       studio_for_members: row ? row.studio_chart_for_members !== false : true,
     });
   } catch (error) {
