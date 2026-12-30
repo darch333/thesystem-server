@@ -373,3 +373,30 @@
 [data-design="bank"][data-s2] .bk-search-full { flex: 0 1 190px; margin-left: 6px; }
 [data-design="bank"][data-s2] .bk-more-wrap { margin-right: 6px; }
 [data-design="bank"][data-s2] .bk-top-inner { max-width: 1320px; }
+/* ===== chart studio: System 2 "Rail" layout ===== */
+[data-design="bank"][data-s2] .studio-root {
+  --st-bg:#0b0b0d; --st-bar:#0b0b0d; --st-panel:#141416; --st-panel-2:#1c1c20; --st-line:#2a2a30;
+  --st-ink:#f2f2f5; --st-ink-2:#9a9aa4; --st-ink-3:#6e6e78; --st-accent:#f2f2f5;
+  background:#0b0b0d;
+}
+/* the tool rail floats over the chart as a slim round pill */
+[data-design="bank"][data-s2] .studio-root .st-rail {
+  align-self:flex-start; margin:14px 0 0 10px; flex:0 0 44px; width:44px;
+  max-height:calc(100% - 90px); padding:8px 0; gap:2px;
+  background:rgba(20,20,22,.92); border:1px solid #2a2a30; border-radius:999px;
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+}
+[data-design="bank"][data-s2] .studio-root .st-rail-btn { width:34px; height:34px; border-radius:999px; color:#9a9aa4; }
+[data-design="bank"][data-s2] .studio-root .st-rail-btn:hover { background:#1c1c20; color:#f2f2f5; }
+[data-design="bank"][data-s2] .studio-root .st-rail-btn[data-on="true"] { background:#f2f2f5; color:#0b0b0d; box-shadow:none; }
+[data-design="bank"][data-s2] .studio-root .st-rail-empty { width:34px; padding:2px 0 6px; }
+[data-design="bank"][data-s2] .studio-root .st-rail-empty-label { display:none; }
+@media (pointer:coarse) {
+  [data-design="bank"][data-s2] .studio-root .st-rail-btn { width:38px; height:38px; }
+  [data-design="bank"][data-s2] .studio-root .st-rail { width:46px; }
+}
+/* top bar */
+[data-design="bank"][data-s2] .studio-root .st-topbar { background:#0b0b0d; border-bottom:1px solid #1c1c20; }
+[data-design="bank"][data-s2] .studio-root .st-btn { border-radius:999px; }
+[data-design="bank"][data-s2] .studio-root .st-tab { border-radius:999px; margin:6px 2px; height:30px; }
+[data-design="bank"][data-s2] .studio-root .st-tab[aria-selected="true"], [data-design="bank"][data-s2] .studio-root .st-tab[data-on="true"] { background:#f2f2f5; color:#0b0b0d; box-shadow:none; }
