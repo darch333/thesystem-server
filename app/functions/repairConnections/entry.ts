@@ -218,7 +218,7 @@ export default async function (req: Request): Promise<Response> {
 // owner sees plus, when the relay itself told us to stop, the reason to stop.
 // The broker answered and said no to THIS account (a wrong login or server): that is
 // one member's details, not the relay struggling, so the press carries on.
-const brokerSaidNo = (text: string) => /stage=broker_|rejection=broker_/i.test(text);
+const brokerSaidNo = (text: string) => /stage=(broker_|directory_)|rejection=broker_/i.test(text);
 
 async function attempt(
   job: any,
