@@ -52,7 +52,37 @@
         var l = localStorage.getItem('system2:look');
         if (l === 'charcoal' || l === 'violet') {
           document.documentElement.setAttribute('data-s2', l);
-          document.write('<link rel="stylesheet" href="/assets/system2-v2x.css">');
+          document.write('<link rel="stylesheet" href="/assets/system2-v3x.css">');
+          (function () {
+  var MAP = {
+    "Signals": ["Today's board.", "Signals"],
+    "Trades": ["One tap to manage.", "Active"],
+    "Journal": ["Trade by trade.", "Journal"],
+    "News": ["Before it moves.", "News"],
+    "Scanners": ["Read by the engine.", "Scanners"],
+    "10x Challenge": ["From a small account.", "Challenge"],
+    "Giveaways": ["Opt in, trade to win.", "Giveaways"],
+    "Autocopier": ["Signal to position.", "Autocopier"],
+    "Academy": ["In your own time.", "Academy"],
+    "Pro Live": ["And the replays.", "Pro Live"],
+    "Lounge": ["The board, the chat.", "Lounge"],
+    "StarTrader Setup": ["Then copy the desk.", "Setup"],
+    "Settings": ["Your rules.", "Settings"],
+    "Stats": ["Then the desk's.", "Stats"]
+  };
+  function tag() {
+    if (!document.documentElement.hasAttribute("data-s2")) return;
+    var els = document.querySelectorAll(".bk-title");
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i], t = (e.textContent || "").trim(), m = MAP[t];
+      if (m) { if (e.getAttribute("data-lead") !== m[0]) { e.setAttribute("data-lead", m[0]); e.setAttribute("data-eyebrow", m[1]); } }
+    }
+  }
+  var timer = null;
+  new MutationObserver(function () { if (timer) return; timer = setTimeout(function () { timer = null; tag(); }, 60); })
+    .observe(document.documentElement, { childList: true, subtree: true });
+})();
+
         }
       } catch (e) {}
     </script>

@@ -1,0 +1,271 @@
+/* ===== System 2 look: the shared palette (Charcoal by default, Violet on request) ===== */
+[data-design="bank"][data-s2] {
+  --bk-font: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --bk-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bk-ease: cubic-bezier(.22, 1, .36, 1);
+  --bk-bg: #0b0b0d; --bk-elev: #141416; --bk-elev-2: #1c1c20; --bk-card-soft: #1a1a1e;
+  --bk-card: #141416; --bk-card2: #1c1c20;
+  --bk-line: rgba(255,255,255,.09); --bk-line-soft: rgba(255,255,255,.06);
+  --bk-ink: #f2f2f5; --bk-ink-2: #cfcfd6; --bk-muted: #9a9aa4;
+  --bk-text: #f2f2f5; --bk-mute: #9a9aa4;
+  --bk-accent: #8b5cf6; --bk-accent-soft: rgba(139,92,246,.16); --bk-accent-line: rgba(139,92,246,.5);
+  --bk-primary-bg: #f2f2f5; --bk-primary-ink: #0b0b0d;
+  --bk-pill: #f2f2f5; --bk-pill-ink: #0b0b0d; --bk-nav: rgba(28,28,32,.96);
+  --bk-dock: #1c1c20; --bk-dock-active: #f2f2f5;
+  --bk-h-bg: 240 9% 4%; --bk-h-card: 240 6% 8%; --bk-h-card2: 240 6% 12%;
+  --bk-h-line: 240 5% 18%; --bk-h-text: 240 14% 96%; --bk-h-mute: 240 5% 63%;
+  --bk-h-pill: 240 14% 96%; --bk-h-pill-ink: 240 9% 4%;
+  --bk-radius: 26px; --bk-radius-sm: 18px;
+}
+[data-design="bank"][data-s2="violet"] {
+  --bk-bg: #130b26; --bk-elev: #1f1340; --bk-elev-2: #2a1b52; --bk-card-soft: #251748;
+  --bk-card: #1f1340; --bk-card2: #2a1b52;
+  --bk-line: rgba(180,160,255,.16); --bk-line-soft: rgba(180,160,255,.10);
+  --bk-ink: #f4f0ff; --bk-ink-2: #d6ccf5; --bk-muted: #b2a2dd; --bk-text: #f4f0ff; --bk-mute: #b2a2dd;
+  --bk-pill: #8b5cf6; --bk-pill-ink: #150a2b; --bk-nav: #1f1340; --bk-dock: #1f1340; --bk-dock-active: #8b5cf6;
+  --bk-primary-bg: #8b5cf6; --bk-primary-ink: #ffffff;
+  --bk-h-bg: 262 61% 9%; --bk-h-card: 259 53% 16%; --bk-h-card2: 262 52% 22%;
+  --bk-h-line: 259 35% 28%; --bk-h-text: 261 100% 97%; --bk-h-mute: 258 40% 77%;
+  --bk-h-pill: 258 90% 66%; --bk-h-pill-ink: 262 62% 10%;
+}
+
+/* ===== System 2: the old app screens, restyled inside the new look ===== */
+/* ---- The palette: the app's own colour variables, re-pointed ---- */
+[data-design="bank"][data-s2] .mem-root,
+[data-design="bank"][data-s2] [data-theme] .mem-root,
+[data-design="bank"][data-s2] body {
+  --background: var(--bk-h-bg) !important;
+  --foreground: var(--bk-h-text) !important;
+  --card: var(--bk-h-card) !important;
+  --card-foreground: var(--bk-h-text) !important;
+  --popover: var(--bk-h-card2) !important;
+  --popover-foreground: var(--bk-h-text) !important;
+  --muted: var(--bk-h-card2) !important;
+  --muted-foreground: var(--bk-h-mute) !important;
+  --border: var(--bk-h-line) !important;
+  --input: var(--bk-h-line) !important;
+  --primary: var(--bk-h-pill) !important;
+  --primary-foreground: var(--bk-h-pill-ink) !important;
+  --secondary: var(--bk-h-card2) !important;
+  --secondary-foreground: var(--bk-h-text) !important;
+  --accent: 258 90% 66% !important;
+  --accent-foreground: 0 0% 100% !important;
+  --ring: 258 90% 66% !important;
+  background: var(--bk-bg) !important;
+  color: var(--bk-text);
+  font-family: var(--bk-font);
+  -webkit-font-smoothing: antialiased;
+}
+[data-design="bank"][data-s2] body { background: var(--bk-bg) !important; }
+
+/* ---- Calm ground: no light field, no grid ---- */
+[data-design="bank"][data-s2] .mem-ambient,
+[data-design="bank"][data-s2] .im-backdrop { display: none !important; }
+
+/* ---- Cards: one solid surface, big radius, no glass, no glow ---- */
+[data-design="bank"][data-s2] .mem-panel {
+  border-radius: var(--bk-r) !important;
+  border: 1px solid var(--bk-line) !important;
+  background: var(--bk-card) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+[data-design="bank"][data-s2] .mem-panel-hover { transition: border-color .3s var(--bk-ease), background .3s var(--bk-ease), transform .3s var(--bk-ease); }
+[data-design="bank"][data-s2] .mem-panel-hover:hover { transform: none !important; box-shadow: none !important; border-color: hsl(var(--bk-h-text) / .28) !important; }
+[data-design="bank"][data-s2] .mem-panel-hover:active { transform: scale(.985) !important; }
+
+/* ---- Type ---- */
+[data-design="bank"][data-s2] .mem-title { color: var(--bk-text) !important; font-family: var(--bk-font); font-weight: 500; letter-spacing: -.03em; }
+[data-design="bank"][data-s2] .mem-eyebrow { color: var(--bk-mute) !important; font-weight: 500; letter-spacing: .22em; }
+[data-design="bank"][data-s2] .mem-sub { color: var(--bk-mute) !important; }
+[data-design="bank"][data-s2] h1, [data-design="bank"][data-s2] h2, [data-design="bank"][data-s2] h3 { font-family: var(--bk-font); letter-spacing: -.02em; }
+[data-design="bank"][data-s2] .tabular-nums, [data-design="bank"][data-s2] .font-mono, [data-design="bank"][data-s2] [class*="tabular"] { font-family: var(--bk-mono); font-variant-numeric: tabular-nums; }
+
+/* ---- Pills and filters ---- */
+[data-design="bank"][data-s2] .mem-chip {
+  border-radius: 999px !important;
+  border: 1px solid var(--bk-line) !important;
+  background: transparent !important;
+  color: var(--bk-mute) !important;
+  font-weight: 500; letter-spacing: 0; font-size: 12px; padding: .5rem 1rem;
+  transition: background .25s var(--bk-ease), color .25s var(--bk-ease), border-color .25s var(--bk-ease), transform .15s var(--bk-ease);
+}
+[data-design="bank"][data-s2] .mem-chip:hover { color: var(--bk-text) !important; border-color: hsl(var(--bk-h-text) / .3) !important; }
+[data-design="bank"][data-s2] .mem-chip:active { transform: scale(.97); }
+[data-design="bank"][data-s2] .mem-chip-active {
+  background: var(--bk-pill) !important;
+  color: var(--bk-pill-ink) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  font-weight: 600;
+}
+
+/* ---- Buttons and fields from the shared kit ---- */
+[data-design="bank"][data-s2] .mem-root button { transition: transform .15s var(--bk-ease), background .25s var(--bk-ease), opacity .2s; }
+[data-design="bank"][data-s2] .mem-root button:active:not(:disabled) { transform: scale(.97); }
+[data-design="bank"][data-s2] .mem-root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+[data-design="bank"][data-s2] .mem-root select,
+[data-design="bank"][data-s2] .mem-root textarea {
+  background: var(--bk-card) !important;
+  border-color: var(--bk-line) !important;
+  border-radius: 16px !important;
+  color: var(--bk-text) !important;
+}
+[data-design="bank"][data-s2] .mem-root input:focus, [data-design="bank"][data-s2] .mem-root select:focus, [data-design="bank"][data-s2] .mem-root textarea:focus {
+  outline: none !important; border-color: hsl(var(--bk-h-text) / .55) !important; box-shadow: none !important;
+}
+/* Sheets and dialogs take the raised surface with the big top radius */
+[data-design="bank"][data-s2] [role="dialog"] {
+  background: var(--bk-card) !important;
+  border: 1px solid var(--bk-line) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 30px 80px -30px #000 !important;
+}
+[data-design="bank"][data-s2] [data-radix-popper-content-wrapper] > * { border-radius: 18px; }
+
+/* ---- The bottom bar: one floating pill, a solid light pill for the live item ---- */
+[data-design="bank"][data-s2] .mem-tab-panel {
+  --tab-accent: var(--bk-pill-ink);
+  --tab-ink: var(--bk-mute);
+  --tab-frost: transparent;
+  --tab-tint: transparent;
+  background: var(--bk-nav) !important;
+  border: 1px solid var(--bk-line) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 18px 40px -18px #000 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+[data-design="bank"][data-s2] .mem-tab-frost { background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; border: 0 !important; }
+[data-design="bank"][data-s2] .mem-tab-lens-glass,
+[data-design="bank"][data-s2] .mem-tab-lens[data-on="true"] .mem-tab-lens-glass {
+  background: var(--bk-pill) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+[data-design="bank"][data-s2] .mem-tab-lens-glow { display: none !important; }
+[data-design="bank"][data-s2] .mem-tab-item[data-active="true"] { color: var(--bk-pill-ink) !important; }
+[data-design="bank"][data-s2] .mem-tab-label { font-weight: 600; letter-spacing: 0; }
+
+/* ---- Motion: gentle, and off when the phone asks for less ---- */
+@keyframes bk-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+[data-design="bank"][data-s2] .mem-panel { animation: bk-rise .45s var(--bk-ease) both; }
+@media (prefers-reduced-motion: reduce) {
+  [data-design="bank"][data-s2] *, [data-design="bank"][data-s2] *::before, [data-design="bank"][data-s2] *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ===== v2: side menu, headlines, cards, chips ===== */
+/* Desktop side menu: flat dark column, solid light pill for the live item */
+[data-design="bank"][data-s2] .mem-dock {
+  background: var(--bk-card) !important;
+  border-right: 1px solid var(--bk-line) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+[data-design="bank"][data-s2] .mem-nav-item {
+  border-radius: 16px !important;
+  color: var(--bk-mute) !important;
+  transition: background .25s var(--bk-ease), color .25s var(--bk-ease);
+}
+[data-design="bank"][data-s2] .mem-nav-item:hover { background: var(--bk-card2) !important; color: var(--bk-text) !important; }
+[data-design="bank"][data-s2] .mem-nav-item-active {
+  background: var(--bk-pill) !important;
+  color: var(--bk-pill-ink) !important;
+  box-shadow: none !important;
+}
+[data-design="bank"][data-s2] .mem-nav-item-active * { color: var(--bk-pill-ink) !important; }
+[data-design="bank"][data-s2] .mem-nav-marker { display: none !important; }
+[data-design="bank"][data-s2] .mem-nav-label { font-weight: 600; letter-spacing: 0; }
+[data-design="bank"][data-s2] .mem-rail-divider { background: var(--bk-line) !important; }
+[data-design="bank"][data-s2] .mem-avatar-ring { box-shadow: none !important; border: 1px solid var(--bk-line) !important; }
+
+/* Page headlines: big, tight, with the quiet eyebrow above */
+[data-design="bank"][data-s2] .mem-title {
+  font-size: clamp(30px, 5.6vw, 44px) !important;
+  line-height: 1.04 !important;
+  letter-spacing: -.035em !important;
+  font-weight: 600 !important;
+}
+[data-design="bank"][data-s2] .mem-eyebrow {
+  letter-spacing: .14em !important;
+  font-size: 11px !important;
+  color: var(--bk-mute) !important;
+}
+
+/* Cards: more air, softer edge, a faint top highlight */
+[data-design="bank"][data-s2] .mem-panel {
+  padding-block: 4px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;
+}
+[data-design="bank"][data-s2][data-s2="violet"] .mem-panel { box-shadow: inset 0 1px 0 rgba(200,180,255,.07) !important; }
+
+/* Buttons: pill shaped, solid light for the main action */
+[data-design="bank"][data-s2] .mem-root button:not([role="tab"]):not(.mem-tab-item):not(.mem-nav-item) { border-radius: 999px; }
+[data-design="bank"][data-s2] .mem-root button[class*="bg-primary"] { background: var(--bk-pill) !important; color: var(--bk-pill-ink) !important; box-shadow: none !important; }
+
+/* Numbers read as numbers */
+[data-design="bank"][data-s2] .mem-root .tabular-nums, [data-design="bank"][data-s2] .mem-root [class*="font-mono"] { font-family: var(--bk-mono) !important; }
+
+/* Scrollbars out of the way */
+[data-design="bank"][data-s2] * { scrollbar-width: thin; scrollbar-color: var(--bk-line) transparent; }
+
+/* ===== System 2: headline, cards, sheets ===== */
+[data-design="bank"][data-s2] .bk-root { font-family: var(--bk-font); background: var(--bk-bg); }
+[data-design="bank"][data-s2] .bk-title {
+  display: flex; flex-direction: column; margin: 0;
+  font-size: clamp(34px, 9.4vw, 52px); line-height: 1.02; letter-spacing: -.04em; font-weight: 600; color: var(--bk-ink);
+}
+
+[data-design="bank"][data-s2] .bk-card {
+  background: linear-gradient(160deg, rgba(255,255,255,.045), rgba(255,255,255,0) 42%), var(--bk-elev);
+  border: 1px solid var(--bk-line); border-radius: var(--bk-radius);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 24px 48px -32px #000;
+}
+[data-design="bank"][data-s2] .bk-group { border: 1px solid var(--bk-line); box-shadow: inset 0 1px 0 rgba(255,255,255,.04); }
+[data-design="bank"][data-s2] .bk-btn-primary, [data-design="bank"][data-s2] .bk-notice-btn { border-radius: 999px; }
+[data-design="bank"][data-s2] .bk-card-head .bk-lab, [data-design="bank"][data-s2] .bk-group-head, [data-design="bank"][data-s2] .bk-lab {
+  font-family: var(--bk-mono); font-weight: 500; letter-spacing: .12em; font-size: 10.5px;
+}
+[data-design="bank"][data-s2] .bk-balance, [data-design="bank"][data-s2] .bk-stat-value, [data-design="bank"][data-s2] .bk-tx-value, [data-design="bank"][data-s2] .bk-figure { font-family: var(--bk-mono); letter-spacing: -.03em; }
+[data-design="bank"][data-s2] .bk-bal-whole { font-weight: 300; }
+
+/* the bottom bar: one floating pill, solid light pill for the live item */
+[data-design="bank"][data-s2] .bk-dock { background: var(--bk-nav); border: 1px solid var(--bk-line); border-radius: 999px; box-shadow: 0 22px 44px -18px #000; backdrop-filter: none; }
+[data-design="bank"][data-s2] .bk-dock button[data-on="true"] { background: var(--bk-pill); color: var(--bk-pill-ink); border-radius: 999px; }
+
+/* sheets rise over a softened page */
+@keyframes bk-sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+[data-design="bank"][data-s2] .bk-sheet-root { background: color-mix(in srgb, var(--bk-bg) 78%, transparent); backdrop-filter: blur(18px) saturate(.8); -webkit-backdrop-filter: blur(18px) saturate(.8); }
+[data-design="bank"][data-s2] .bk-sheet-inner, [data-design="bank"][data-s2] .bk-sheet-scroll { animation: bk-sheet-up .5s var(--bk-ease) both; }
+
+[data-design="bank"][data-s2] .mem-panel, [data-design="bank"][data-s2] .mem-root .mem-panel { border-radius: var(--bk-radius) !important; }
+
+/* sheets: a rounded panel that rises from the bottom, the page dimmed behind it */
+[data-design="bank"][data-s2] .bk-sheet-root {
+  inset: auto 0 0 0; top: 52px; width: min(760px, 100%); margin: 0 auto;
+  background: var(--bk-elev); border: 1px solid var(--bk-line); border-bottom: 0;
+  border-radius: 30px 30px 0 0; overflow: hidden;
+  box-shadow: 0 0 0 100vmax rgba(5,5,7,.66), 0 -30px 80px -20px #000;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  animation: bk-sheet-up .5s var(--bk-ease) both;
+}
+[data-design="bank"][data-s2] .bk-sheet-head { background: transparent; position: relative; padding-top: 18px; }
+[data-design="bank"][data-s2] .bk-sheet-head::before { content: ""; position: absolute; top: 8px; left: 50%; width: 38px; height: 4px; border-radius: 9px; background: rgba(255,255,255,.18); transform: translateX(-50%); }
+[data-design="bank"][data-s2] .bk-sheet-pin { background: var(--bk-elev); }
+[data-design="bank"][data-s2] .bk-sheet-inner, [data-design="bank"][data-s2] .bk-sheet-scroll { animation: none; }
+
+/* ===== two-tone headline: the page script adds data-lead / data-eyebrow to the h1 ===== */
+[data-design="bank"][data-s2] .bk-title { font-size: clamp(34px, 9.4vw, 52px); line-height: 1.02; letter-spacing: -.04em; font-weight: 600; }
+[data-design="bank"][data-s2] .bk-title[data-lead]::after { content: attr(data-lead); display: block; color: var(--bk-muted); opacity: .85; }
+[data-design="bank"][data-s2] .bk-title[data-eyebrow]::before {
+  content: "● " attr(data-eyebrow); display: block; margin-bottom: 14px;
+  font-family: var(--bk-mono); font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--bk-muted);
+}
+
+/* tab bar labels stay on one line */
+[data-design="bank"][data-s2] .bk-dock button > span:last-child { white-space: nowrap; font-size: 10.5px; letter-spacing: -.01em; }
+[data-design="bank"][data-s2] .bk-title[data-eyebrow]::before { content: "• " attr(data-eyebrow); }
