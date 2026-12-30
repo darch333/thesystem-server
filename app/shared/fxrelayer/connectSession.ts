@@ -138,6 +138,7 @@ export async function openSessionForConnect(opts: {
   err.attempts = attempts || tries;
   err.bindingBlocked = last?.bindingBlocked === true;
   err.failureStage = last?.failureStage ?? null;
+  err.brokerRejection = last?.brokerRejection ?? null;
   err.cause = last;
   throw err;
 }
@@ -148,7 +149,12 @@ export function connectFailureDetail(error: any): string {
   const step = error?.step || CONNECT_STEP.session;
   const status = Number(error?.status) || 0;
   const tries = Number(error?.attempts) || TRIES;
+  // The relay's own fixed machine words for where it failed and why the broker said no
+  // (never the account), so a broker-rejected login reads differently from a flapping relay.
+  const word = (w: any) => (typeof w === 'string' && /^[a-z0-9_]{1,40}$/i.test(w) ? w : null);
+  const stage = word(error?.failureStage);
+  const rejection = word(error?.brokerRejection);
   return `Broker session failed at ${step} after ${tries} ${tries === 1 ? 'try' : 'tries'}${
     status ? ` (HTTP ${status})` : ' (no answer)'
-  }`;
+  }${stage ? ` stage=${stage}` : ''}${rejection ? ` rejection=${rejection}` : ''}`;
 }

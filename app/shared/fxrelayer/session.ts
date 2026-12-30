@@ -407,6 +407,7 @@ async function openFxSession(
   const err = new Error(`FXRelayer rejected the session request (${lastStatus || 'unreachable'})${detail}${safeMessage}`);
   (err as any).status = lastStatus;
   (err as any).failureStage = lastStage;
+  (err as any).brokerRejection = lastRejection;
   // The one failure the flow cannot burn its way through: FXRelayer holds a
   // session for this login that the API key cannot see or close — a stuck
   // provider-side binding. Callers mark the account connection-blocked and
