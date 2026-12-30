@@ -7367,5 +7367,98 @@
     "default": null
    }
   }
+ },
+ "DeskMessage": {
+  "table": "e_desk_message",
+  "required": [
+   "key"
+  ],
+  "fields": {
+   "key": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "chat_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "thread_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "message_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "reply_to_message_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "text": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "kinds": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "tps": {
+    "type": "array",
+    "enum": null,
+    "default": null
+   },
+   "price": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "pips": {
+    "type": "number",
+    "enum": null,
+    "default": null
+   },
+   "conditional": {
+    "type": "boolean",
+    "enum": null,
+    "default": null
+   },
+   "signal_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "link": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "pair": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "direction": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "is_signal": {
+    "type": "boolean",
+    "enum": null,
+    "default": null
+   },
+   "posted_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
  }
 }

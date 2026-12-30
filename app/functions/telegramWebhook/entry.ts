@@ -190,6 +190,25 @@ export default async function(req) {
       return Response.json({ ok: true, skipped: "no_text" }, { status: 200 });
     }
 
+    // Interactive desk: keep every message and what it asks for, whatever happens next. Best effort only: the
+    // signal pipeline below never waits on it and is never changed by it.
+    const deskPost = {
+      chatId: String(post.chat?.id ?? ""),
+      messageId: String(messageId),
+      threadId: post.message_thread_id ?? null,
+      replyToMessageId: post.reply_to_message?.message_id ?? null,
+      text,
+      at: post.date ? post.date * 1000 : Date.now(),
+    };
+    const deskRecord = async (isSignal: boolean) => {
+      try {
+        const { recordDeskMessage } = await import("../../shared/desk/record.ts");
+        await recordDeskMessage(createClientFromRequest(req).asServiceRole, { ...deskPost, isSignal });
+      } catch (e) {
+        console.warn("telegramWebhook: desk record failed", e?.message);
+      }
+    };
+
     // 3b. A REPLY that closes an engine trade. Same intake, same chat, same
     // message id — there is no second listener. The reply is resolved to exactly
     // one signal through the message it answers; if it does not resolve, nothing
@@ -211,6 +230,7 @@ export default async function(req) {
       closeResult = null;
     }
     if (closeResult?.isClose) {
+      await deskRecord(false);
       const matched = Boolean(closeResult.matched);
       branchLog(matched ? "stored" : "skipped", matched ? "channel_close" : "close message not matched", {
         update_type: kind,
@@ -226,6 +246,8 @@ export default async function(req) {
     // bot belongs to are ingested, not just the first channel's.
     const base44 = createClientFromRequest(req);
     const result = await storeSignal(base44, text, String(messageId), post.chat?.id, post.message_thread_id);
+
+    await deskRecord(!!result.ok && !result.duplicate);
 
     if (!result.ok) {
       // Rejected: log the reason loudly so nothing that looked like a signal
