@@ -154,8 +154,10 @@ export function buildRepairPlan(input: {
     }
   }
 
-  // Longest stuck first, so the worst are repaired before the press budget runs out.
-  entries.sort((a, b) => b.stuck_ms - a.stuck_ms);
+  // Members who already had a working account come first (they have a stored
+  // session to reopen and are the likeliest to connect); then never-linked
+  // sign-ups, longest stuck first.
+  entries.sort((a, b) => (a.kind === 'account' ? 0 : 1) - (b.kind === 'account' ? 0 : 1) || b.stuck_ms - a.stuck_ms);
 
   const processable = entries.filter((e) => !e.skip_reason);
   return {
