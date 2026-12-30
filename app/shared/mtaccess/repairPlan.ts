@@ -19,11 +19,13 @@ export const PRESS_BUDGET_MS = 100_000;
 // A preview older than this no longer authorises a press.
 export const PREVIEW_TTL_MS = 10 * 60 * 1000;
 
-// No concurrent-session limit is documented by the relay, so 30 is ASSUMED —
-// the same assumption the session keeper already makes — and the repair stops
-// 3 short of it, leaving room for the engine, LIVE TESTING and the desk.
-export const ASSUMED_RELAY_CAP = 30;
-export const CAP_HEADROOM = 3;
+// No concurrent-session limit is documented by the relay. The platform now
+// holds well over 100 live member sessions, so the old guess of 30 blocked every
+// repair. 300 is assumed instead, stopping 10 short, leaving room for the engine,
+// LIVE TESTING and the desk. A limit the relay itself states still wins, and a
+// press still stops at once on a 429/502/504 or any session-limit reply.
+export const ASSUMED_RELAY_CAP = 300;
+export const CAP_HEADROOM = 10;
 
 // The member has to act; retrying cannot fix a refused login.
 export const CREDENTIALS_ISSUE =
