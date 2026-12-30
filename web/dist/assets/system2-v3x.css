@@ -269,3 +269,53 @@
 /* tab bar labels stay on one line */
 [data-design="bank"][data-s2] .bk-dock button > span:last-child { white-space: nowrap; font-size: 10.5px; letter-spacing: -.01em; }
 [data-design="bank"][data-s2] .bk-title[data-eyebrow]::before { content: "• " attr(data-eyebrow); }
+
+/* ===== One-swipe trading, redrawn ===== */
+/* Bank hid every element carrying a shadow-[...] class, which also hid the whole signal card on a live signal. Only the glow bits stay hidden. */
+[data-design="bank"][data-s2] .bk-embedded .mem-panel[class*="shadow-["] { display: block !important; }
+
+[data-design="bank"][data-s2] .bk-embedded .mem-panel {
+  background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,0) 40%), var(--bk-elev) !important;
+  border: 1px solid var(--bk-line) !important; border-radius: 28px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.05) !important;
+}
+/* every small grey label becomes a mono caption */
+[data-design="bank"][data-s2] .bk-embedded [class*="uppercase"][class*="tracking-"] {
+  font-family: var(--bk-mono); font-weight: 500; letter-spacing: .12em; color: var(--bk-muted);
+}
+/* the sub-boxes (entry zone, stop loss, lot size, risk/reward, entry state): one soft inset surface */
+[data-design="bank"][data-s2] .bk-embedded .rounded-lg.border, [data-design="bank"][data-s2] .bk-embedded .rounded-xl.border {
+  background: var(--bk-elev-2) !important; border-color: var(--bk-line) !important; border-radius: 18px !important;
+}
+[data-design="bank"][data-s2] .bk-embedded .border-red-400\/15 { background: var(--bk-down-soft) !important; border-color: transparent !important; }
+/* figures */
+[data-design="bank"][data-s2] .bk-embedded .tabular-nums { font-family: var(--bk-mono); letter-spacing: -.02em; }
+/* take-profit choices: one selected, shown as a solid light pill */
+[data-design="bank"][data-s2] .bk-embedded button[class*="border-fuchsia"] { background: var(--bk-pill) !important; border-color: transparent !important; border-radius: 16px !important; }
+[data-design="bank"][data-s2] .bk-embedded button[class*="border-fuchsia"] * { color: var(--bk-pill-ink) !important; }
+[data-design="bank"][data-s2] .bk-embedded .grid > button.rounded-lg { border-radius: 16px !important; }
+/* lot size stepper */
+[data-design="bank"][data-s2] .bk-embedded button.size-11, [data-design="bank"][data-s2] .bk-embedded button.sm\:size-7 { border-radius: 999px !important; background: var(--bk-card-soft) !important; }
+[data-design="bank"][data-s2] .bk-embedded input.rounded-lg { border-radius: 14px !important; background: var(--bk-bg) !important; font-family: var(--bk-mono); }
+
+/* the swipe itself: a tall dark track with fine ticks, a soft light fill, a white round handle */
+[data-design="bank"][data-s2] .bk-embedded .h-14.select-none.rounded-full {
+  height: 68px !important; border-radius: 999px !important; border: 1px solid var(--bk-line) !important;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 1px, transparent 1px 22px) 56px 50% / calc(100% - 112px) 10px no-repeat,
+    var(--bk-bg) !important;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.5);
+}
+[data-design="bank"][data-s2] .bk-embedded .h-14.select-none > div.absolute {
+  background: linear-gradient(90deg, rgba(242,242,245,.22), rgba(242,242,245,.04)) !important; border-radius: 999px;
+}
+[data-design="bank"][data-s2] .bk-embedded .h-14.select-none > button.size-12 {
+  width: 58px !important; height: 58px !important; top: 4px !important; left: 4px !important;
+  background: var(--bk-pill) !important; color: var(--bk-pill-ink) !important;
+  box-shadow: 0 10px 24px -8px rgba(0,0,0,.8), inset 0 -2px 0 rgba(0,0,0,.12) !important;
+}
+[data-design="bank"][data-s2] .bk-embedded .h-14.select-none > span {
+  font-family: var(--bk-mono); font-size: 11px !important; letter-spacing: .18em !important; color: var(--bk-muted) !important; padding-left: 64px;
+}
+/* done / locked states */
+[data-design="bank"][data-s2] .bk-embedded .rounded-full.border.px-4.py-3 { border-radius: 999px !important; padding-block: 20px !important; }
+[data-design="bank"][data-s2] .bk-embedded .border-emerald-400\/30.bg-emerald-500\/10 { background: var(--bk-up-soft) !important; border-color: rgba(57,192,122,.5) !important; }
