@@ -3,12 +3,13 @@ import { secrets } from 'base44:runtime';
 import { billingFor, enforcing, isTester } from '../../shared/billing/state.ts';
 import { stripeCall, stripeConfigured } from '../../shared/billing/stripe.ts';
 import { isOwnerId } from '../../shared/access/owner.ts';
+import { isTesterEmail } from '../../shared/access/testers.ts';
 
 // Member-facing billing: status, start a $10/month checkout, open the card portal.
 // Only the app's owner is never billed. Admins, IBs and group owners pay like every other member.
 // One person can still be excused with tools/billing-set.mts <email> exempt (their record's exempt flag).
 async function exemptFor(_svc: any, user: any) {
-  return isOwnerId(user?.id);
+  return isOwnerId(user?.id) || isTesterEmail(user?.email);
 }
 
 async function record(svc: any, userId: string) {

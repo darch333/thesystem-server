@@ -31,6 +31,9 @@ const H = {
 };
 const call = (who: any, p: string) => fetch(url + p, { method: p.startsWith("/functions") ? "POST" : "GET", headers: { ...who, "content-type": "application/json" }, body: p.startsWith("/functions") ? "{}" : undefined });
 
+await pg.query(`insert into e_user (id, data) values ('bob', $1::jsonb)`, [JSON.stringify({ email: "Bobbygazal21@gmail.com", role: "user" })]);
+await pg.query(`insert into e_billing_account (id, data) values ('bbob', $1::jsonb)`, [JSON.stringify({ user_id: "bob", trial_ends_at: iso(-day) })]);
+const bob = { Authorization: "Bearer " + signToken({ sub: "bob" }, "s", 600) };
 process.env.BILLING_ENFORCE = "";
 t("switch off: nobody is locked", (await call(H.expired, "/functions/getFxRelayerAccount")).status === 200);
 process.env.BILLING_ENFORCE = "1";
@@ -45,6 +48,7 @@ t("no billing record yet: refused until accessState starts the trial", (await ca
 await pg.query(`insert into e_billing_account (id, data) values ('bfresh', $1::jsonb)`, [JSON.stringify({ user_id: "fresh", trial_ends_at: iso(14 * day) })]);
 t("...and allowed straight after (no stale refusal)", (await call(H.fresh, "/functions/getFxRelayerAccount")).status === 200);
 t("signed-out call is not the lock's business", (await fetch(url + "/functions/getFxRelayerAccount", { method: "POST", body: "{}" })).status !== 402);
+t("named tester is never locked, whatever the email case", (await call(bob, "/functions/getFxRelayerAccount")).status === 200);
 process.env.BILLING_ENFORCE = "test"; process.env.BILLING_TEST_EMAILS = "somebody@else.com";
 t("test mode: others not locked", (await call(H.expired, "/functions/getFxRelayerAccount")).status === 200);
 srv.close(); console.log(bad ? `${bad} FAILED` : "all ok"); process.exit(bad ? 1 : 0);

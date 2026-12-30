@@ -18,6 +18,7 @@ import { isIbMember } from './ib.ts';
 import { ensureMemberAccount } from '../mtaccess/linkAccount.ts';
 import { mergedDetail, missingDetails } from '../mtaccess/details.ts';
 import { adminIdentity } from './staff.ts';
+import { isTesterEmail } from './testers.ts';
 
 export async function resolveAccessDecision(base44: any, user: any) {
   const svc = base44.asServiceRole;
@@ -41,6 +42,11 @@ export async function resolveAccessDecision(base44: any, user: any) {
       status: 'active',
       via: staff.linked_to.length ? 'admin_linked' : 'admin',
     };
+  }
+
+  // A named tester is let in without any request or form (see testers.ts).
+  if (isTesterEmail(user.email) && user.access_status !== 'revoked') {
+    return { allowed: true, scope: scope.kind, is_owner: false, is_ib: false, leads_group: false, reviews_mt5: false, status: 'active', via: 'tester' };
   }
 
   const revoked = user.access_status === 'revoked';

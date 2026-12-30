@@ -9,6 +9,7 @@ import type { Config } from "./config.ts";
 import type { Actor } from "./rls.ts";
 import type { createIntegrations } from "./integrations.ts";
 import { createWebServer } from "./web.ts";
+import { isTesterEmail } from "../app/shared/access/testers.ts";
 import type { createGoogle } from "./google.ts";
 
 export type Deps = {
@@ -88,7 +89,7 @@ const LOCK_OPEN_ENTITIES = new Set(["User", "BillingAccount"]);
 const lockCache = new Map<string, { at: number; locked: boolean }>();
 async function paywallLocked(db: Db, actor: any): Promise<boolean> {
   const mode = String(process.env.BILLING_ENFORCE || "");
-  if (!actor?.id || actor.service || actor.id === OWNER_ID) return false;
+  if (!actor?.id || actor.service || actor.id === OWNER_ID || isTesterEmail(actor.email)) return false;
   if (mode === "test") {
     const tests = String(process.env.BILLING_TEST_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
     if (!tests.includes(String(actor.email || "").toLowerCase())) return false;

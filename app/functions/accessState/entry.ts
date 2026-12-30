@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { resolveAccessDecision } from '../../shared/access/gate.ts';
 import { billingFor, enforcing } from '../../shared/billing/state.ts';
 import { isOwnerId } from '../../shared/access/owner.ts';
+import { isTesterEmail } from '../../shared/access/testers.ts';
 
 // The single access decision the app gate uses. The gate itself is one shared
 // function (shared/access/gate.ts) so the answer an IB's Accept produces and the
@@ -17,7 +18,7 @@ export default async function(req) {
     // owners pay like everyone else (one person can still be excused with billing-set.mts <email> exempt).
     // When billing is off this is a no-op.
     if (answer?.allowed && enforcing(user)) {
-      answer.billing = await billingFor(base44.asServiceRole, user, { exempt: isOwnerId(user.id) }).catch(() => null);
+      answer.billing = await billingFor(base44.asServiceRole, user, { exempt: isOwnerId(user.id) || isTesterEmail(user.email) }).catch(() => null);
     }
     return Response.json(answer);
   } catch {
