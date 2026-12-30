@@ -383,8 +383,8 @@
 [data-design="bank"][data-s2] .studio-root .st-rail {
   align-self:flex-start; margin:14px 0 0 10px; flex:0 0 44px; width:44px;
   max-height:calc(100% - 90px); padding:8px 0; gap:2px;
-  background:rgba(20,20,22,.92); border:1px solid #2a2a30; border-radius:999px;
-  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  background:#141416; border:1px solid #2a2a30; border-radius:999px;
+  -webkit-backdrop-filter:none; backdrop-filter:none;
 }
 [data-design="bank"][data-s2] .studio-root .st-rail-btn { width:34px; height:34px; border-radius:999px; color:#9a9aa4; }
 [data-design="bank"][data-s2] .studio-root .st-rail-btn:hover { background:#1c1c20; color:#f2f2f5; }
@@ -400,3 +400,7 @@
 [data-design="bank"][data-s2] .studio-root .st-btn { border-radius:999px; }
 [data-design="bank"][data-s2] .studio-root .st-tab { border-radius:999px; margin:6px 2px; height:30px; }
 [data-design="bank"][data-s2] .studio-root .st-tab[aria-selected="true"], [data-design="bank"][data-s2] .studio-root .st-tab[data-on="true"] { background:#f2f2f5; color:#0b0b0d; box-shadow:none; }
+/* phone: tool menu sits above the tab bar, never under it */
+@media (max-width:767px) {
+  [data-design="bank"][data-s2] .studio-root .st-flyout { top:auto !important; bottom:96px !important; max-height:calc(100dvh - 190px) !important; z-index:70 !important; border-radius:24px !important; }
+}
