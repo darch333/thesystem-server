@@ -49,6 +49,9 @@
          on this device. Remove this block to remove the look completely. */
       (function () {
         var OWNER = '6a74f2003f7b0b8c2e11b5c6';
+        // Testers who also get the System 2 look (by sign-in email). Remove a line to take it away.
+        var TESTERS = ['bobbygazal21@gmail.com'];
+        function mine(u) { return !!u && (u.id === OWNER || TESTERS.indexOf(String(u.email || '').toLowerCase()) >= 0); }
         try {
           var q = new URLSearchParams(location.search).get('look');
           if (q === 'charcoal' || q === 'violet' || q === 'off') localStorage.setItem('system2:look', q);
@@ -100,7 +103,7 @@
           if (!/\/entities\/User\/me(\?|$)/.test(url)) return;
           try {
             var u = JSON.parse(text);
-            if (u && u.id === OWNER) on(); else document.documentElement.removeAttribute('data-s2');
+            if (mine(u)) on(); else document.documentElement.removeAttribute('data-s2');
           } catch (e) {}
         }
         try {
@@ -120,7 +123,7 @@
             p.then(function (r) {
               try {
                 r.clone().json().then(function (u) {
-                  if (u && u.id === OWNER) on(); else document.documentElement.removeAttribute('data-s2');
+                  if (mine(u)) on(); else document.documentElement.removeAttribute('data-s2');
                 }).catch(function () {});
               } catch (e) {}
             }).catch(function () {});
