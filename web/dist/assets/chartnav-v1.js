@@ -32,7 +32,7 @@
     menu = document.createElement('div');
     menu.className = 'cn-menu';
     menu.setAttribute('role', 'menu');
-    tabs.forEach(function (t) {
+    tabs.filter(function (t) { return (t.textContent || '').trim().toLowerCase() !== 'scanners'; }).forEach(function (t) {
       var on = t === cur;
       var it = document.createElement('button');
       it.type = 'button';
