@@ -17,6 +17,7 @@
          the home indicator are painted the same colour as the frame. -->
     <meta name="theme-color" content="#15181d" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <link rel="stylesheet" href="/assets/fit-v1.css?v=1" />
     <link rel="manifest" href="/manifest.json?v=4" />
     <title>The System | Trading Ecosystem</title>
     <!-- What a shared link shows: the app's own logo, never a made-up picture. -->
@@ -132,7 +133,7 @@
         };
       })();
     </script>
-    <script type="module" crossorigin src="/assets/index-Dmlj-0XNxzyxwvutsrqpoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxb.js"></script>
+    <script type="module" crossorigin src="/assets/index-Dmlj-0XNxzyxwvutsrqpoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxc.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-D9IUxjacxprzyxwvutsrqpoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.css">
     <script type="module">
 if (window.self === window.top) {
@@ -234,34 +235,40 @@ if (window.self === window.top) {
         } catch (e) {}
       })();
     </script>
-  <style id="dock-fix">.mem-tab-panel,.astro-launch{translate:0 var(--dock-shift,0px)}</style>
+  <style id="dock-fix">.mem-tab-panel,.bk-dock,.astro-launch,button[class*="fixed"][class*="rounded-full"][class*="right-4"]{translate:0 var(--dock-shift,0px)}</style>
 <script id="dock-fix-js">
 /* iPhone: after the keyboard closes, Safari can leave fixed things (bottom bar, Astro button) floating up the screen.
    When no text field is focused and the bar is not at the bottom, nudge it back down; undo as soon as it is right. */
 (function(){
-  var vv=window.visualViewport,de=document.documentElement,shift=0,timer=0;
+  var vv=window.visualViewport,de=document.documentElement,shift=0,timer=0,base=null;
   function typing(){var a=document.activeElement;return !!a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)}
+  function reset(){shift=0;base=null;de.style.setProperty('--dock-shift','0px')}
   function check(){
     try{
-      var bar=document.querySelector('.mem-tab-panel');
+      var bar=document.querySelector('.mem-tab-panel')||document.querySelector('.bk-dock');
       if(!bar||typing()){if(shift){shift=0;de.style.setProperty('--dock-shift','0px')}return}
       var r=bar.getBoundingClientRect();
       if(!r.height){return}
       var vh=vv?vv.height+vv.offsetTop:window.innerHeight;
       var gap=vh-r.bottom;
-      if(gap>40||(shift&&Math.abs(gap)>14)){
-        shift=Math.max(0,Math.min(900,shift+Math.round(gap-8)));
+      /* the bar's own resting distance from the bottom (it differs by design and by iPhone model) is learned once while
+         it is in place; after that only movement away from it counts as drift, so the home-indicator gap is never lost */
+      if(!shift&&base===null){base=Math.max(0,Math.min(140,gap));return}
+      var drift=gap-(base||0);
+      if(drift>24||(shift&&Math.abs(drift)>10)){
+        shift=Math.max(0,Math.min(900,shift+Math.round(drift)));
         de.style.setProperty('--dock-shift',shift+'px');
       }
     }catch(e){}
   }
   function soon(){clearTimeout(timer);timer=setTimeout(check,120);setTimeout(check,600)}
-  ['focusout','pageshow','orientationchange','touchend','scroll','resize'].forEach(function(n){window.addEventListener(n,soon,{passive:true})});
+  ['focusout','pageshow','touchend','scroll','scrollend','resize'].forEach(function(n){window.addEventListener(n,soon,{passive:true})});
+  window.addEventListener('orientationchange',function(){reset();soon()},{passive:true});
   document.addEventListener('visibilitychange',soon);
   document.addEventListener('fullscreenchange',soon);
   document.addEventListener('webkitendfullscreen',soon,true);
   if(vv){vv.addEventListener('resize',soon);vv.addEventListener('scroll',soon)}
-  setInterval(check,1500);
+  setInterval(check,700);
 })();
 </script>
 </head>

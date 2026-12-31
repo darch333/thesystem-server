@@ -1,0 +1,24 @@
+/* Nothing cut off, nothing overlapping: layout safety rules for the chart studio on every design and screen size.
+   Phones: the tab row (Chart, Scanners, Cross-market, Engine read, News, Signals) gets its own full-width line, smaller,
+   wrapping onto a second line when it must so every tab shows. Every size: long names shorten with an ellipsis instead of pushing
+   things off screen. Remove the link in index.html to remove all of this. */
+.studio-root { max-width: 100vw; overflow-x: hidden; }
+.studio-root .st-topbar { min-width: 0; max-width: 100%; }
+.studio-root .st-symbol { min-width: 0; }
+.studio-root .st-tabstrip, .studio-root .st-xscroll { min-width: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
+.studio-root .st-tabstrip::-webkit-scrollbar, .studio-root .st-xscroll::-webkit-scrollbar { display: none; }
+.studio-root .st-tab { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start; }
+@media (max-width: 767px) {
+  /* second row of the phone top bar: timeframes + icons on one line, the tab row below it on its own full-width line */
+  .studio-root .st-topbar > .st-row:nth-child(2) { flex-wrap: wrap; row-gap: 4px; height: auto; }
+  .studio-root .st-topbar > .st-row:nth-child(2) > .st-xscroll { display: contents; }
+  .studio-root .st-topbar > .st-row:nth-child(2) .st-row-divide { display: none; }
+  .studio-root .st-topbar > .st-row:nth-child(2) > .st-xscroll > :first-child { order: 1; min-width: 0; }
+  .studio-root .st-topbar > .st-row:nth-child(2) > .st-row-icons { order: 2; margin-left: auto; }
+  .studio-root .st-topbar > .st-row:nth-child(2) > .st-xscroll > [role="tablist"] { order: 3; flex: 0 0 100%; width: 100%; height: auto; flex-wrap: wrap; gap: 4px; overflow: visible; }
+  .studio-root .st-tab { padding: 0 11px; font-size: 12.5px; min-height: 30px; height: 30px; margin: 0; }
+  .studio-root .st-tab svg { display: none; }
+}
+@media (max-width: 380px) { .studio-root .st-tab { padding: 0 9px; font-size: 12px; } }
+/* iPad and small laptops: the tab strip scrolls inside its own line instead of spilling out */
+@media (min-width: 768px) and (max-width: 1279px) { .studio-root .st-tabstrip { flex: 1 1 100%; } }
