@@ -39,6 +39,7 @@ export default async function (req: Request) {
       if (s && !signalVisible(s, access, user.id)) continue;
       const chatter = Array.isArray(m.kinds) && m.kinds.length === 1 && m.kinds[0] === 'chatter';
       if (!s && chatter && !signalChats.has(String(m.chat_id))) continue;
+      if (deskInfo(dn, s?.origin_chat_id || m.chat_id, s ? s.origin_thread_id : m.thread_id).hidden) continue;
       out.push({
         id: m.id,
         at: m.posted_at || m.created_date,
@@ -59,6 +60,7 @@ export default async function (req: Request) {
     for (const s of recentSignals) {
       if (!s.origin_chat_id || !signalVisible(s, access, user.id)) continue;
       const d = deskInfo(dn, s.origin_chat_id, s.origin_thread_id);
+      if (d.hidden) continue;
       if (!deskMap.has(d.key)) deskMap.set(d.key, { key: d.key, name: d.name, logo: d.logo });
     }
     return Response.json({ ok: true, messages: out, desks: [...deskMap.values()] });
