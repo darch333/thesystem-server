@@ -44,7 +44,7 @@
       '#cd-dock.col .cv{transform:rotate(180deg)}' +
       '#cd-dock .bd{max-height:132px;overflow:auto;border-top:1px solid rgba(255,255,255,.07);-webkit-overflow-scrolling:touch}' +
       '#cd-dock.col .bd{display:none}' +
-      '#cd-dock .r{display:grid;grid-template-columns:78px 52px 1.1fr 1.5fr 104px auto;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.05)}' +
+      '#cd-dock .r{display:grid;grid-template-columns:78px 52px 1fr 1fr 1.6fr 104px auto;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.05)}' +
       '#cd-dock .r:last-child{border-bottom:0}' +
       '#cd-dock .sy{font-weight:700;font-size:13.5px}' +
       '#cd-dock .sy small{display:block;font-weight:500;font-size:10.5px;color:#9a9aa4;margin-top:2px}' +
@@ -63,6 +63,8 @@
       '#cd-dock .ac button.arm{background:#f2f2f5;color:#0b0b0d;border-color:#f2f2f5}#cd-dock .ac button:disabled{opacity:.5}' +
       '#cd-dock .em{padding:14px 16px;color:#9a9aa4;font-size:13px}' +
       '#cd-dock .nt{padding:8px 16px;font-size:12px;color:#d6d6dc;background:rgba(139,92,246,.12)}' +
+      '@media(max-width:1100px) and (min-width:768px){#cd-dock .r{grid-template-columns:72px 48px 1fr 1.7fr 100px auto;gap:12px}#cd-dock .r .cu{display:none}}' +
+      '#cd-dock .bl{white-space:nowrap;gap:8px}' +
       '@media(max-width:767px){#cd-dock .r{grid-template-columns:1fr auto;gap:8px 10px;padding:12px 14px}#cd-dock .r .sd{display:none}#cd-dock .r .px.e{display:none}#cd-dock .r .mid{grid-column:1/3}#cd-dock .r .ac{grid-column:1/3;justify-content:stretch}#cd-dock .r .ac button{flex:1;min-height:40px}#cd-dock{position:relative;overflow:visible}#cd-dock .bd{position:absolute;left:0;right:0;bottom:calc(100% + 6px);max-height:52vh;background:#141416;border:1px solid rgba(255,255,255,.12);border-radius:20px;box-shadow:0 -12px 40px rgba(0,0,0,.6);z-index:9}}';
     document.head.appendChild(s);
   }
@@ -119,6 +121,7 @@
       html += '<div class="r"><div class="sy">' + esc(v.sym) + '<small>' + esc(String(v.p.volume || '')) + ' lots</small></div>' +
         '<div class="sd ' + (v.sell ? 's' : 'b') + '">' + (v.sell ? 'SELL' : 'BUY') + '</div>' +
         '<div class="px e">' + fmt(v.o, v.o) + '<span>Entry</span></div>' +
+        '<div class="px e cu">' + fmt(v.c, v.o) + '<span>Current</span></div>' +
         '<div class="mid">' + bar(v) + '</div>' +
         '<div class="pn"><b class="' + tone + '">' + money(v.profit) + '</b>' + (v.pips != null ? '<span class="' + tone + '">' + (v.pips >= 0 ? '+' : '−') + Math.abs(v.pips).toFixed(1) + ' pips</span>' : '') + '</div>' +
         actions(v) + '</div>';

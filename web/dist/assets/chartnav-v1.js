@@ -8,6 +8,14 @@
   var ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>';
   var CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 
+  var NAMES = { EUR: 'Euro', USD: 'US Dollar', GBP: 'Pound', JPY: 'Yen', AUD: 'Australian Dollar', NZD: 'New Zealand Dollar', CAD: 'Canadian Dollar', CHF: 'Swiss Franc', XAU: 'Gold', XAG: 'Silver' };
+  function nameFor(sym) {
+    sym = String(sym || '').toUpperCase().replace(/[^A-Z]/g, '');
+    if (/^(XAU|XAG)USD/.test(sym)) return NAMES[sym.slice(0, 3)] + ' / US Dollar';
+    if (sym.length === 6 && NAMES[sym.slice(0, 3)] && NAMES[sym.slice(3)]) return NAMES[sym.slice(0, 3)] + ' / ' + NAMES[sym.slice(3)];
+    var m = { US30: 'Dow Jones', US100: 'Nasdaq 100', NAS100: 'Nasdaq 100', SPX500: 'S&P 500', US500: 'S&P 500', GER40: 'DAX 40', UK100: 'FTSE 100', USOIL: 'Crude Oil', UKOIL: 'Brent Oil', BTCUSD: 'Bitcoin / US Dollar', ETHUSD: 'Ethereum / US Dollar' };
+    return m[sym] || '';
+  }
   function isS2() {
     var d = document.documentElement;
     return d.getAttribute('data-design') === 'bank' && d.hasAttribute('data-s2');
@@ -74,6 +82,8 @@
         return;
       }
       var topbar = list.closest('.st-topbar');
+      var symEl = topbar && topbar.querySelector('.st-symbol');
+      if (symEl) { var first = symEl.firstElementChild, nm = first ? nameFor(first.textContent) : ''; if (nm) { if (symEl.getAttribute('data-name') !== nm) symEl.setAttribute('data-name', nm); } else if (symEl.hasAttribute('data-name')) symEl.removeAttribute('data-name'); }
       if (!topbar) return;
       var row = topbar.querySelector(':scope > .st-row');
       var strip = list.closest('.st-tabstrip');
