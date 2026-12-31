@@ -24,6 +24,7 @@ export function deskInfo(n: DeskNames, chat: any, thread: any) {
   const tid = thread != null && thread !== '' ? String(thread) : '';
   const base = n.channels.get(cid) || String(n.seen[cid]?.title || '').trim() || 'Channel';
   const topic = tid ? String(n.topics[`${cid}:${tid}`] || '').trim() : '';
-  const name = String(n.overrides[cid + (tid ? `:${tid}` : '')] || '').trim() || topic && topic.toLowerCase() !== base.toLowerCase() ? `${base} · ${topic}` : base;
+  const own = String(n.overrides[cid + (tid ? `:${tid}` : '')] || '').trim();
+  const name = own || (topic && topic.toLowerCase() !== base.toLowerCase() ? `${base} · ${topic}` : base);
   return { key: cid + (tid ? `:${tid}` : ''), name, base, logo: 'c' + cid.replace(/[^0-9]/g, '') };
 }
