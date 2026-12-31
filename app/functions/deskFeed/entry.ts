@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { signalVisible, groupAccess } from '../../shared/signals/access.ts';
+import { loadDeskNames, deskInfo } from '../../shared/desk/names.ts';
 
 // The interactive desk's feed: the channel messages of the last two days, each with what it asks for and the
 // signal it belongs to. Read only. Messages that were themselves signals are left out (the board shows those).
@@ -30,10 +31,7 @@ export default async function (req: Request) {
       .filter((s: any) => Date.now() - Date.parse(s.created_date || '') < 30 * DAY);
     const signalChats = new Set(recentSignals.map((s: any) => String(s.origin_chat_id || '')).filter(Boolean));
 
-    const names = new Map<string, string>(
-      rowsOf(await svc.entities.SignalChannel.filter({}, { limit: 50 }).catch(() => null)).map((c: any) => [String(c.chat_id || ''), String(c.name || '').trim()] as [string, string]),
-    );
-    const traderOf = (chat: any) => names.get(String(chat || '')) || 'Desk';
+    const dn = await loadDeskNames(svc);
     const out: any[] = [];
     for (const m of msgs) {
       const s = m.signal_id ? sigs.get(String(m.signal_id)) : null;
@@ -51,12 +49,19 @@ export default async function (req: Request) {
         pips: m.pips ?? null,
         conditional: !!m.conditional,
         link: m.link || '',
-        trader: traderOf(s ? s.origin_chat_id || m.chat_id : m.chat_id),
+        ...(() => { const d = deskInfo(dn, s?.origin_chat_id || m.chat_id, s ? s.origin_thread_id : m.thread_id); return { desk: d.key, trader: d.name, logo: d.logo }; })(),
         signal: s ? { id: s.id, pair: s.pair, symbol: s.broker_symbol || s.pair, direction: String(s.direction || '').toLowerCase(), status: s.status } : null,
       });
       if (out.length >= 60) break;
     }
-    return Response.json({ ok: true, messages: out });
+    // every channel / topic a signal has come from lately, so each has a desk even before an update is posted
+    const deskMap = new Map<string, any>();
+    for (const s of recentSignals) {
+      if (!s.origin_chat_id || !signalVisible(s, access, user.id)) continue;
+      const d = deskInfo(dn, s.origin_chat_id, s.origin_thread_id);
+      if (!deskMap.has(d.key)) deskMap.set(d.key, { key: d.key, name: d.name, logo: d.logo });
+    }
+    return Response.json({ ok: true, messages: out, desks: [...deskMap.values()] });
   } catch (e: any) {
     return Response.json({ error: e?.message || 'Desk feed failed' }, { status: 500 });
   }

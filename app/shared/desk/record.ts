@@ -68,9 +68,10 @@ export async function recordDeskMessage(
   if (!post.isSignal && signal) {
     try {
       const { notifyDeskUpdate } = await import('../push/events.ts');
-      const ch = rowsOf(await svc.entities.SignalChannel.filter({ chat_id: String(signal.origin_chat_id || post.chatId) }, { limit: 1 }).catch(() => null))[0];
+      const { loadDeskNames, deskInfo } = await import('./names.ts');
+      const d = deskInfo(await loadDeskNames(svc), signal.origin_chat_id || post.chatId, signal.origin_thread_id);
       alerted = await notifyDeskUpdate(svc, {
-        trader: String(ch?.name || '').trim(),
+        trader: d.name,
         signalId: String(signal.id),
         messageKey: key,
         instrument: signal.broker_symbol || signal.pair,

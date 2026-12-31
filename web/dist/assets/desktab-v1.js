@@ -6,7 +6,7 @@
    Remove the script tag in index.html to remove it. */
 (function () {
   var APP = '6a74f2003f7b0b8c2e11b5c5', SEEN = 'sys:desktab:seen';
-  var pick = (function () { try { return localStorage.getItem('sys:desktab:pick') || ''; } catch (e) { return ''; } })(), msgs = [], poss = [], posOk = false, on = false, hidden = false, signedIn = false, alerts = null, busy = {}, armed = '', expanded = {}, loaded = false, errorText = '';
+  var pick = (function () { try { return localStorage.getItem('sys:desktab:pick') || ''; } catch (e) { return ''; } })(), msgs = [], deskList = [], poss = [], posOk = false, on = false, hidden = false, signedIn = false, alerts = null, busy = {}, armed = '', expanded = {}, loaded = false, errorText = '';
   var feedTimer = null, posTimer = null; window.__dk = function () { return { signedIn: signedIn, hidden: hidden, row: !!rowEl() }; };
 
   function tok() { try { return localStorage.getItem('base44_access_token') || localStorage.getItem('token') || ''; } catch (e) { return ''; } }
@@ -117,15 +117,19 @@
 
   var HUES = ['#8b5cf6', '#0ea5e9', '#f59e0b', '#10b981', '#ec4899', '#ef4444'];
   function slug(n) { return String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
-  function badge(name, sm) {
+  function badge(name, sm, logo) {
     var k = slug(name), h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 997;
     var ini = esc(String(name || '?').replace(/[^A-Za-z0-9 ]/g, '').trim().slice(0, 2).toUpperCase());
-    return '<span class="lg' + (sm ? ' sm' : '') + '" style="background:' + HUES[h % HUES.length] + '"><img src="/assets/traders/' + esc(k) + '.png" alt="" onerror="this.remove()">' + ini + '</span>';
+    var a = logo ? '/assets/traders/' + esc(logo) + '.jpg' : '/assets/traders/' + esc(k) + '.png';
+    var b = '/assets/traders/' + esc(k) + '.png';
+    return '<span class="lg' + (sm ? ' sm' : '') + '" style="background:' + HUES[h % HUES.length] + '"><img src="' + a + '" alt="" onerror="if(!this.dataset.t){this.dataset.t=1;this.src=\'' + b + '\'}else{this.remove()}">' + ini + '</span>';
   }
   function desks() {
     var map = {}, order = [];
-    msgs.forEach(function (m) { var t = m.trader || 'Desk'; if (!map[t]) { map[t] = 0; order.push(t); } if (m.signal) map[t]++; });
-    return order.map(function (t) { return { name: t, n: map[t] }; });
+    function add(key, name, logo) { if (!map[key]) { map[key] = { key: key, name: name, logo: logo, n: 0 }; order.push(key); } }
+    msgs.forEach(function (m) { var k = m.desk || m.trader || 'Desk'; add(k, m.trader || 'Channel', m.logo); if (m.signal) map[k].n++; });
+    deskList.forEach(function (d) { add(d.key, d.name, d.logo); });
+    return order.map(function (k) { return map[k]; });
   }
   function bar(p) {
     var open = Number(p.open_price), cur = Number(p.current_price), sl = Number(p.sl), tp = Number(p.tp);
@@ -139,7 +143,7 @@
   function groups() {
     var map = {}, order = [];
     msgs.forEach(function (m) {
-      if (!m.signal || (m.trader || 'Desk') !== cur()) return;
+      if (!m.signal || (m.desk || m.trader || 'Desk') !== cur()) return;
       var id = m.signal.id;
       if (!map[id]) { map[id] = { sig: m.signal, list: [] }; order.push(id); }
       map[id].list.push(m);
@@ -153,7 +157,7 @@
     g.list.slice(0, 3).forEach(function (m) { (m.kinds || []).forEach(function (k) { s[k] = m; }); });
     return s;
   }
-  function cur() { var d = desks(); if (!d.length) return ''; return d.filter(function (x) { return x.name === pick; }).length ? pick : d[0].name; }
+  function cur() { var d = desks(); if (!d.length) return ''; return d.filter(function (x) { return x.key === pick; }).length ? pick : d[0].key; }
   function eventHTML(m) {
     var ks = m.kinds || [], cls = '', chips = '';
     if (ks.indexOf('sl_hit') >= 0) { cls = 'k-sl'; chips += '<span class="chip r">Stop hit</span>'; }
@@ -188,13 +192,13 @@
   }
 
   function panel() {
-    var ds = desks(), name = cur(), hs = groups(), loose = msgs.filter(function (m) { return !m.signal && (m.trader || 'Desk') === name; }).slice(0, 6);
+    var ds = desks(), key = cur(), dcur = ds.filter(function (d) { return d.key === key; })[0] || {}, name = key, hs = groups(), loose = msgs.filter(function (m) { return !m.signal && (m.trader || 'Desk') === name; }).slice(0, 6);
     var al = alerts === null ? '' :
       '<div class="al"><span><b>Alert me on trader updates</b>A push each time a trader says partials, break even, move stop or close on a trade you are in.</span><button type="button" class="sw" role="switch" aria-label="Alert me on trader updates" aria-checked="' + (alerts ? 'true' : 'false') + '" data-al></button></div>';
-    var tabs = ds.length > 1 ? '<div class="tabs">' + ds.map(function (d) { return '<button type="button" class="tb' + (d.name === name ? ' on' : '') + '" data-d="' + esc(d.name) + '">' + badge(d.name, true) + esc(d.name) + (d.n ? '<em>' + d.n + '</em>' : '') + '</button>'; }).join('') + '</div>' : '';
-    var head = name ? '<div class="dh">' + badge(name) + '<div><b>' + esc(name) + ' desk</b><span>' + (hs.length ? hs.length + ' trade' + (hs.length > 1 ? 's' : '') + ' with updates' : 'Waiting for the trader') + '</span></div></div>' : '';
+    var tabs = ds.length > 1 ? '<div class="tabs">' + ds.map(function (d) { return '<button type="button" class="tb' + (d.key === key ? ' on' : '') + '" data-d="' + esc(d.key) + '">' + badge(d.name, true, d.logo) + esc(d.name) + (d.n ? '<em>' + d.n + '</em>' : '') + '</button>'; }).join('') + '</div>' : '';
+    var head = key ? '<div class="dh">' + badge(dcur.name, false, dcur.logo) + '<div><b>' + esc(dcur.name) + '</b><span>' + (hs.length ? hs.length + ' trade' + (hs.length > 1 ? 's' : '') + ' with updates' : 'Waiting for the trader') + '</span></div></div>' : '';
     var body = hs.length ? '<div class="grid h">' + hs.map(function (g, i) { return card(g, i === 0); }).join('') + '</div>' :
-      '<div class="calm">' + (name ? badge(name) : '') + '<b>' + (loaded ? (name ? 'Waiting for ' + esc(name) : 'No trade updates yet') : 'Loading the desk…') + '</b>' + (loaded ? 'When the trader posts an update on a trade (partials, break even, a new stop, close) it shows up here with one-tap buttons.' : errorText) + '</div>';
+      '<div class="calm">' + (key ? badge(dcur.name, false, dcur.logo) : '') + '<b>' + (loaded ? (key ? 'Waiting for ' + esc(dcur.name) : 'No trade updates yet') : 'Loading the desk…') + '</b>' + (loaded ? 'When the trader posts an update on a trade (partials, break even, a new stop, close) it shows up here with one-tap buttons.' : errorText) + '</div>';
     var chat = loose.length ? '<h4>From the channel</h4>' + loose.map(function (m) { return '<div class="chat"><time>' + esc(when(m.at)) + '</time>' + esc(m.text) + '</div>'; }).join('') : '';
     return al + tabs + head + body + chat;
   }
@@ -290,7 +294,7 @@
     if (!signedIn || hidden || !tok()) return;
     call('deskFeed', {}).then(function (r) {
       if (r.__status === 402 || r.__status === 401) { hidden = true; schedule(); return; }
-      if (Array.isArray(r.messages)) { msgs = r.messages; loaded = true; schedule(); }
+      if (Array.isArray(r.messages)) { msgs = r.messages; deskList = r.desks || []; loaded = true; schedule(); }
       else if (!loaded) { errorText = 'Could not load the desk. Pull to refresh.'; schedule(); }
     }).catch(function () { if (!loaded) { errorText = 'Connection problem.'; schedule(); } });
   }
