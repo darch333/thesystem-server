@@ -6,7 +6,7 @@
    Remove the script tag in index.html to remove it. */
 (function () {
   var APP = '6a74f2003f7b0b8c2e11b5c5', SEEN = 'sys:desktab:seen';
-  var pick = (function () { try { return localStorage.getItem('sys:desktab:pick') || ''; } catch (e) { return ''; } })(), subPick = '', justOff = false, msgs = [], sigs = [], showAll = false, hiddenN = 0, deskList = [], poss = [], posOk = false, on = false, hidden = false, signedIn = false, alerts = null, busy = {}, armed = '', expanded = {}, loaded = false, errorText = '';
+  var pick = (function () { try { return localStorage.getItem('sys:desktab:pick') || ''; } catch (e) { return ''; } })(), subPick = '', justOff = false, msgs = [], sigs = [], showAll = false, hiddenN = 0, subTot = {}, deskList = [], poss = [], posOk = false, on = false, hidden = false, signedIn = false, alerts = null, busy = {}, armed = '', expanded = {}, loaded = false, errorText = '';
   var feedTimer = null, posTimer = null; window.__dk = function () { return { signedIn: signedIn, hidden: hidden, row: !!rowEl() }; };
 
   function tok() { try { return localStorage.getItem('base44_access_token') || localStorage.getItem('token') || ''; } catch (e) { return ''; } }
@@ -178,7 +178,7 @@
       if (live(g)) { seen[k] = 1; return true; }
       return false;
     }).concat(showAll ? [] : out.filter(function (g) { return !live(g); }).filter(function (g) { if (seen[g.sub]) return false; seen[g.sub] = 1; return true; }));
-    hiddenN = out.length - res.length;
+    hiddenN = out.length - res.length; subTot = {}; out.forEach(function (g) { subTot[g.sub] = (subTot[g.sub] || 0) + 1; });
     return res;
   }
   function suggested(g) {
@@ -245,12 +245,12 @@
     var al = alerts === null ? '' :
       '<div class="al"><span><b>Alert me on trader updates</b>A push each time a trader says partials, break even, move stop or close on a trade you are in.</span><button type="button" class="sw" role="switch" aria-label="Alert me on trader updates" aria-checked="' + (alerts ? 'true' : 'false') + '" data-al></button></div>';
     var tabs = ds.length > 1 ? '<div class="tabs">' + ds.map(function (d) { return '<button type="button" class="tb' + (d.key === key ? ' on' : '') + '" data-d="' + esc(d.key) + '">' + badge(d.name, true, d.logo) + esc(d.name) + (d.n ? '<em>' + d.n + '</em>' : '') + '</button>'; }).join('') + '</div>' : '';
-    var head = key ? '<div class="dh">' + badge(dcur.name, false, dcur.logo) + '<div><b>' + esc(dcur.name) + '</b><span>' + (hs.length ? hs.length + ' trade' + (hs.length > 1 ? 's' : '') : 'Waiting for the trader') + '</span></div></div>' : '';
+    var head = key ? '<div class="dh">' + badge(dcur.name, false, dcur.logo) + '<div><b>' + esc(dcur.name) + '</b><span>' + (hs.length ? (hs.length + hiddenN) + ' trade' + ((hs.length + hiddenN) > 1 ? 's' : '') + ' today' : 'Waiting for the trader') + '</span></div></div>' : '';
     var subs = subsOf(), dd = subs.length > 1 ? '<div class="sub"><select data-sub aria-label="Channel topic"><option value="">All topics</option>' + subs.map(function (x) { return '<option value="' + esc(x) + '"' + (x === subPick ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' : '';
     var bodyHtml = '';
     if (hs.length) {
       if (!subPick && subs.length > 1) {
-        subs.forEach(function (sb) { var part = hs.filter(function (g) { return g.sub === sb; }); if (part.length) bodyHtml += '<h4>' + esc(sb) + '</h4><div class="grid h">' + part.map(function (g) { return card(g, g === hs[0]); }).join('') + '</div>'; });
+        subs.forEach(function (sb) { var part = hs.filter(function (g) { return g.sub === sb; }); if (part.length) bodyHtml += '<h4>' + esc(sb) + (subTot[sb] > 1 ? ' · ' + subTot[sb] + ' today' : '') + '</h4><div class="grid h">' + part.map(function (g) { return card(g, g === hs[0]); }).join('') + '</div>'; });
       } else bodyHtml = '<div class="grid h">' + hs.map(function (g, i) { return card(g, i === 0); }).join('') + '</div>';
     }
     var body = hs.length ? bodyHtml :

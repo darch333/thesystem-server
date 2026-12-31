@@ -69,7 +69,10 @@ export default async function (req: Request) {
     const pendingSet = new Set(mineOrders.filter((o: any) => String(o.status) === 'pending_limit').map((o: any) => String(o.signal_id)));
     const sigList: any[] = [];
     for (const sg of recentSignals) {
-      if (Date.now() - Date.parse(sg.created_date || '') > 2 * DAY) continue;
+      // today's signals (Irish day), plus anything older that is still open
+      const dayOf = (t: any) => new Date(Date.parse(t || '')).toLocaleDateString('en-CA', { timeZone: 'Europe/Dublin' });
+      const old = dayOf(sg.created_date) !== dayOf(new Date().toISOString());
+      if (old && (Date.now() - Date.parse(sg.created_date || '') > 2 * DAY || /^(closed|stopped|expired|cancel)/i.test(String(sg.status || '')) || sg.archived)) continue;
       if (!sg.origin_chat_id || !signalVisible(sg, access, user.id)) continue;
       const d = deskInfo(dn, sg.origin_chat_id, sg.origin_thread_id);
       if (d.hidden) continue;
