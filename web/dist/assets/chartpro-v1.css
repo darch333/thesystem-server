@@ -150,3 +150,20 @@ body:has(> .cp-orderbar){padding-bottom:210px}
 .cp-orderbar > div:not(#chart-order-panel) > button > span:nth-child(2){font-size:11px!important;letter-spacing:.14em!important;font-weight:700!important}
 .cp-orderbar > div:not(#chart-order-panel) > button > span:nth-child(3){font-size:18px!important;margin-top:4px!important}
 .cp-orderbar > div:not(#chart-order-panel) > span{align-self:center!important}
+
+/* Compact, draggable, chart-coloured order box */
+.cp-orderbar{width:min(292px,calc(100% - 20px))!important;padding:20px 8px 8px!important;gap:6px!important;background:#0b0e14!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:10px!important;box-shadow:0 12px 32px -10px rgba(0,0,0,.8)!important;touch-action:none;cursor:grab}
+.cp-orderbar.cp-dragging{cursor:grabbing!important;opacity:.95}
+.cp-orderbar::before{content:"";position:absolute;left:50%;top:7px;width:34px;height:4px;margin-left:-17px;border-radius:2px;background:rgba(255,255,255,.28);pointer-events:none}
+body:has(> .cp-orderbar){padding-bottom:0!important}
+.cp-orderbar #chart-order-panel{gap:5px!important}
+.cp-orderbar #chart-order-panel > div > span{display:none!important}
+.cp-orderbar #chart-order-panel input{height:30px!important;border-radius:6px!important;background:#131722!important;border:1px solid rgba(255,255,255,.1)!important;font-size:12.5px!important;cursor:text}
+.cp-orderbar #chart-order-panel > button{height:30px!important;border-radius:6px!important;background:#131722!important;border:1px solid rgba(255,255,255,.14)!important;font-size:11px!important;font-weight:700!important;letter-spacing:.04em!important;cursor:pointer}
+.cp-orderbar > div:not(#chart-order-panel){gap:5px!important}
+.cp-orderbar > div:not(#chart-order-panel) > button{height:44px!important;border-radius:6px!important;padding:0 8px 0 10px!important;cursor:pointer}
+.cp-orderbar > div:not(#chart-order-panel) > button[data-order="sell"]{background:rgba(242,54,69,.16)!important;border:1px solid rgba(242,54,69,.6)!important}
+.cp-orderbar > div:not(#chart-order-panel) > button[data-order="buy"]{background:rgba(8,153,129,.18)!important;border:1px solid rgba(8,153,129,.7)!important}
+.cp-orderbar > div:not(#chart-order-panel) > button > span:nth-child(2){font-size:9px!important}
+.cp-orderbar > div:not(#chart-order-panel) > button > span:nth-child(3){font-size:14px!important;margin-top:2px!important}
+.cp-orderbar > div:not(#chart-order-panel) > span{display:none!important}
