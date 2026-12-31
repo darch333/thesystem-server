@@ -19,9 +19,7 @@
   };
   var TILES = [
     ['Chart', 'Live, one-tap', 'chart', ['dock', 'Scanners']],
-    ['Trader Desk', 'Updates, actions', 'desk', ['desk']],
     ['Signals', "Today's board", 'signals', ['dock', 'Signals']],
-    ['Scanners', 'Spot setups', 'scan', ['dock', 'Scanners']],
     ['Autocopier', 'Signal to position', 'copy', ['more', 'Autocopier']],
     ['Journal', 'Trade by trade', 'journal', ['dock', 'Journal']],
     ['News', 'Before it moves', 'news', ['more', 'News']],
