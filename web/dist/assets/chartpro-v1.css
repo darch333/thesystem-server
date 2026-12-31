@@ -1,0 +1,76 @@
+/* System 2 chart studio: the polished layout. Charcoal surfaces, pill controls, one "View" dropdown instead of the tab row,
+   a bigger rounded chart, and on phones the tool rail floats over the chart so the chart gets the full width.
+   Only applies to System 2 (html[data-s2]). Remove the link in index.html to go back to the earlier look. */
+html[data-design="bank"][data-s2] .studio-root { background: var(--bk-bg, #0b0b0d); font-family: var(--bk-font, "Space Grotesk", system-ui, sans-serif); }
+
+/* ---- the chart sits in a rounded, hairline frame with a small gutter ---- */
+html[data-design="bank"][data-s2] .studio-root > .min-w-0.flex-1 > .relative.min-h-0 {
+  margin: 0 8px 8px 0; border: 1px solid rgba(255,255,255,.09); border-radius: 22px; overflow: hidden;
+  background: #0d0d10; box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 14px 40px rgba(0,0,0,.45);
+}
+html[data-design="bank"][data-s2] .studio-root .st-topbar { border-bottom: 0; background: transparent; padding-block: 8px 6px; }
+
+/* ---- header: symbol + live price in the System 2 type ---- */
+html[data-design="bank"][data-s2] .studio-root .st-symbol { gap: 8px; align-items: baseline; }
+html[data-design="bank"][data-s2] .studio-root .st-symbol span:first-child { font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
+html[data-design="bank"][data-s2] .studio-root .st-price { font-family: var(--bk-mono, "JetBrains Mono", monospace); font-feature-settings: "tnum"; letter-spacing: -.03em; }
+html[data-design="bank"][data-s2] .studio-root .st-btn { border: 1px solid transparent; transition: background .15s, border-color .15s; }
+html[data-design="bank"][data-s2] .studio-root .st-btn:hover { background: #1c1c20; border-color: rgba(255,255,255,.09); }
+/* the timeframe pill */
+html[data-design="bank"][data-s2] .studio-root .st-xscroll > :first-child { background: #141416; border: 1px solid rgba(255,255,255,.09); border-radius: 999px; padding: 3px; }
+html[data-design="bank"][data-s2] .studio-root .st-xscroll > :first-child > button { border-radius: 999px; }
+
+/* ---- the "View" dropdown ---- */
+.cn-btn { display: none; }
+html[data-design="bank"][data-s2] .st-topbar.cn-ready [role="tablist"], html[data-design="bank"][data-s2] .st-topbar.cn-ready > .st-tabstrip { display: none !important; }
+html[data-design="bank"][data-s2] .st-topbar.cn-ready .st-row-divide { display: none !important; }
+html[data-design="bank"][data-s2] .studio-root .cn-btn {
+  display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; height: 34px; padding: 0 12px 0 11px; margin-left: 2px;
+  background: #141416; color: #f2f2f5; border: 1px solid rgba(139,92,246,.5); border-radius: 999px;
+  font: 600 13px/1 var(--bk-font, "Space Grotesk", system-ui, sans-serif); cursor: pointer; white-space: nowrap;
+}
+html[data-design="bank"][data-s2] .studio-root .cn-btn:hover { background: #1c1c20; }
+html[data-design="bank"][data-s2] .studio-root .cn-btn svg { color: #a78bfa; flex: none; }
+html[data-design="bank"][data-s2] .studio-root .cn-btn svg:last-child { color: #9a9aa4; }
+html[data-design="bank"][data-s2] .studio-root .cn-btn[aria-expanded="true"] { background: #1c1c20; border-color: #8b5cf6; }
+.cn-menu {
+  position: fixed; z-index: 2147483000; min-width: 210px; padding: 6px; background: #1c1c20; border: 1px solid rgba(255,255,255,.12);
+  border-radius: 20px; box-shadow: 0 20px 48px rgba(0,0,0,.6); font-family: "Space Grotesk", system-ui, sans-serif;
+}
+.cn-item { width: 100%; height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; background: transparent; border: 0; border-radius: 14px; color: #f2f2f5; font: 500 14.5px/1 "Space Grotesk", system-ui, sans-serif; text-align: left; cursor: pointer; }
+.cn-item:hover { background: rgba(255,255,255,.06); }
+.cn-item.cn-on { background: #f2f2f5; color: #0b0b0d; font-weight: 700; }
+
+/* ---- phone: two slim rows, chart takes everything else ---- */
+@media (max-width: 767px) {
+  html[data-design="bank"][data-s2] .studio-root .st-topbar { padding: 6px 8px 4px; row-gap: 4px; }
+  html[data-design="bank"][data-s2] .studio-root .st-topbar > .st-row { height: auto; min-height: 0; gap: 6px; flex-wrap: nowrap; }
+  html[data-design="bank"][data-s2] .studio-root .st-topbar > .st-row:first-child { padding: 0; }
+  html[data-design="bank"][data-s2] .studio-root .st-topbar > .st-row:first-child .st-symbol { flex: 1 1 auto; min-width: 0; margin-left: 2px; }
+  html[data-design="bank"][data-s2] .studio-root .st-topbar > .st-row:first-child > button.gap-1 > span { display: none; }
+  html[data-design="bank"][data-s2] .studio-root .st-topbar > .st-row:first-child > button.gap-1 { min-width: 34px; padding-inline: 8px; }
+  html[data-design="bank"][data-s2] .studio-root .st-topbar > .st-row:nth-child(2) { padding: 0; flex-wrap: nowrap !important; }
+  html[data-design="bank"][data-s2] .studio-root .st-topbar > .st-row:nth-child(2) > .st-xscroll { display: block; flex: 0 1 auto; min-width: 0; overflow: visible; }
+  html[data-design="bank"][data-s2] .studio-root .st-topbar > .st-row:nth-child(2) > .st-xscroll > :first-child { order: 0; }
+  html[data-design="bank"][data-s2] .studio-root .st-topbar > .st-row:nth-child(2) > .st-row-icons { margin-left: auto; flex: 0 0 auto; gap: 0; }
+  html[data-design="bank"][data-s2] .studio-root .st-xscroll > :first-child > button { padding: 0 7px; font-size: 12.5px; }
+  html[data-design="bank"][data-s2] .studio-root .st-topbar .st-btn { min-width: 32px !important; min-height: 32px !important; padding-inline: 5px; }
+  /* chart: full width, the tool rail floats over it */
+  html[data-design="bank"][data-s2] .studio-root > .min-w-0.flex-1 > .relative.min-h-0 { margin: 0 6px 6px 6px; border-radius: 20px; }
+  html[data-design="bank"][data-s2] .studio-root .st-rail {
+    position: absolute !important; left: 14px; top: 104px; z-index: 6; margin: 0 !important; flex: none !important; width: 38px !important;
+    padding: 6px 0 !important; gap: 0 !important; background: rgba(20,20,22,.94) !important; box-shadow: 0 8px 24px rgba(0,0,0,.5);
+  }
+  html[data-design="bank"][data-s2] .studio-root .st-rail-btn { width: 32px !important; height: 32px !important; }
+  html[data-design="bank"][data-s2] .studio-root .st-rail-btn svg { width: 15px; height: 15px; }
+  html[data-design="bank"][data-s2] .studio-root > .min-w-0.flex-1 { margin-left: 0; }
+}
+@media (max-width: 767px) and (max-height: 740px) {
+  html[data-design="bank"][data-s2] .studio-root .st-rail-btn { width: 28px !important; height: 28px !important; }
+  html[data-design="bank"][data-s2] .studio-root .st-rail { top: 96px; }
+}
+/* iPad and small laptops: single comfortable bar, chart framed */
+@media (min-width: 768px) and (max-width: 1279px) {
+  html[data-design="bank"][data-s2] .studio-root .st-topbar > .st-row { flex-wrap: nowrap; }
+  html[data-design="bank"][data-s2] .studio-root > .min-w-0.flex-1 > .relative.min-h-0 { margin: 0 8px 8px 0; }
+}
