@@ -167,3 +167,18 @@ body:has(> .cp-orderbar){padding-bottom:0!important}
 .cp-orderbar > div:not(#chart-order-panel) > button > span:nth-child(2){font-size:9px!important}
 .cp-orderbar > div:not(#chart-order-panel) > button > span:nth-child(3){font-size:14px!important;margin-top:2px!important}
 .cp-orderbar > div:not(#chart-order-panel) > span{display:none!important}
+
+/* Flat, chart-native order box */
+.cp-orderbar{width:min(236px,calc(100% - 20px))!important;padding:22px 6px 6px!important;gap:5px!important;background:#131722!important;border:1px solid #2a2e39!important;border-radius:4px!important;box-shadow:0 6px 18px rgba(0,0,0,.55)!important}
+.cp-orderbar::before{content:"ORDER";left:8px!important;top:6px!important;width:auto!important;height:auto!important;margin:0!important;background:none!important;border-radius:0!important;font:600 9px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;color:#787b86}
+.cp-ob-x{position:absolute;top:2px;right:3px;width:24px;height:20px;display:grid;place-items:center;background:none;border:0;color:#787b86;font-size:16px;line-height:1;cursor:pointer;padding:0}
+.cp-ob-x:hover{color:#d1d4dc}
+.cp-orderbar #chart-order-panel input{height:26px!important;border-radius:3px!important;background:#1e222d!important;border:1px solid #2a2e39!important;font-size:12px!important;font-weight:500!important}
+.cp-orderbar #chart-order-panel > button{height:26px!important;border-radius:3px!important;background:#1e222d!important;border:1px solid #2a2e39!important;color:#b2b5be!important;font-size:10.5px!important;font-weight:600!important;letter-spacing:.06em!important;text-transform:uppercase}
+.cp-orderbar #chart-order-panel > button:hover{border-color:#434651!important;color:#d1d4dc!important}
+.cp-orderbar > div:not(#chart-order-panel) > button{height:38px!important;border-radius:3px!important;padding:0 8px!important;align-items:center!important}
+.cp-orderbar > div:not(#chart-order-panel) > button[data-order="sell"]{background:#f23645!important;border:0!important}
+.cp-orderbar > div:not(#chart-order-panel) > button[data-order="buy"]{background:#089981!important;border:0!important}
+.cp-orderbar > div:not(#chart-order-panel) > button:hover{filter:brightness(1.1)}
+.cp-orderbar > div:not(#chart-order-panel) > button > span:nth-child(2){color:rgba(255,255,255,.82)!important;font-size:8.5px!important;letter-spacing:.14em!important}
+.cp-orderbar > div:not(#chart-order-panel) > button > span:nth-child(3){color:#fff!important;font-size:13px!important;font-weight:600!important;margin-top:1px!important}
