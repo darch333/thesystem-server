@@ -214,3 +214,7 @@ html:has(.st-frame-full) .bk-dock,html:has(.st-frame-full) .mem-tab-panel{displa
   html[data-design="bank"][data-s2] .studio-root.st-frame-full[style*="--st-gap"]{bottom:calc(-1 * var(--st-gap,0px))!important}
   html[data-design="bank"][data-s2] .studio-root.st-frame-full[data-narrow="true"]{padding-bottom:calc(env(safe-area-inset-bottom) + 6px + var(--st-kb,0px) + (var(--st-gap,0px) * 0.5))!important}
 }
+
+@media (max-width:899px){
+  html[data-design="bank"][data-s2] .cp-orderbar{bottom:calc(env(safe-area-inset-bottom) + 62px - (var(--st-gapg,0px) * 0.5))!important}
+}
