@@ -209,3 +209,8 @@ html:has(.st-frame-full) .bk-dock,html:has(.st-frame-full) .mem-tab-panel{displa
 @media (max-width:899px){
   html[data-design="bank"][data-s2] .studio-root .st-rail{top:calc(env(safe-area-inset-top,0px) + 108px)!important;max-height:calc(100% - env(safe-area-inset-top,0px) - 190px)!important;overflow-y:auto!important}
 }
+
+@media (max-width:899px){
+  html[data-design="bank"][data-s2] .studio-root.st-frame-full[style*="--st-gap"]{bottom:calc(-1 * var(--st-gap,0px))!important}
+  html[data-design="bank"][data-s2] .studio-root.st-frame-full[data-narrow="true"]{padding-bottom:calc(env(safe-area-inset-bottom) + 6px + var(--st-kb,0px) + (var(--st-gap,0px) * 0.5))!important}
+}
