@@ -87,7 +87,7 @@ export function messageFor(kind: string, ev: any) {
   }
   if (kind === 'deskupdate') {
     return {
-      title: `${instrument} ${direction}`,
+      title: `${ev?.trader ? String(ev.trader).slice(0, 24) + ' · ' : ''}${instrument} ${direction}`,
       body: String(ev?.text || 'Your trader posted an update').slice(0, 140),
       url: URLS.deskupdate,
       tag: `deskupdate:${instrument}:${direction}`,
@@ -526,7 +526,7 @@ export async function notifyDeskUpdate(svc: any, ev: any) {
 
     const ledger = await ledgerToday(svc);
     const seen = new Set(ledger.map((r: any) => String(r.run_id || '')));
-    const message = messageFor('deskupdate', { instrument: ev.instrument, direction: ev.direction, text });
+    const message = messageFor('deskupdate', { instrument: ev.instrument, direction: ev.direction, text, trader: ev.trader });
     const rows: any[] = [];
     const targets: any[] = [];
     for (const userId of owners) {

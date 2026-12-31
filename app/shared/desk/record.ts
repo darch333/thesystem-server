@@ -68,7 +68,9 @@ export async function recordDeskMessage(
   if (!post.isSignal && signal) {
     try {
       const { notifyDeskUpdate } = await import('../push/events.ts');
+      const ch = rowsOf(await svc.entities.SignalChannel.filter({ chat_id: String(signal.origin_chat_id || post.chatId) }, { limit: 1 }).catch(() => null))[0];
       alerted = await notifyDeskUpdate(svc, {
+        trader: String(ch?.name || '').trim(),
         signalId: String(signal.id),
         messageKey: key,
         instrument: signal.broker_symbol || signal.pair,

@@ -30,6 +30,10 @@ export default async function (req: Request) {
       .filter((s: any) => Date.now() - Date.parse(s.created_date || '') < 30 * DAY);
     const signalChats = new Set(recentSignals.map((s: any) => String(s.origin_chat_id || '')).filter(Boolean));
 
+    const names = new Map<string, string>(
+      rowsOf(await svc.entities.SignalChannel.filter({}, { limit: 50 }).catch(() => null)).map((c: any) => [String(c.chat_id || ''), String(c.name || '').trim()] as [string, string]),
+    );
+    const traderOf = (chat: any) => names.get(String(chat || '')) || 'Desk';
     const out: any[] = [];
     for (const m of msgs) {
       const s = m.signal_id ? sigs.get(String(m.signal_id)) : null;
@@ -47,6 +51,7 @@ export default async function (req: Request) {
         pips: m.pips ?? null,
         conditional: !!m.conditional,
         link: m.link || '',
+        trader: traderOf(s ? s.origin_chat_id || m.chat_id : m.chat_id),
         signal: s ? { id: s.id, pair: s.pair, symbol: s.broker_symbol || s.pair, direction: String(s.direction || '').toLowerCase(), status: s.status } : null,
       });
       if (out.length >= 60) break;
