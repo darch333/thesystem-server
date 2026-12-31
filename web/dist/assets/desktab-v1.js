@@ -105,7 +105,8 @@
     '#dk-tab .ev:first-child .t{background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35)}' +
     '#dk-tab .calm{padding:46px 18px;text-align:center;border-radius:26px;border:1px dashed rgba(255,255,255,.14);color:#9a9aa4;font-size:14px;line-height:1.5}' +
     '#dk-tab .calm .lg{margin:0 auto 12px;width:56px;height:56px;font-size:22px}#dk-tab .calm b{display:block;color:#f4f4f5;font-size:17px;margin-bottom:4px}' +
-    '@media(min-width:900px){#dk-tab .grid.h{grid-template-columns:1.25fr 1fr;align-items:start}#dk-tab .grid.h .hero{grid-row:span 3}}' +
+    '@media(min-width:900px){#dk-tab .grid.h{grid-template-columns:1fr 1fr;align-items:stretch;grid-auto-rows:auto}#dk-tab .grid.h .hero,#dk-tab .grid.h .tc:only-child{grid-column:1/-1}#dk-tab .grid.h .tc{display:flex;flex-direction:column;height:100%}}' +
+    '#dk-tab .acts button:last-child:nth-child(odd){grid-column:1/-1}#dk-tab .tc .acts{margin-bottom:14px}' +
     '@media(max-width:480px){#dk-tab .acts button{font-size:12.5px}}';
 
   function css() {
@@ -204,7 +205,7 @@
     var more = g.list.length > 3 ? '<button type="button" class="more" data-more="' + esc(s.id) + '">' + (expanded[s.id] ? 'Show less' : 'Show ' + (g.list.length - 3) + ' earlier') + '</button>' : '';
     var heroTop = hero && h.length ? '<div class="big"><div><div class="l">Your profit · live</div><div class="n pl ' + (pl >= 0 ? 'up' : 'dn') + '">' + money(pl) + '</div></div><span class="live2">LIVE</span></div>' + bar(h[0]) : '';
     if (heroTop) you = '';
-    return '<div class="tc' + (h.length ? ' mine' : '') + (hero ? ' hero' : '') + '"><div class="top"><div class="sym"><b>' + esc(s.symbol) + '</b><span class="dir ' + esc(s.direction) + '">' + esc(String(s.direction).toUpperCase()) + '</span></div><span class="st">' + esc(s.status || '') + '</span></div>' + heroTop + you +
+    return '<div class="tc' + (h.length ? ' mine' : '') + (hero ? ' hero' : '') + '"><div class="top"><div class="sym"><b>' + esc(s.symbol) + '</b><span class="dir ' + esc(s.direction) + '">' + esc(String(s.direction).toUpperCase()) + '</span></div><span class="st">' + esc(String(s.status || '').replace(/_/g, ' ')) + '</span></div>' + heroTop + you +
       '<div class="acts">' + btn(g, 'move_be', 'Break even', sg.move_be ? 'Trader asked' : '') + btn(g, 'partials', 'Take partials', sg.partials ? 'Trader asked · half' : 'Closes half') +
       (stopMsg && stopMsg.price ? btn(g, 'move_sl', 'Move stop', 'To ' + stopMsg.price) : '') + btn(g, 'close_all', 'Close trade', sg.close_all ? 'Trader asked' : '', true) + '</div>' +
       (st ? '<div class="res' + (st.bad ? ' bad' : '') + '">' + esc(st.msg) + '</div>' : '') +
