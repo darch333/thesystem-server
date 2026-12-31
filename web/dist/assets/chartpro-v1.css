@@ -182,3 +182,8 @@ body:has(> .cp-orderbar){padding-bottom:0!important}
 .cp-orderbar > div:not(#chart-order-panel) > button:hover{filter:brightness(1.1)}
 .cp-orderbar > div:not(#chart-order-panel) > button > span:nth-child(2){color:rgba(255,255,255,.82)!important;font-size:8.5px!important;letter-spacing:.14em!important}
 .cp-orderbar > div:not(#chart-order-panel) > button > span:nth-child(3){color:#fff!important;font-size:13px!important;font-weight:600!important;margin-top:1px!important}
+
+/* The tab strip is replaced by the View dropdown, but it used to be the flexible gap that pushed Sell/Buy, balance and equity to the right edge */
+@media (min-width: 768px) {
+  html[data-design="bank"][data-s2] .st-topbar.cn-ready > .st-tabstrip { display: block !important; flex: 1 1 0 !important; order: 0 !important; width: auto !important; min-width: 8px !important; height: 0 !important; overflow: hidden !important; visibility: hidden !important; }
+}
