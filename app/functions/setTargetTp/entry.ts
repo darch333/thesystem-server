@@ -37,6 +37,63 @@ export default async function (req) {
       }
     };
 
+    // Fast path when the ticket is known: straight to the broker, no list read
+    // first. A rejected or dead session falls back to the slower route below.
+    const knownTicket = body?.ticket != null && String(body.ticket).length > 0 ? String(body.ticket) : null;
+    const patchTp = async (sid, tk) => {
+      const id = crypto.randomUUID();
+      const r = await fetch(`${FX_BASE}/sessions/${encodeURIComponent(sid)}/positions/${encodeURIComponent(String(tk))}`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${process.env.FXRELAYER_API_KEY}`,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'Idempotency-Key': id
+        },
+        body: JSON.stringify({ tp: newTp, intent_id: id }),
+        signal: AbortSignal.timeout(15000)
+      });
+      return { res: r, data: await r.json().catch(() => null), intentId: id };
+    };
+    if (knownTicket) {
+      let sent = await patchTp(sessionId, knownTicket);
+      if ((sent.res.status === 404 || sent.res.status === 401) && resolved.request) {
+        const reEnsured = await ensureFxSession(base44, resolved.request, resolved.entity, { forceProbe: true });
+        if (reEnsured.ok) {
+          sessionId = reEnsured.sessionId;
+          sent = await patchTp(sessionId, knownTicket);
+        }
+      }
+      if (!sent.res.ok) {
+        return Response.json(
+          { error: sent.data?.error?.message || `FXRelayer rejected the target change (${sent.res.status})`, intent_id: sent.intentId },
+          { status: 502 }
+        );
+      }
+      const echoed = num(sent.data?.data?.tp ?? sent.data?.tp ?? sent.data?.position?.tp ?? sent.data?.data?.position?.tp);
+      if (samePrice(echoed, newTp)) {
+        return Response.json({ confirmed: true, ticket: knownTicket, target_price: newTp, broker_tp: echoed, error: null });
+      }
+      let brokerTp = null;
+      for (let i = 0; i < 8; i++) {
+        await new Promise((r) => setTimeout(r, i === 0 ? 100 : 250));
+        const after = await loadPositions(sessionId).catch(() => ({ list: null }));
+        const again = Array.isArray(after.list)
+          ? after.list.find((p) => String(ticketOf(p)) === knownTicket)
+          : null;
+        const tp = again ? num(again.tp) : null;
+        if (tp != null) brokerTp = tp;
+        if (samePrice(brokerTp, newTp)) break;
+      }
+      return Response.json({
+        confirmed: samePrice(brokerTp, newTp),
+        ticket: knownTicket,
+        target_price: newTp,
+        broker_tp: brokerTp,
+        error: samePrice(brokerTp, newTp) ? null : 'The broker did not confirm the new target yet'
+      });
+    }
+
     let read = await loadPositions(sessionId);
     if (read.dead && resolved.request) {
       // The stored session expired mid-window — force a re-ensure and retry.

@@ -39,45 +39,46 @@ export default async function (req) {
       }
     };
 
-    let read = await loadPositions(sessionId);
-    if (read.dead && resolved.request) {
+    // Fast path: the ticket names the position, so the change goes straight to
+    // the broker with no list read first (that read alone could take seconds).
+    // Only a rejected or dead session falls back to the slower, safer route.
+    const ticket = String(body.ticket);
+    const sendPatch = async (sid) => {
+      const id = crypto.randomUUID();
+      const r = await fetch(`${FX_BASE}/sessions/${encodeURIComponent(sid)}/positions/${encodeURIComponent(ticket)}`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${process.env.FXRELAYER_API_KEY}`,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'Idempotency-Key': id
+        },
+        body: JSON.stringify({ sl: newSl, intent_id: id }),
+        signal: AbortSignal.timeout(15000)
+      });
+      return { res: r, data: await r.json().catch(() => null), intentId: id };
+    };
+    let sent = await sendPatch(sessionId);
+    if ((sent.res.status === 404 || sent.res.status === 401) && resolved.request) {
       const reEnsured = await ensureFxSession(base44, resolved.request, resolved.entity, { forceProbe: true });
       if (reEnsured.ok) {
         sessionId = reEnsured.sessionId;
-        read = await loadPositions(sessionId);
+        sent = await sendPatch(sessionId);
       }
     }
-    if (!Array.isArray(read.list)) {
-      return Response.json(
-        { error: read.dead ? 'Your FXRelayer session has expired and could not be reopened' : 'FXRelayer returned no positions list' },
-        { status: 502 }
-      );
-    }
-
-    const target = read.list.find((p) => String(ticketOf(p)) === String(body.ticket));
-    if (!target) {
-      return Response.json({ error: 'That position is not open on the broker' }, { status: 404 });
-    }
-    const ticket = ticketOf(target);
-
-    const intentId = crypto.randomUUID();
-    const res = await fetch(`${FX_BASE}/sessions/${encodeURIComponent(sessionId)}/positions/${encodeURIComponent(String(ticket))}`, {
-      method: 'PATCH',
-      headers: {
-        'Authorization': `Bearer ${process.env.FXRELAYER_API_KEY}`,
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'Idempotency-Key': intentId
-      },
-      body: JSON.stringify({ sl: newSl, intent_id: intentId }),
-      signal: AbortSignal.timeout(30000)
-    });
-    const data = await res.json().catch(() => null);
+    const res = sent.res;
+    const data = sent.data;
+    const intentId = sent.intentId;
     if (!res.ok) {
       return Response.json(
         { error: data?.error?.message || `FXRelayer rejected the stop change (${res.status})`, intent_id: intentId },
         { status: 502 }
       );
+    }
+    // The broker's own answer often already carries the new level.
+    const echoed = num(data?.data?.sl ?? data?.sl ?? data?.position?.sl ?? data?.data?.position?.sl);
+    if (samePrice(echoed, newSl)) {
+      return Response.json({ confirmed: true, ticket, stop_price: newSl, broker_sl: echoed, error: null });
     }
 
     // Broker-side confirmation: read the position back until it holds the new stop.
@@ -85,8 +86,8 @@ export default async function (req) {
     // read-back starts almost immediately and gives up after two seconds — the
     // short wait is what makes a chart tick feel instant.
     let brokerSl = null;
-    for (let i = 0; i < 10; i++) {
-      await new Promise((r) => setTimeout(r, 200));
+    for (let i = 0; i < 8; i++) {
+      await new Promise((r) => setTimeout(r, i === 0 ? 100 : 250));
       const after = await loadPositions(sessionId).catch(() => ({ list: null }));
       const again = Array.isArray(after.list)
         ? after.list.find((p) => String(ticketOf(p)) === String(ticket))
