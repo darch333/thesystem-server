@@ -39,4 +39,27 @@ r = await recordDeskMessage(svc, { chatId: "-100", messageId: "60", text: "XAUUS
 row = rowsOf(await ents.DeskMessage.filter({ key: "-100:60" }))[0];
 t("a signal post is stored as a signal (kept off the feed)", row.is_signal === true && row.signal_id === "", row);
 t("classifier: close and wait", classifyDeskMessage("Close all now").kinds.includes("close_all") && classifyDeskMessage("wait for price to reach 2000").kinds.includes("wait"));
+
+// ── alerts to the members who took the trade ──
+const { notifyDeskUpdate, deskUpdateText, deskUpdateOwners } = await import("../app/shared/push/events.ts");
+t("alert text: partials + break even", deskUpdateText(classifyDeskMessage("Take partials and set BE")) === "Trader says move your stop to break even · Trader says take partials", deskUpdateText(classifyDeskMessage("Take partials and set BE")));
+t("alert text: tp hit with pips", deskUpdateText(classifyDeskMessage("TP1 HIT +53 pips")) === "TP1 hit · +53 pips", deskUpdateText(classifyDeskMessage("TP1 HIT +53 pips")));
+t("alert text: chatter sends nothing", deskUpdateText(classifyDeskMessage("good morning")) === "");
+t("alert text: conditional is marked", /if you are holding/.test(deskUpdateText(classifyDeskMessage("if you are holding set BE"))));
+await ents.AutoCopyOrder.create({ owner_user_id: "u-took", signal_id: sig.id, pair: "XAUUSD", direction: "buy", status: "sent" });
+await ents.AutoCopyOrder.create({ owner_user_id: "u-closed", signal_id: sig.id, pair: "XAUUSD", direction: "buy", status: "sent", closed_at: new Date().toISOString() });
+await ents.AutoCopyOrder.create({ owner_user_id: "u-other", signal_id: other.id, pair: "EURUSD", direction: "sell", status: "sent" });
+await ents.PushSubscription.create({ owner_user_id: "u-took", endpoint: "https://push.invalid/x", p256dh: "p", auth: "a", active: true });
+t("only members who still hold THAT signal are chosen", JSON.stringify(await deskUpdateOwners(svc, String(sig.id))) === JSON.stringify(["u-took"]));
+let a: any = await notifyDeskUpdate(svc, { signalId: String(sig.id), messageKey: "-100:70", instrument: "XAUUSD", direction: "buy", kinds: ["move_be"], conditional: false, at: Date.now() });
+t("an update reaches the one holder", a?.ok && a.recipients === 1, a);
+const led = rowsOf(await ents.RepairLog.filter({})).filter((x: any) => String(x.run_id).startsWith("push:evt:deskupdate:"));
+t("one ledger line, for the holder only", led.length === 1 && String(led[0].run_id).includes("u-took"), led.map((x: any) => x.run_id));
+a = await notifyDeskUpdate(svc, { signalId: String(sig.id), messageKey: "-100:70", instrument: "XAUUSD", direction: "buy", kinds: ["move_be"], at: Date.now() });
+t("the same update is never sent twice", (rowsOf(await ents.RepairLog.filter({})).filter((x: any) => String(x.run_id).startsWith("push:evt:deskupdate:"))).length === 1);
+a = await notifyDeskUpdate(svc, { signalId: String(sig.id), messageKey: "-100:71", instrument: "XAUUSD", direction: "buy", kinds: ["chatter"], at: Date.now() });
+t("chatter sends nothing", a?.skipped === true, a);
+await ents.NotificationSetting.create({ owner_user_id: "u-took", desk_updates: false });
+a = await notifyDeskUpdate(svc, { signalId: String(sig.id), messageKey: "-100:72", instrument: "XAUUSD", direction: "buy", kinds: ["partials"], at: Date.now() });
+t("a member who turned trader updates off gets none", rowsOf(await ents.RepairLog.filter({})).filter((x: any) => String(x.run_id).includes("-100:72")).length === 0, a);
 console.log(bad ? `${bad} FAILED` : "all ok"); process.exit(bad ? 1 : 0);

@@ -63,7 +63,7 @@ export function classifyDeskMessage(raw: any): DeskRead {
   const pm = low.match(/([+-]?\d+(?:[.,]\d+)?)\s*pips/);
   if (pm) pips = num(pm[1]);
 
-  const conditional = /\bif\s+(?:you\s+)?(?:hold|holding|still)/.test(low);
+  const conditional = /\bif\s+(?:you\s+)?(?:are\s+|re\s+)?(?:hold|holding|still)/.test(low);
 
   // risk-free language in the past or about oneself is a note, not an order
   // ("I'll move to risk free from now on" still gets the button: harmless, one tap)

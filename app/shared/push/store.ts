@@ -21,6 +21,7 @@ export const KIND_PREF: Record<string, string> = {
   breakeven: 'trade_breakeven',
   target: 'trade_targets',
   stoprisk: 'trade_stop_risk',
+  deskupdate: 'desk_updates',
 };
 
 // Every switch a member can turn off. No row means all of them are on.
@@ -31,6 +32,7 @@ export const SWITCH_FIELDS = [
   'trade_breakeven',
   'trade_targets',
   'trade_stop_risk',
+  'desk_updates',
 ];
 
 export const NEWS_LEADS = [5, 10, 15, 30];

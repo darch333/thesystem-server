@@ -4391,6 +4391,11 @@
     "enum": null,
     "default": true
    },
+   "desk_updates": {
+    "type": "boolean",
+    "enum": null,
+    "default": true
+   },
    "connection_alerts": {
     "type": "boolean",
     "enum": null,

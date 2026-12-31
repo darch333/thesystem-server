@@ -28,6 +28,7 @@ function prefsOut(prefs: any) {
     market_scanner: prefs.market_scanner,
     challenge_trades: prefs.challenge_trades,
     trade_breakeven: prefs.trade_breakeven,
+    desk_updates: prefs.desk_updates,
     trade_targets: prefs.trade_targets,
     trade_stop_risk: prefs.trade_stop_risk,
     news_alerts: prefs.news_alerts === true,

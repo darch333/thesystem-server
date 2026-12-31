@@ -26,6 +26,7 @@ export const URLS = {
   scanner: '/dashboard?section=caught',
   challenge: '/dashboard?section=challenge',
   trades: '/dashboard?section=autocopier',
+  deskupdate: '/dashboard?section=signals&desk=1',
 };
 
 // The three alert kinds that belong to one member's OWN open copied trade.
@@ -40,6 +41,7 @@ const LABEL = {
   breakeven: 'break-even reminder',
   target: 'reached target',
   stoprisk: 'stop warning',
+  deskupdate: 'trader update',
 };
 const PAIR = {
   desk: 'Desk signal',
@@ -48,6 +50,7 @@ const PAIR = {
   breakeven: 'Break-even reminder',
   target: 'Target reached',
   stoprisk: 'Stop warning',
+  deskupdate: 'Trader update',
 };
 
 const up = (v: any) => String(v || '').trim().toUpperCase();
@@ -80,6 +83,14 @@ export function messageFor(kind: string, ev: any) {
       body: 'Price is closing on your stop',
       url: URLS.trades,
       tag: `stoprisk:${instrument}`,
+    };
+  }
+  if (kind === 'deskupdate') {
+    return {
+      title: `${instrument} ${direction}`,
+      body: String(ev?.text || 'Your trader posted an update').slice(0, 140),
+      url: URLS.deskupdate,
+      tag: `deskupdate:${instrument}:${direction}`,
     };
   }
   if (kind === 'challenge') {
@@ -141,7 +152,7 @@ async function deliver(svc: any, targets: any[], message: any, kind: string) {
         sendWebPush(
           { endpoint: t.sub.endpoint, p256dh: t.sub.p256dh, auth: t.sub.auth },
           { title: message.title, body: message.body, url: message.url, tag: message.tag, at: Date.now() },
-          { ttl: kind === 'challenge' ? 1800 : 900, urgency: kind === 'desk' ? 'high' : 'normal' },
+          { ttl: kind === 'challenge' ? 1800 : 900, urgency: kind === 'desk' || kind === 'deskupdate' ? 'high' : 'normal' },
         ),
       ),
     );
@@ -461,4 +472,76 @@ export async function tradeAlertsFor(svc: any, opts: any = {}) {
     if (res) alerts.push({ kind: a.kind, instrument: a.instrument, user: a.userId, ...res });
   }
   return { ok: true, dry_run: dryRun, trades: trades.length, raised: raised.length, alerts };
+}
+// ── the trader's live updates, sent to the members who took THAT trade ──────
+//
+// When the trader says take partials, move to break even, move the stop, close,
+// or that a target / the stop was hit, every member who copied that signal and
+// still has it open gets one push. Nobody else does. Reads only: nothing is
+// placed, moved or closed from here, the member acts on it in the Desk tab.
+const KIND_TEXT: Record<string, (r: any) => string> = {
+  close_all: () => 'Trader says close the trade',
+  sl_hit: () => 'Stop hit',
+  move_sl: (r) => (r.price ? `Trader moved the stop to ${r.price}` : 'Trader moved the stop'),
+  move_be: () => 'Trader says move your stop to break even',
+  partials: () => 'Trader says take partials',
+  tp_hit: (r) => `${(r.tps || []).length ? `TP${(r.tps || []).join(' & ')}` : 'Target'} hit${r.pips ? ` · ${r.pips > 0 ? '+' : ''}${r.pips} pips` : ''}`,
+};
+const KIND_ORDER = ['close_all', 'sl_hit', 'move_sl', 'move_be', 'partials', 'tp_hit'];
+
+export function deskUpdateText(read: any): string {
+  const kinds = (read?.kinds || []).filter((k: string) => KIND_TEXT[k]);
+  const ordered = KIND_ORDER.filter((k) => kinds.includes(k)).slice(0, 2);
+  if (!ordered.length) return '';
+  const text = ordered.map((k) => KIND_TEXT[k](read)).join(' · ');
+  return read?.conditional ? `${text} (if you are holding)` : text;
+}
+
+export async function deskUpdateOwners(svc: any, signalId: string): Promise<string[]> {
+  const owners = new Set<string>();
+  const [copies, execs] = await Promise.all([
+    svc.entities.AutoCopyOrder.filter({ signal_id: signalId }, { limit: 500 }).catch(() => null),
+    svc.entities.AutoExecOrder.filter({ signal_id: signalId }, { limit: 500 }).catch(() => null),
+  ]);
+  for (const o of rowsOf(copies)) {
+    if (o?.owner_user_id && !o.closed_at && String(o.status) === 'sent') owners.add(String(o.owner_user_id));
+  }
+  for (const o of rowsOf(execs)) {
+    if (o?.owner_user_id && !o.closed_at && String(o.status) === 'sent') owners.add(String(o.owner_user_id));
+  }
+  return [...owners];
+}
+
+export async function notifyDeskUpdate(svc: any, ev: any) {
+  try {
+    const text = deskUpdateText(ev);
+    const signalId = String(ev?.signalId || '');
+    const messageKey = String(ev?.messageKey || '').slice(0, 120);
+    if (!text || !signalId || !messageKey) return { ok: true, skipped: true, sent: 0 };
+    const now = Date.now();
+    const at = Number(ev?.at) || now;
+    if (now - at > STALE_MS) return { ok: true, stale: true, sent: 0 };
+    const owners = await deskUpdateOwners(svc, signalId);
+    if (!owners.length) return { ok: true, recipients: 0, sent: 0 };
+
+    const ledger = await ledgerToday(svc);
+    const seen = new Set(ledger.map((r: any) => String(r.run_id || '')));
+    const message = messageFor('deskupdate', { instrument: ev.instrument, direction: ev.direction, text });
+    const rows: any[] = [];
+    const targets: any[] = [];
+    for (const userId of owners) {
+      const eventKey = `push:evt:deskupdate:${userId}:${messageKey}`;
+      if (seen.has(eventKey)) continue;
+      const prefs: any = await prefsFor(svc, userId);
+      if (prefs[KIND_PREF.deskupdate] === false) continue;
+      const subs = await subsFor(svc, userId);
+      rows.push(ledgerRow(eventKey, { instrument: ev.instrument, reason: 'event', value: { kind: 'deskupdate', recipients: subs.length } }));
+      for (const sub of subs) targets.push({ sub });
+    }
+    await addRows(svc, rows);
+    const result = await deliver(svc, targets, message, 'deskupdate');
+    return { ok: true, recipients: owners.length, ...result };
+  } catch {
+    return null;
+  }
 }

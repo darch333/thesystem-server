@@ -63,5 +63,20 @@ export async function recordDeskMessage(
     is_signal: !!post.isSignal,
     posted_at: new Date(post.at || Date.now()).toISOString(),
   });
-  return { stored: true, kinds: read.kinds, link };
+  // Tell the members who took this trade (never blocks the save, never touches a trade).
+  let alerted: any = null;
+  if (!post.isSignal && signal) {
+    try {
+      const { notifyDeskUpdate } = await import('../push/events.ts');
+      alerted = await notifyDeskUpdate(svc, {
+        signalId: String(signal.id),
+        messageKey: key,
+        instrument: signal.broker_symbol || signal.pair,
+        direction: signal.direction,
+        kinds: read.kinds, tps: read.tps, price: read.price, pips: read.pips, conditional: read.conditional,
+        at: post.at || Date.now(),
+      });
+    } catch { /* an alert that could not go never loses the message */ }
+  }
+  return { stored: true, kinds: read.kinds, link, alerted };
 }
