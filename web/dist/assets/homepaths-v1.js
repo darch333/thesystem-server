@@ -142,6 +142,8 @@
     var stack = document.querySelector('.today-stack');
     if (!stack) return;
     if (!stack.querySelector(':scope > .hp-paths')) build(stack);
+    var stk = section(stack, 'STREAK');
+    if (stk && stk.getAttribute('data-hp') !== 'streak') stk.setAttribute('data-hp', 'streak');
     var how = section(stack, 'HOW TO USE');
     if (how && how.getAttribute('data-hp') !== 'howto') how.setAttribute('data-hp', 'howto');
     var w = stack.querySelector(':scope > .hp-paths'); if (!w) return;

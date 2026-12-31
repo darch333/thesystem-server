@@ -192,3 +192,14 @@ body:has(> .cp-orderbar){padding-bottom:0!important}
 @media (min-width: 900px) {
   .cp-orderbar, [data-design="bank"] .cp-orderbar { left: auto !important; right: 96px !important; transform: none !important; bottom: 190px !important; }
 }
+
+/* Phone: the order box is locked just above the Open positions bar (no dragging); the page behind the chart never scrolls, so nothing floats loose. */
+@media (max-width:899px){
+  html[data-design="bank"] .cp-orderbar{left:50%!important;top:auto!important;transform:translateX(-50%)!important;bottom:calc(76px + env(safe-area-inset-bottom) + 56px)!important}
+  html[data-design="bank"][data-s2] .studio-root.st-frame-full{bottom:0!important}
+  html[data-design="bank"][data-s2] .studio-root.st-frame-full[data-narrow="true"]{padding-bottom:calc(72px + env(safe-area-inset-bottom) + var(--st-kb,0px))!important}
+  html[data-design="bank"][data-s2] .studio-root > .min-w-0.flex-1 > .relative.min-h-0{margin-bottom:0!important;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+}
+html:has(.st-frame-full),html:has(.st-frame-full) body{overflow:hidden!important;overscroll-behavior:none!important;height:100%!important}
+html:has(.st-frame-full) body{position:fixed!important;inset:0!important;width:100%!important}
+html:has(.st-frame-full) .bk-dock,html:has(.st-frame-full) .mem-tab-panel{translate:0 0!important}

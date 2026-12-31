@@ -29,3 +29,5 @@ html[data-s2] .hp-back{display:none}
 html[data-s2] .today-stack[data-hp-view] > .hp-back{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 html[data-s2] .hp-backbtn{height:38px;padding:0 14px;border-radius:19px;background:var(--bk-card2,#1c1c20);border:1px solid var(--bk-line,rgba(255,255,255,.09));color:var(--bk-ink,#f2f2f5);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 html[data-s2] .hp-backt{font-size:22px;font-weight:700}
+
+html[data-s2] .today-stack > [data-hp="streak"]{display:none}
