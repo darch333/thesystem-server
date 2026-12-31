@@ -1,0 +1,28 @@
+/* Home entry paths (System 2). Tiles + streak strip sit under the title; How-to videos live in their own view. */
+html[data-s2] .today-stack .hp-paths{display:block;margin-top:14px}
+html[data-s2] .hp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+html[data-s2] .hp-tile{display:flex;align-items:center;gap:10px;min-height:76px;padding:0 12px;border-radius:20px;background:var(--bk-card,#141416);border:1px solid var(--bk-line,rgba(255,255,255,.09));color:var(--bk-ink,#f2f2f5);text-align:left;cursor:pointer;font:inherit;transition:transform .18s var(--bk-ease,ease),border-color .18s}
+html[data-s2] .hp-tile:hover{border-color:var(--bk-accent-line,rgba(139,92,246,.5))}
+html[data-s2] .hp-tile:active{transform:scale(.98)}
+html[data-s2] .hp-ico{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--bk-accent-soft,rgba(139,92,246,.16));color:#a78bfa}
+html[data-s2] .hp-txt{min-width:0;display:block}
+html[data-s2] .hp-name{display:block;font-size:15px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-s2] .hp-sub{display:block;font-size:11.5px;color:var(--bk-muted,#9a9aa4);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-s2] .hp-howto{width:100%;margin-top:10px;min-height:64px;border-radius:22px;background:var(--bk-accent-soft,rgba(139,92,246,.16));border-color:var(--bk-accent-line,rgba(139,92,246,.5))}
+html[data-s2] .hp-howto .hp-ico{border-radius:50%;background:var(--bk-primary-bg,#f2f2f5);color:var(--bk-primary-ink,#0b0b0d)}
+html[data-s2] .hp-howto .hp-name{font-size:16px}
+html[data-s2] .hp-more{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+html[data-s2] .hp-chip{height:38px;padding:0 14px;border-radius:19px;background:var(--bk-card2,#1c1c20);border:1px solid var(--bk-line,rgba(255,255,255,.09));color:var(--bk-ink-2,#cfcfd6);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+html[data-s2] .hp-strip{display:flex;margin-top:10px;border-radius:22px;background:var(--bk-card,#141416);border:1px solid var(--bk-line,rgba(255,255,255,.09))}
+html[data-s2] .hp-cell{flex:1;min-width:0;padding:11px 14px;border-right:1px solid var(--bk-line-soft,rgba(255,255,255,.06))}
+html[data-s2] .hp-cell:last-child{border-right:0}
+html[data-s2] .hp-cell b{display:block;font-size:10px;letter-spacing:.14em;font-weight:600;color:var(--bk-muted,#9a9aa4)}
+html[data-s2] .hp-cell span{display:block;margin-top:4px;font-family:var(--bk-mono,ui-monospace,monospace);font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-s2] .hp-cell i{font-style:normal;font-size:11px;font-family:inherit;color:var(--bk-muted,#9a9aa4);font-weight:500}
+/* How-to videos in their own view */
+html[data-s2] .today-stack:not([data-hp-view="howto"]) > [data-hp="howto"]{display:none}
+html[data-s2] .today-stack[data-hp-view="howto"] > :not([data-hp="howto"]):not(.hp-back){display:none}
+html[data-s2] .hp-back{display:none}
+html[data-s2] .today-stack[data-hp-view="howto"] > .hp-back{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+html[data-s2] .hp-backbtn{height:38px;padding:0 14px;border-radius:19px;background:var(--bk-card2,#1c1c20);border:1px solid var(--bk-line,rgba(255,255,255,.09));color:var(--bk-ink,#f2f2f5);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+html[data-s2] .hp-backt{font-size:22px;font-weight:700}
