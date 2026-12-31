@@ -54,7 +54,9 @@
         var OWNER = '6a74f2003f7b0b8c2e11b5c6';
         // Testers who also get the System 2 look (by sign-in email). Remove a line to take it away.
         var TESTERS = ['bobbygazal21@gmail.com'];
-        function mine(u) { return !!u && (u.id === OWNER || TESTERS.indexOf(String(u.email || '').toLowerCase()) >= 0); }
+        // Goes live for every signed-in member at midnight Irish time on 1 Jan 2027 (00:00 UTC in winter). Until then only the owner and testers see it.
+        var LIVE_AT = Date.UTC(2027, 0, 1, 0, 0, 0);
+        function mine(u) { return !!u && (Date.now() >= LIVE_AT || u.id === OWNER || TESTERS.indexOf(String(u.email || '').toLowerCase()) >= 0); }
         try {
           var q = new URLSearchParams(location.search).get('look');
           if (q === 'charcoal' || q === 'violet' || q === 'off') localStorage.setItem('system2:look', q);
