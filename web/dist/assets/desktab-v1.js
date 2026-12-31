@@ -81,6 +81,7 @@
     '#dk-tab h4{margin:22px 0 10px;font:600 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#8b8b94}' +
     '#dk-tab .chat{border-radius:16px;border:1px solid rgba(255,255,255,.07);padding:10px 12px;margin-bottom:8px;font-size:13px;color:#b4b4bb}' +
     '#dk-tab .chat time{display:block;font:500 11px "JetBrains Mono",monospace;color:#71717a;margin-bottom:2px}' +
+    '#dk-tab .cm{margin:0 0 14px;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}#dk-tab .cmh{font:600 10px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#8b8b94;margin:0 2px 6px}#dk-tab .cm .chat{margin:0;padding:4px 4px;border:0;border-top:1px solid rgba(255,255,255,.05);border-radius:0;font-size:12px;line-height:1.35;display:flex;gap:8px}#dk-tab .cm .chat:first-of-type{border-top:0}#dk-tab .cm .chat time{display:inline;margin:0;flex:none}' +
     '#dk-tab .empty{padding:44px 18px;text-align:center;border-radius:22px;border:1px dashed rgba(255,255,255,.14);color:#9a9aa4;font-size:14px;line-height:1.5}' +
     '#dk-tab .empty b{display:block;color:#f4f4f5;font-size:16px;margin-bottom:4px}' +
     '#dk-tab .tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none}#dk-tab .tabs::-webkit-scrollbar{display:none}' +
@@ -225,8 +226,8 @@
     }
     var body = hs.length ? bodyHtml :
       '<div class="calm">' + (key ? badge(dcur.name, false, dcur.logo) : '') + '<b>' + (loaded ? (key ? 'Waiting for ' + esc(dcur.name) : 'No trade updates yet') : 'Loading the desk…') + '</b>' + (loaded ? 'When the trader posts an update on a trade (partials, break even, a new stop, close) it shows up here with one-tap buttons.' : errorText) + '</div>';
-    var chat = false && loose.length ? '<h4>From the channel</h4>' + loose.map(function (m) { return '<div class="chat"><time>' + esc(when(m.at)) + '</time>' + esc(m.text) + '</div>'; }).join('') : '';
-    return al + tabs + head + dd + body + chat;
+    var chat = loose.length ? '<div class="cm"><div class="cmh">Latest from the channel</div>' + loose.slice(0, 3).map(function (m) { return '<div class="chat"><time>' + esc(when(m.at)) + '</time>' + esc(m.text) + '</div>'; }).join('') + '</div>' : '';
+    return al + tabs + head + dd + chat + body;
   }
 
   // ── mounting ────────────────────────────────────────────────────────────
