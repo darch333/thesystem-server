@@ -211,7 +211,7 @@
   }
 
   function panel() {
-    var ds = desks(), key = cur(), dcur = ds.filter(function (d) { return d.key === key; })[0] || {}, name = key, hs = groups(), loose = msgs.filter(function (m) { return !m.signal && (m.trader || 'Desk') === name; }).slice(0, 6);
+    var ds = desks(), key = cur(), dcur = ds.filter(function (d) { return d.key === key; })[0] || {}, name = key, hs = groups(), loose = msgs.filter(function (m) { var sb = m.sub || 'Signals'; return !m.signal && dkey(m) === name && (!subPick || sb === subPick) && subsOf().indexOf(sb) >= 0; }).slice(0, 6);
     var al = alerts === null ? '' :
       '<div class="al"><span><b>Alert me on trader updates</b>A push each time a trader says partials, break even, move stop or close on a trade you are in.</span><button type="button" class="sw" role="switch" aria-label="Alert me on trader updates" aria-checked="' + (alerts ? 'true' : 'false') + '" data-al></button></div>';
     var tabs = ds.length > 1 ? '<div class="tabs">' + ds.map(function (d) { return '<button type="button" class="tb' + (d.key === key ? ' on' : '') + '" data-d="' + esc(d.key) + '">' + badge(d.name, true, d.logo) + esc(d.name) + (d.n ? '<em>' + d.n + '</em>' : '') + '</button>'; }).join('') + '</div>' : '';
