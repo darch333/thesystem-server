@@ -95,6 +95,16 @@ export function createWorkflowEngine(o: { dir: string; run: RunFn; enabled: stri
         }
       }
     }
+    // After a restart the price stream would otherwise sit idle until the next five-minute mark. Start it a few seconds after boot
+    // for the time left in this window, so it ends just before the scheduled run takes over (no overlap, no gap).
+    const rs = wfs.filter(on).find((w) => w.name === "FXRelayer Live Stream");
+    if (rs && o.waitScale === undefined) timers.push(setTimeout(() => {
+      const left = 300000 - ((o.now?.() ?? Date.now()) % 300000) - 2000;
+      if (left < 25000 || running.has(rs.name)) return;
+      running.add(rs.name);
+      o.run("relayStream", { method: "POST", headers: { "content-type": "application/json" }, body: Buffer.from(JSON.stringify({ hold_ms: left })) })
+        .catch(() => {}).finally(() => running.delete(rs.name));
+    }, 6000));
     log(`started: ${wfs.filter(on).length} of ${wfs.length} workflows switched on`);
   }
   /** Called by the data layer when a record changes. */
