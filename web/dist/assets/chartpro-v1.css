@@ -187,3 +187,8 @@ body:has(> .cp-orderbar){padding-bottom:0!important}
 @media (min-width: 768px) {
   html[data-design="bank"][data-s2] .st-topbar.cn-ready > .st-tabstrip { display: block !important; flex: 1 1 0 !important; order: 0 !important; width: auto !important; min-width: 8px !important; height: 0 !important; overflow: hidden !important; visibility: hidden !important; }
 }
+
+/* Desktop: rest the order box at the right of the chart, clear of the positions panel (drag it anywhere) */
+@media (min-width: 900px) {
+  .cp-orderbar, [data-design="bank"] .cp-orderbar { left: auto !important; right: 96px !important; transform: none !important; bottom: 190px !important; }
+}
