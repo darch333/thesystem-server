@@ -1243,7 +1243,7 @@ const QUOTE_REFRESH_PER_READ = 8;
 // The shared-cache write throttle. Every write is pushed straight to the open
 // tabs, so this is the floor on how fresh a member's price can be; two seconds
 // keeps the tick flowing without flooding the write budget.
-const QUOTE_WRITE_MIN_MS = 2000;
+const QUOTE_WRITE_MIN_MS = Math.max(250, Number(process.env.QUOTE_WRITE_MIN_MS) || 500); // was 2000 on Base44 (entity rate limit); our own database takes it
 const quoteReadCache = new Map<string, { at: number; rows: any[] }>();
 const lastQuoteWrite = new Map<string, number>();
 // The last stored rows this instance read, and the last price it served for
