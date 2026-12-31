@@ -63,7 +63,26 @@ export default async function (req: Request) {
       if (d.hidden) continue;
       if (!deskMap.has(d.key)) deskMap.set(d.key, { key: d.key, name: d.name, logo: d.logo, sub: d.sub });
     }
-    return Response.json({ ok: true, messages: out, desks: [...deskMap.values()] });
+    // The signals themselves (last two days), so a trade shows on its desk the moment it is posted, before any update.
+    // A limit order is a real pending order at the broker: say which of them this member has set, and which are filled.
+    const mineOrders = rowsOf(await svc.entities.AutoCopyOrder.filter({ owner_user_id: user.id }, { sort: '-created_date', limit: 120 }).catch(() => null));
+    const pendingSet = new Set(mineOrders.filter((o: any) => String(o.status) === 'pending_limit').map((o: any) => String(o.signal_id)));
+    const sigList: any[] = [];
+    for (const sg of recentSignals) {
+      if (Date.now() - Date.parse(sg.created_date || '') > 2 * DAY) continue;
+      if (!sg.origin_chat_id || !signalVisible(sg, access, user.id)) continue;
+      const d = deskInfo(dn, sg.origin_chat_id, sg.origin_thread_id);
+      if (d.hidden) continue;
+      sigList.push({
+        id: sg.id, at: sg.created_date, desk: d.key, trader: d.name, logo: d.logo, sub: d.sub,
+        pair: sg.pair, symbol: sg.broker_symbol || sg.pair, direction: String(sg.direction || '').toLowerCase(), status: sg.status,
+        limit: String(sg.order_type || '') === 'Limit', entry_min: sg.entry_min, entry_max: sg.entry_max, sl: sg.stop_loss,
+        tps: [sg.tp1, sg.tp2, sg.tp3, sg.tp4, sg.tp5].filter((x: any) => x !== null && x !== undefined && x !== ''),
+        entry_hit: sg.entry_hit === true, set: pendingSet.has(String(sg.id)),
+      });
+      if (sigList.length >= 40) break;
+    }
+    return Response.json({ ok: true, messages: out, desks: [...deskMap.values()], signals: sigList });
   } catch (e: any) {
     return Response.json({ error: e?.message || 'Desk feed failed' }, { status: 500 });
   }
