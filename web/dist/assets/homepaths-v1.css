@@ -22,7 +22,10 @@ html[data-s2] .hp-cell i{font-style:normal;font-size:11px;font-family:inherit;co
 /* How-to videos in their own view */
 html[data-s2] .today-stack:not([data-hp-view="howto"]) > [data-hp="howto"]{display:none}
 html[data-s2] .today-stack[data-hp-view="howto"] > :not([data-hp="howto"]):not(.hp-back){display:none}
+html[data-s2] .today-stack[data-hp-view="more"] > :not(.hp-morepanel):not(.hp-back){display:none}
+html[data-s2] .today-stack .hp-morepanel{display:none}
+html[data-s2] .today-stack[data-hp-view="more"] > .hp-morepanel{display:block}
 html[data-s2] .hp-back{display:none}
-html[data-s2] .today-stack[data-hp-view="howto"] > .hp-back{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+html[data-s2] .today-stack[data-hp-view] > .hp-back{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 html[data-s2] .hp-backbtn{height:38px;padding:0 14px;border-radius:19px;background:var(--bk-card2,#1c1c20);border:1px solid var(--bk-line,rgba(255,255,255,.09));color:var(--bk-ink,#f2f2f5);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 html[data-s2] .hp-backt{font-size:22px;font-weight:700}

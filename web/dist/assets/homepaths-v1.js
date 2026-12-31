@@ -9,7 +9,13 @@
     journal: 'M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11',
     news: 'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4',
     stats: 'M5 20V10M12 20V4M19 20v-7',
-    play: 'M7 4l13 8-13 8z'
+    play: 'M7 4l13 8-13 8z',
+    trophy: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3',
+    grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+    video: 'M3 7h12v10H3zM15 11l6-3v8l-6-3',
+    cap: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',
+    users: 'M16 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM21 20v-1a4 4 0 00-3-3.9M16 4.1a3.5 3.5 0 010 6.8',
+    gear: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 002 1.2l.4 2.7h4l.4-2.7a7 7 0 002-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z'
   };
   var TILES = [
     ['Chart', 'Live, one-tap', 'chart', ['dock', 'Scanners']],
@@ -19,9 +25,16 @@
     ['Autocopier', 'Signal to position', 'copy', ['more', 'Autocopier']],
     ['Journal', 'Trade by trade', 'journal', ['dock', 'Journal']],
     ['News', 'Before it moves', 'news', ['more', 'News']],
-    ['Stats', 'Your record', 'stats', ['more', 'Stats']]
+    ['Stats', 'Your record', 'stats', ['more', 'Stats']],
+    ['10x Challenge', 'Grow a small account', 'trophy', ['more', '10x Challenge']],
+    ['More', 'Pro Live, Academy, Lounge', 'grid', ['view', 'more']]
   ];
-  var CHIPS = ['Academy', 'Lounge', 'Pro Live', '10x Challenge', 'Settings'];
+  var MORE = [
+    ['Pro Live', 'Live rooms and replays', 'video'],
+    ['Academy', 'Lessons, in your own time', 'cap'],
+    ['Lounge', 'Board, chat and results', 'users'],
+    ['Settings', 'Account and look', 'gear']
+  ];
 
   function txt(e) { return (e.textContent || '').replace(/\s+/g, ' ').trim(); }
   function svg(d, s) {
@@ -63,7 +76,7 @@
       poll(function () {
         var all = document.querySelectorAll('button,a,[role="button"]');
         for (var i = 0; i < all.length; i++) {
-          if (all[i].closest('.bk-dock')) continue;
+          if (all[i].closest('.bk-dock,.hp-paths,.hp-morepanel')) continue;
           var t = txt(all[i]);
           if (t.indexOf(act[1]) === 0 && t.length < act[1].length + 90) return all[i];
         }
@@ -72,6 +85,12 @@
     }
   }
 
+  function openView(stack, view, title) {
+    var bt = stack.querySelector(':scope > .hp-back .hp-backt'); if (bt) bt.textContent = title;
+    stack.setAttribute('data-hp-view', view);
+    window.scrollTo(0, 0);
+    var mm = document.querySelector('main'); if (mm) mm.scrollTop = 0;
+  }
   function build(stack) {
     var hdr = stack.querySelector(':scope > header');
     if (!hdr) return;
@@ -82,18 +101,30 @@
       h += '<button type="button" class="hp-tile" data-i="' + i + '"><span class="hp-ico">' + svg(D[t[2]]) + '</span><span class="hp-txt"><span class="hp-name">' + t[0] + '</span><span class="hp-sub">' + t[1] + '</span></span></button>';
     });
     h += '</div><button type="button" class="hp-tile hp-howto" data-howto="1"><span class="hp-ico">' + svg(D.play, 16) + '</span><span class="hp-txt"><span class="hp-name">How-to videos</span><span class="hp-sub">Three short walkthroughs</span></span></button>';
-    h += '<div class="hp-more">';
-    CHIPS.forEach(function (c, i) { h += '<button type="button" class="hp-chip" data-c="' + i + '">' + c + '</button>'; });
-    h += '</div>';
     h += '<div class="hp-strip"><div class="hp-cell"><b>STREAK</b><span data-k="streak">0 <i>days</i></span></div><div class="hp-cell" style="flex:1.3"><b>NEXT SESSION</b><span data-k="next">—</span></div><div class="hp-cell"><b>WIN RATE</b><span data-k="win">—</span></div></div>';
     w.innerHTML = h;
+    var mp = document.createElement('div');
+    mp.className = 'hp-morepanel';
+    var mh = '<div class="hp-grid">';
+    MORE.forEach(function (t, i) {
+      mh += '<button type="button" class="hp-tile" data-m="' + i + '"><span class="hp-ico">' + svg(D[t[2]]) + '</span><span class="hp-txt"><span class="hp-name">' + t[0] + '</span><span class="hp-sub">' + t[1] + '</span></span></button>';
+    });
+    mp.innerHTML = mh + '</div>';
+    mp.addEventListener('click', function (e) {
+      var t = e.target.closest('button[data-m]'); if (!t) return;
+      stack.removeAttribute('data-hp-view');
+      go(['more', MORE[+t.getAttribute('data-m')][0]]);
+    });
     w.addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t) return;
-      if (t.hasAttribute('data-howto')) { stack.setAttribute('data-hp-view', 'howto'); window.scrollTo(0, 0); var mm = document.querySelector('main'); if (mm) mm.scrollTop = 0; return; }
-      if (t.hasAttribute('data-i')) go(TILES[+t.getAttribute('data-i')][3]);
-      else if (t.hasAttribute('data-c')) go(['more', CHIPS[+t.getAttribute('data-c')]]);
+      if (t.hasAttribute('data-howto')) { openView(stack, 'howto', 'How-to videos'); return; }
+      if (t.hasAttribute('data-i')) {
+        var act = TILES[+t.getAttribute('data-i')][3];
+        if (act[0] === 'view') openView(stack, act[1], 'More'); else go(act);
+      }
     });
     hdr.insertAdjacentElement('afterend', w);
+    w.insertAdjacentElement('afterend', mp);
     var back = document.createElement('div');
     back.className = 'hp-back';
     back.innerHTML = '<button type="button" class="hp-backbtn">← Home</button><span class="hp-backt">How-to videos</span>';
