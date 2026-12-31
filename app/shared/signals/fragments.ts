@@ -173,4 +173,9 @@ export async function linkDraft(svc: any, chatId: string, threadId: any, signalI
   const thread = threadId != null && threadId !== '' ? String(threadId) : '';
   const rows = rowsOf(await svc.entities.SignalDraft.filter({ chat_id: String(chatId), thread_id: thread, status: 'emitted' }, { sort: '-created_date', limit: 1 }).catch(() => null));
   if (rows[0] && !rows[0].signal_id) await svc.entities.SignalDraft.update(rows[0].id, { signal_id: String(signalId) }).catch(() => null);
+  // Her pieces were saved on the desk before the signal existed: put them inside this trade's box.
+  for (const mid of Object.keys(rows[0]?.parts || {})) {
+    const m = rowsOf(await svc.entities.DeskMessage.filter({ key: `${chatId}:${mid}` }, { limit: 1 }).catch(() => null))[0];
+    if (m && !m.signal_id) await svc.entities.DeskMessage.update(m.id, { signal_id: String(signalId), link: 'draft' }).catch(() => null);
+  }
 }

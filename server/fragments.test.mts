@@ -74,6 +74,17 @@ await send("READY SIGNAL"); await send("BUY EURUSD"); await send("@1.0850-1.0840
 rr = await send("TP 2 1.0890");
 t("another pair is made as that pair", !!rr.composed && /^EURUSD/.test(rr.composed) && rr.std === true, rr);
 t("gold stays the default pair", foldPieces({ "1": "SELL", "2": "@3570-3564" }).pair === "XAUUSD");
+
+// the pieces already saved on the desk move into the trade's box once the signal exists
+{
+  const { linkDraft } = await import("../app/shared/signals/fragments.ts");
+  const c2 = "-100LINK"; const mk = (i: number) => ents.DeskMessage.create({ key: `${c2}:${i}`, chat_id: c2, text: "piece " + i, kinds: ["chatter"], signal_id: "" });
+  await mk(1); await mk(2); await mk(3);
+  await ents.SignalDraft.create({ chat_id: c2, thread_id: "", status: "emitted", parts: { "1": "a", "2": "b" } });
+  await linkDraft(svc, c2, "", "sigLINK");
+  const rows = rowsOf(await ents.DeskMessage.filter({ chat_id: c2 }));
+  t("the draft's pieces are linked to the signal", rows.filter((x: any) => x.signal_id === "sigLINK").length === 2 && rows.find((x: any) => x.key === `${c2}:3`).signal_id === "", rows.map((x: any) => x.key + ":" + x.signal_id));
+}
 // the day's other messages are not pieces
 t("chatter is nothing", readPiece("GLM Forwarding") === null && readPiece("Make sure your SL is at BE") === null);
 

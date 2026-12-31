@@ -225,7 +225,7 @@
     }
     var body = hs.length ? bodyHtml :
       '<div class="calm">' + (key ? badge(dcur.name, false, dcur.logo) : '') + '<b>' + (loaded ? (key ? 'Waiting for ' + esc(dcur.name) : 'No trade updates yet') : 'Loading the desk…') + '</b>' + (loaded ? 'When the trader posts an update on a trade (partials, break even, a new stop, close) it shows up here with one-tap buttons.' : errorText) + '</div>';
-    var chat = loose.length ? '<h4>From the channel</h4>' + loose.map(function (m) { return '<div class="chat"><time>' + esc(when(m.at)) + '</time>' + esc(m.text) + '</div>'; }).join('') : '';
+    var chat = false && loose.length ? '<h4>From the channel</h4>' + loose.map(function (m) { return '<div class="chat"><time>' + esc(when(m.at)) + '</time>' + esc(m.text) + '</div>'; }).join('') : '';
     return al + tabs + head + dd + body + chat;
   }
 
