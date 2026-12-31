@@ -3,7 +3,7 @@
 // tools/channel-logos.mts as assets/traders/c<chat digits>.jpg.
 const rowsOf = (page: any): any[] => (Array.isArray(page) ? page : page?.items || []);
 
-export type DeskNames = { channels: Map<string, string>; seen: Record<string, any>; topics: Record<string, string> };
+export type DeskNames = { channels: Map<string, string>; seen: Record<string, any>; topics: Record<string, string>; overrides: Record<string, string> };
 
 export async function loadDeskNames(svc: any): Promise<DeskNames> {
   const [ch, cfg] = await Promise.all([
@@ -15,6 +15,7 @@ export async function loadDeskNames(svc: any): Promise<DeskNames> {
     channels: new Map(rowsOf(ch).map((r: any) => [String(r.chat_id || ''), String(r.name || '').trim()] as [string, string])),
     seen: c.seen_chats || {},
     topics: c.topic_names || {},
+    overrides: c.desk_names || {},
   };
 }
 
@@ -23,6 +24,6 @@ export function deskInfo(n: DeskNames, chat: any, thread: any) {
   const tid = thread != null && thread !== '' ? String(thread) : '';
   const base = n.channels.get(cid) || String(n.seen[cid]?.title || '').trim() || 'Channel';
   const topic = tid ? String(n.topics[`${cid}:${tid}`] || '').trim() : '';
-  const name = topic && topic.toLowerCase() !== base.toLowerCase() ? `${base} · ${topic}` : base;
+  const name = String(n.overrides[cid + (tid ? `:${tid}` : '')] || '').trim() || topic && topic.toLowerCase() !== base.toLowerCase() ? `${base} · ${topic}` : base;
   return { key: cid + (tid ? `:${tid}` : ''), name, base, logo: 'c' + cid.replace(/[^0-9]/g, '') };
 }

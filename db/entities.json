@@ -6610,6 +6610,11 @@
     "enum": null,
     "default": null
    },
+   "desk_names": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
    "topic_names": {
     "type": "object",
     "enum": null,
