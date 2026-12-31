@@ -4,7 +4,7 @@
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib";
 const dist = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../web/dist");
 const dir = path.join(dist, "assets");
-const files = fs.readdirSync(dir).filter((f) => !f.endsWith(".gz"));
+const files = fs.readdirSync(dir).filter((f) => !f.endsWith(".gz") && fs.statSync(path.join(dir, f)).isFile());
 const text = Object.fromEntries(files.map((f) => [f, fs.readFileSync(path.join(dir, f), "utf8")]));
 const changed = new Set(process.argv.slice(2));
 for (const f of changed) if (!text[f]) throw new Error("not found: " + f);
