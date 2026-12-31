@@ -130,3 +130,23 @@ html[data-design="bank"][data-s2] .studio-root .st-topbar div.relative.shrink-0 
   html[data-design="bank"][data-s2] .studio-root .st-flyout-row > span:first-child::before { width: 12px; height: 12px; top: 3px; left: 3px; }
   html[data-design="bank"][data-s2] .studio-root .st-flyout-row > span:first-child:has(svg)::before { left: 15px; }
 }
+
+/* Always-there order bar: lots, stop, target, sell, buy pinned at the bottom of the chart screen */
+.cp-orderbar{position:fixed!important;left:50%!important;transform:translateX(-50%)!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;width:min(520px,calc(100% - 20px))!important;z-index:60!important;display:flex!important;flex-direction:column!important;gap:8px!important;padding:10px!important;box-sizing:border-box!important;background:#141416!important;border:1px solid rgba(139,92,246,.38)!important;border-radius:24px!important;box-shadow:0 18px 44px -14px rgba(0,0,0,.85)!important}
+[data-design="bank"] .cp-orderbar{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+body:has(> .cp-orderbar){padding-bottom:210px}
+.cp-orderbar > button[aria-controls="chart-order-panel"]{display:none!important}
+.cp-orderbar #chart-order-panel{display:flex!important;order:1!important;width:100%!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;border:0!important;padding:0!important}
+.cp-orderbar #chart-order-panel > div{display:flex!important;flex:1.1 1 0!important;min-width:0!important;align-items:center!important;gap:6px!important}
+.cp-orderbar #chart-order-panel > div > span{font-size:10px!important;letter-spacing:.1em!important;color:#9a9aa4!important}
+.cp-orderbar #chart-order-panel input{width:100%!important;min-width:0!important;height:42px!important;border-radius:12px!important;background:#1d1d21!important;border:1px solid rgba(255,255,255,.1)!important;color:#f2f2f5!important;font-size:15px!important;font-weight:600!important;text-align:center!important}
+.cp-orderbar #chart-order-panel > span{display:none!important}
+.cp-orderbar #chart-order-panel > button{flex:1 1 0!important;min-width:0!important;height:42px!important;border-radius:12px!important;background:#1d1d21!important;border:1px solid rgba(139,92,246,.45)!important;color:#f2f2f5!important;font-size:13px!important;font-weight:600!important}
+.cp-orderbar > div:not(#chart-order-panel){order:2!important;width:100%!important;gap:8px!important;align-items:stretch!important}
+.cp-orderbar > div:not(#chart-order-panel) > button{flex:1 1 0!important;width:auto!important;height:58px!important;border-radius:16px!important;overflow:hidden!important;padding:0 14px 0 16px!important}
+.cp-orderbar > div:not(#chart-order-panel) > button[data-order="sell"]{background:rgba(242,100,106,.14)!important;border:1px solid rgba(242,100,106,.55)!important}
+.cp-orderbar > div:not(#chart-order-panel) > button[data-order="buy"]{background:rgba(61,214,140,.14)!important;border:1px solid rgba(61,214,140,.55)!important}
+.cp-orderbar > div:not(#chart-order-panel) > button > span:first-child{display:none!important}
+.cp-orderbar > div:not(#chart-order-panel) > button > span:nth-child(2){font-size:11px!important;letter-spacing:.14em!important;font-weight:700!important}
+.cp-orderbar > div:not(#chart-order-panel) > button > span:nth-child(3){font-size:18px!important;margin-top:4px!important}
+.cp-orderbar > div:not(#chart-order-panel) > span{align-self:center!important}
