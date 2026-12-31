@@ -169,7 +169,7 @@
   }
   function subsOf() {
     var k = cur(), set = {};
-    msgs.forEach(function (m) { if (dkey(m) === k) set[m.sub || 'Signals'] = 1; });
+    msgs.forEach(function (m) { if (dkey(m) === k && m.signal) set[m.sub || 'Signals'] = 1; });
     deskList.forEach(function (d) { if (dkey({ name: d.name }) === k) set[d.sub || 'Signals'] = 1; });
     return Object.keys(set).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });
   }
