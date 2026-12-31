@@ -124,11 +124,12 @@
     var b = '/assets/traders/' + esc(k) + '.png';
     return '<span class="lg' + (sm ? ' sm' : '') + '" style="background:' + HUES[h % HUES.length] + '"><img src="' + a + '" alt="" onerror="if(!this.dataset.t){this.dataset.t=1;this.src=\'' + b + '\'}else{this.remove()}">' + ini + '</span>';
   }
+  function dkey(m) { return 'n:' + slug(m.trader || m.name || 'Desk'); }
   function desks() {
     var map = {}, order = [];
-    function add(key, name, logo) { if (!map[key]) { map[key] = { key: key, name: name, logo: logo, n: 0 }; order.push(key); } }
-    msgs.forEach(function (m) { var k = m.desk || m.trader || 'Desk'; add(k, m.trader || 'Channel', m.logo); if (m.signal) map[k].n++; });
-    deskList.forEach(function (d) { add(d.key, d.name, d.logo); });
+    function add(name, logo) { var k = dkey({ name: name }); if (!map[k]) { map[k] = { key: k, name: name, logo: logo, n: 0 }; order.push(k); } return map[k]; }
+    msgs.forEach(function (m) { var d = add(m.trader || 'Channel', m.logo); if (m.signal) d.n++; });
+    deskList.forEach(function (d) { add(d.name, d.logo); });
     return order.map(function (k) { return map[k]; });
   }
   function bar(p) {
@@ -143,7 +144,7 @@
   function groups() {
     var map = {}, order = [];
     msgs.forEach(function (m) {
-      if (!m.signal || (m.desk || m.trader || 'Desk') !== cur()) return;
+      if (!m.signal || dkey(m) !== cur()) return;
       var id = m.signal.id;
       if (!map[id]) { map[id] = { sig: m.signal, list: [] }; order.push(id); }
       map[id].list.push(m);
