@@ -272,7 +272,7 @@ export async function storeSignal(base44, rawMessage, telegramMessageId, chatId,
     rawMessage = r.composed;
     telegramMessageId = r.messageId || telegramMessageId;
     flushed = !!r.flushed;
-    channelFormat = "bare_gold";
+    channelFormat = r.std ? "" : "bare_gold";
     fromFragments = true;
   }
   const goldOnly = channelFormat === "bare_gold" || channelFormat === "limit_orders";

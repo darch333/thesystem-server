@@ -60,9 +60,20 @@ r = await send("TP 1 3558"); r = await send("TP 2 3555", {});
 t("a wrong stop is refused, the draft waits", !r.composed && /stop is not above/.test(r.note || ""), r);
 r = await send("SL 3572 (fixed)", { edited: true, messageId: slId });
 t("editing the stop post fixes it and completes the signal", !!r.composed && /SL - 3572/.test(r.composed), r);
-r = await send("SL 3580", { edited: true, messageId: String(id) });
+r = await send("SL 3580", { edited: true, messageId: slId });
 t("an edit after the signal was made changes nothing", !r.composed && /not changed|not part/.test(r.note || ""), r);
 
+
+// She sometimes posts the stop as a bare number and edits "SL" in afterwards; and trades other pairs now and then.
+await send("READY SIGNAL"); await send("SELL GOLD"); await send("@3570-3564"); const bare = String(id + 1); let rr: any = await send("3572");
+t("a bare number is not a piece", !rr.composed, rr);
+await send("TP 1 3558"); rr = await send("TP 2 3552"); t("still waiting without a stop", !rr.composed && /no stop/.test(rr.note || ""), rr);
+rr = await send("SL 3572", { edited: true, messageId: bare });
+t("the edit that adds SL counts as the stop piece and completes the signal", !!rr.composed && /SL - 3572/.test(rr.composed) && rr.std === false, rr);
+await send("READY SIGNAL"); await send("BUY EURUSD"); await send("@1.0850-1.0840"); await send("SL 1.0830"); await send("TP 1 1.0870");
+rr = await send("TP 2 1.0890");
+t("another pair is made as that pair", !!rr.composed && /^EURUSD/.test(rr.composed) && rr.std === true, rr);
+t("gold stays the default pair", foldPieces({ "1": "SELL", "2": "@3570-3564" }).pair === "XAUUSD");
 // the day's other messages are not pieces
 t("chatter is nothing", readPiece("GLM Forwarding") === null && readPiece("Make sure your SL is at BE") === null);
 

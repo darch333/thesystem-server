@@ -16,13 +16,16 @@
 // not a price piece (TP 1 SMASHED, BE HIT, ...), so a one-target signal is never
 // stuck. A draft that never completes just expires. Nothing here touches a trade.
 import { parseBareGold } from './formats.ts';
+import { parseSignalMessage } from '../signalParser.ts';
 
-const PRICE = '(\\d{3,6}(?:\\.\\d+)?)';
+const PRICE = '(\\d{3,6}(?:\\.\\d+)?|\\d{1,2}\\.\\d+)';
 const rowsOf = (page: any): any[] => (Array.isArray(page) ? page : page?.items || []);
 const OPEN_MS = 30 * 60_000; // a draft left alone this long is abandoned
 const PATCH_MS = 30 * 60_000; // later targets can still join a signal this soon after it was made
 
-export type Pieces = { direction?: string; zone?: [number, number]; sl?: number; tps: Record<string, number>; reset?: boolean };
+// Everything she trades is gold unless she says otherwise.
+const PAIRS: Record<string, string> = { gold: 'XAUUSD', xau: 'XAUUSD', xauusd: 'XAUUSD', silver: 'XAGUSD', xag: 'XAGUSD', xagusd: 'XAGUSD', btc: 'BTCUSD', btcusd: 'BTCUSD', bitcoin: 'BTCUSD', eth: 'ETHUSD', ethusd: 'ETHUSD', nas: 'NAS100', nas100: 'NAS100', nasdaq: 'NAS100', us100: 'NAS100', us30: 'US30', dow: 'US30', spx: 'US500', spx500: 'US500', us500: 'US500', oil: 'USOIL', usoil: 'USOIL', wti: 'USOIL', eurusd: 'EURUSD', gbpusd: 'GBPUSD', usdjpy: 'USDJPY', audusd: 'AUDUSD', usdcad: 'USDCAD', usdchf: 'USDCHF', nzdusd: 'NZDUSD', eurjpy: 'EURJPY', gbpjpy: 'GBPJPY', eurgbp: 'EURGBP' };
+export type Pieces = { pair?: string; direction?: string; zone?: [number, number]; sl?: number; tps: Record<string, number>; reset?: boolean };
 
 // What one message contributes. Returns null when it holds no price piece.
 export function readPiece(raw: any): Pieces | null {
@@ -32,6 +35,8 @@ export function readPiece(raw: any): Pieces | null {
   let any = false;
   const dir = low.match(/\b(buy|sell)\b/);
   if (dir) { out.direction = dir[1]; any = true; }
+  const pw = low.match(new RegExp('\\b(' + Object.keys(PAIRS).join('|') + ')\\b'));
+  if (pw) out.pair = PAIRS[pw[1]];
   if (/\bready\s*signal\b/.test(low)) { out.reset = true; any = true; }
   // targets: "TP 1 3558", "tp2 - 3555"
   const tpRe = new RegExp(`\\btp\\s*([1-5])\\s*[-:=@–—]?\\s*${PRICE}`, 'g');
@@ -54,9 +59,10 @@ export function readPiece(raw: any): Pieces | null {
 // Fold every piece, oldest first.
 export function foldPieces(parts: Record<string, string>) {
   const ids = Object.keys(parts).sort((a, b) => Number(a) - Number(b));
-  const d: { direction: string; zone: [number, number] | null; sl: number | null; tps: Record<string, number> } = { direction: '', zone: null, sl: null, tps: {} };
+  const d: { pair: string; direction: string; zone: [number, number] | null; sl: number | null; tps: Record<string, number> } = { pair: 'XAUUSD', direction: '', zone: null, sl: null, tps: {} };
   for (const id of ids) {
     const p = readPiece(parts[id]); if (!p) continue;
+    if (p.pair) d.pair = p.pair;
     if (p.direction) d.direction = p.direction;
     if (p.zone) d.zone = p.zone;
     if (p.sl !== undefined) d.sl = p.sl;
@@ -66,7 +72,7 @@ export function foldPieces(parts: Record<string, string>) {
 }
 
 // The plain layout parseBareGold reads. The side is taken from the levels when the trader never says it.
-export function compose(d: ReturnType<typeof foldPieces>, needTps: number): { text: string } | { why: string } {
+export function compose(d: ReturnType<typeof foldPieces>, needTps: number): { text: string; pair: string; std: boolean } | { why: string } {
   if (!d.zone) return { why: 'no entry yet' };
   if (d.sl === null) return { why: 'no stop yet' };
   const tps = Object.entries(d.tps).sort(([a], [b]) => a.localeCompare(b));
@@ -76,10 +82,16 @@ export function compose(d: ReturnType<typeof foldPieces>, needTps: number): { te
     const t = Number(d.tps.tp1), mid = (d.zone[0] + d.zone[1]) / 2;
     dir = t < mid ? 'sell' : 'buy';
   }
+  if (d.pair !== 'XAUUSD') {
+    const std = [d.pair, dir[0].toUpperCase() + dir.slice(1), `Entry: ${d.zone[0]} - ${d.zone[1]}`, `SL: ${d.sl}`, ...tps.map(([k, v]) => `TP${k.slice(2)}: ${v}`)].join('\n');
+    const chk: any = parseSignalMessage(std);
+    if (!chk.ok) return { why: (chk.errors || []).join('; ') || 'levels do not fit a trade' };
+    return { text: std, pair: d.pair, std: true };
+  }
   const text = [`${d.zone[0]} - ${d.zone[1]}`, dir[0].toUpperCase() + dir.slice(1), `SL - ${d.sl}`, ...tps.map(([k, v]) => `TP${k.slice(2)} - ${v}`)].join('\n');
   const check: any = parseBareGold(text);
   if (!check.ok) return { why: (check.errors || []).join('; ') || 'levels do not fit a trade' };
-  return { text };
+  return { text, pair: 'XAUUSD', std: false };
 }
 
 type Ctx = { chatId: string; threadId?: any; messageId: string; text: string; edited?: boolean; now?: number };
@@ -90,7 +102,7 @@ async function findOpen(svc: any, chatId: string, threadId: string) {
 }
 
 // Returns { composed, messageId } when a complete signal is ready, else { note }.
-export async function assemble(svc: any, c: Ctx): Promise<{ composed?: string; messageId?: string; flushed?: boolean; note?: string }> {
+export async function assemble(svc: any, c: Ctx): Promise<{ composed?: string; std?: boolean; messageId?: string; flushed?: boolean; note?: string }> {
   const now = c.now ?? Date.now();
   const chatId = String(c.chatId), thread = c.threadId != null && c.threadId !== '' ? String(c.threadId) : '';
   const mid = String(c.messageId);
@@ -100,20 +112,22 @@ export async function assemble(svc: any, c: Ctx): Promise<{ composed?: string; m
   const age = (d: any) => now - (Date.parse(d.updated_at || d.created_date || '') || now);
 
   // An edited post replaces its own earlier text inside whichever draft holds it.
+  // (An edit to a post that was never a piece, such as "3572" edited into "SL 3572", falls through and counts as a new piece.)
   if (c.edited) {
     const holder = drafts.find((d: any) => d?.parts && d.parts[mid] !== undefined);
-    if (!holder) return { note: 'edited post is not part of a draft' };
-    if (holder.status === 'emitted') return { note: 'edited after the signal was made (not changed)' };
-    const parts = { ...holder.parts, [mid]: c.text };
-    await svc.entities.SignalDraft.update(holder.id, { parts, updated_at: new Date(now).toISOString() });
-    return finish(svc, holder, parts, mid, false, now);
+    if (holder) {
+      if (holder.status === 'emitted') return { note: 'edited after the signal was made (not changed)' };
+      const parts = { ...holder.parts, [mid]: c.text };
+      await svc.entities.SignalDraft.update(holder.id, { parts, updated_at: new Date(now).toISOString() });
+      return finish(svc, holder, parts, mid, false, now);
+    }
   }
 
   if (!piece) {
     // Not a price piece (TP 1 SMASHED, BE HIT ...): releases a draft that is only waiting on more targets.
     if (cur && cur.status === 'open' && age(cur) < OPEN_MS) {
       const r = compose(foldPieces(cur.parts || {}), 1);
-      if ('text' in r) return release(svc, cur, r.text, String(cur.last_message_id || mid), now, true);
+      if ('text' in r) return release(svc, cur, r, String(cur.last_message_id || mid), now, true);
     }
     return { note: 'not a price piece' };
   }
@@ -145,13 +159,13 @@ export async function assemble(svc: any, c: Ctx): Promise<{ composed?: string; m
 
 async function finish(svc: any, draft: any, parts: Record<string, string>, mid: string, flushed: boolean, now: number) {
   const r = compose(foldPieces(parts), 2);
-  if ('text' in r) return release(svc, draft, r.text, mid, now, flushed);
+  if ('text' in r) return release(svc, draft, r, mid, now, flushed);
   return { note: r.why };
 }
 
-async function release(svc: any, draft: any, text: string, mid: string, now: number, flushed: boolean) {
+async function release(svc: any, draft: any, r: { text: string; std: boolean }, mid: string, now: number, flushed: boolean) {
   await svc.entities.SignalDraft.update(draft.id, { status: 'emitted', emitted_at: new Date(now).toISOString(), updated_at: new Date(now).toISOString(), last_message_id: mid });
-  return { composed: text, messageId: mid, flushed };
+  return { composed: r.text, std: r.std, messageId: mid, flushed };
 }
 
 // After storeSignal made the signal, remember which one it was so later targets can join it.
