@@ -1,0 +1,285 @@
+/* Trader Desk tab. Adds a "Desk" pill to the Signals page pill row (Signals | Active Trades | Stats ...). Opening it
+   shows, for every trade the trader has posted updates on: what the trader said (newest first), whether the member is
+   in that trade, and one-tap actions (Break even, Take partials, Move stop, Close) on the member's OWN matching
+   positions. Every action needs a second tap. A switch turns the push alert on and off for trader updates.
+   Reads deskFeed + getFxRelayerPositions; acts through setBreakeven / closeFxRelayerPosition / setPositionStop.
+   Remove the script tag in index.html to remove it. */
+(function () {
+  var APP = '6a74f2003f7b0b8c2e11b5c5', SEEN = 'sys:desktab:seen';
+  var msgs = [], poss = [], posOk = false, on = false, hidden = false, signedIn = false, alerts = null, busy = {}, armed = '', expanded = {}, loaded = false, errorText = '';
+  var feedTimer = null, posTimer = null; window.__dk = function () { return { signedIn: signedIn, hidden: hidden, row: !!rowEl() }; };
+
+  function tok() { try { return localStorage.getItem('base44_access_token') || localStorage.getItem('token') || ''; } catch (e) { return ''; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function call(fn, body) {
+    return fetch('/api/apps/' + APP + '/functions/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok() }, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.__status = r.status; return j; }); });
+  }
+  function seen() { try { return Number(localStorage.getItem(SEEN) || 0); } catch (e) { return 0; } }
+  function unread() { var s = seen(); return msgs.filter(function (m) { return m.signal && Date.parse(m.at) > s; }).length; }
+
+  var CSS = '' +
+    '[data-dk-hide]{display:none!important}' +
+    '#dk-pill{position:relative}' +
+    '#dk-pill.on{background:#f2f2f5!important;color:#0b0b0d!important;border-color:#f2f2f5!important}' +
+    '.dk-row.dk-on>button:not(#dk-pill){background:transparent!important;color:#9a9aa4!important;border-color:rgba(255,255,255,.09)!important}' +
+    '#dk-pill i{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;border-radius:999px;background:#8b5cf6;color:#fff;font:700 11px/18px "Space Grotesk",system-ui;text-align:center;padding:0 5px;font-style:normal}' +
+    '#dk-tab{margin-top:16px;color:#f4f4f5;font-family:"Space Grotesk",system-ui,sans-serif}' +
+    '#dk-tab .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}' +
+    '#dk-tab .hd b{font-size:20px;letter-spacing:-.01em}' +
+    '#dk-tab .live{display:inline-flex;align-items:center;gap:7px;font:500 12px "JetBrains Mono",monospace;color:#9a9aa4}' +
+    '#dk-tab .live:before{content:"";width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.15)}' +
+    '#dk-tab .al{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 14px;border-radius:18px;background:rgba(139,92,246,.09);border:1px solid rgba(139,92,246,.28);margin-bottom:14px}' +
+    '#dk-tab .al span{font-size:13px;line-height:1.35;color:#d9d9e0}#dk-tab .al span b{display:block;color:#fff;font-size:14px;margin-bottom:1px}' +
+    '#dk-tab .sw{flex:none;position:relative;width:46px;height:28px;border-radius:999px;border:0;background:#2a2a31;cursor:pointer;transition:background .15s}' +
+    '#dk-tab .sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}' +
+    '#dk-tab .sw[aria-checked=true]{background:#8b5cf6}#dk-tab .sw[aria-checked=true]:after{transform:translateX(18px)}' +
+    '#dk-tab .grid{display:grid;gap:14px;grid-template-columns:1fr}' +
+    '@media(min-width:900px){#dk-tab .grid{grid-template-columns:1fr 1fr}}' +
+    '#dk-tab .tc{border-radius:22px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,#141418,#101013);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}' +
+    '#dk-tab .tc.mine{border-color:rgba(139,92,246,.35)}' +
+    '#dk-tab .top{display:flex;align-items:center;justify-content:space-between;gap:10px}' +
+    '#dk-tab .sym{display:flex;align-items:center;gap:10px;min-width:0}' +
+    '#dk-tab .sym b{font-size:18px;letter-spacing:-.01em}' +
+    '#dk-tab .dir{font:700 11px "JetBrains Mono",monospace;letter-spacing:.06em;padding:4px 9px;border-radius:999px}' +
+    '#dk-tab .dir.buy{background:rgba(52,211,153,.14);color:#34d399}#dk-tab .dir.sell{background:rgba(248,113,113,.14);color:#f87171}' +
+    '#dk-tab .st{font:500 11px "JetBrains Mono",monospace;color:#9a9aa4;text-transform:uppercase;letter-spacing:.06em}' +
+    '#dk-tab .you{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);font-size:13px;color:#b4b4bb}' +
+    '#dk-tab .you b{color:#fff;font-weight:600}#dk-tab .you .pl{font:600 14px "JetBrains Mono",monospace}' +
+    '#dk-tab .pl.up{color:#34d399}#dk-tab .pl.dn{color:#f87171}' +
+    '#dk-tab .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}' +
+    '#dk-tab .acts button{min-height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#f4f4f5;font:600 13px "Space Grotesk",system-ui;cursor:pointer;padding:0 10px;position:relative}' +
+    '#dk-tab .acts button.sug{border-color:#8b5cf6;background:rgba(139,92,246,.16)}' +
+    '#dk-tab .acts button.arm{background:#f2f2f5;color:#0b0b0d;border-color:#f2f2f5}' +
+    '#dk-tab .acts button.danger.arm{background:#f87171;border-color:#f87171;color:#0b0b0d}' +
+    '#dk-tab .acts button:disabled{opacity:.38;cursor:default}' +
+    '#dk-tab .acts button small{display:block;font:500 10px "JetBrains Mono",monospace;color:#c4b5fd;margin-top:1px}' +
+    '#dk-tab .acts button.arm small{color:inherit}' +
+    '#dk-tab .res{font-size:13px;color:#b4b4bb}#dk-tab .res.bad{color:#f0a0a0}' +
+    '#dk-tab .tl{display:flex;flex-direction:column;gap:0;margin-top:2px}' +
+    '#dk-tab .ev{display:grid;grid-template-columns:14px 1fr;gap:10px;padding:0 0 12px}' +
+    '#dk-tab .ev:last-child{padding-bottom:0}' +
+    '#dk-tab .ev .dot{position:relative}' +
+    '#dk-tab .ev .dot:before{content:"";position:absolute;left:3px;top:5px;width:8px;height:8px;border-radius:50%;background:#52525b}' +
+    '#dk-tab .ev .dot:after{content:"";position:absolute;left:6.5px;top:16px;bottom:-12px;width:1px;background:rgba(255,255,255,.1)}' +
+    '#dk-tab .ev:last-child .dot:after{display:none}' +
+    '#dk-tab .ev.k-tp .dot:before{background:#34d399}#dk-tab .ev.k-sl .dot:before{background:#f87171}#dk-tab .ev.k-act .dot:before{background:#8b5cf6}' +
+    '#dk-tab .ev .w{font:500 11px "JetBrains Mono",monospace;color:#8b8b94;margin-bottom:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}' +
+    '#dk-tab .ev .t{font-size:14px;line-height:1.4;white-space:pre-wrap;word-break:break-word;color:#e4e4e7}' +
+    '#dk-tab .chip{border-radius:999px;padding:1px 8px;font:600 10px "JetBrains Mono",monospace;letter-spacing:.03em;background:rgba(255,255,255,.07);color:#d4d4d8}' +
+    '#dk-tab .chip.g{background:rgba(52,211,153,.14);color:#34d399}#dk-tab .chip.r{background:rgba(248,113,113,.14);color:#f87171}#dk-tab .chip.v{background:rgba(139,92,246,.2);color:#c4b5fd}' +
+    '#dk-tab .more{align-self:flex-start;background:none;border:0;color:#c4b5fd;font:600 13px "Space Grotesk",system-ui;cursor:pointer;padding:6px 0;min-height:36px}' +
+    '#dk-tab h4{margin:22px 0 10px;font:600 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#8b8b94}' +
+    '#dk-tab .chat{border-radius:16px;border:1px solid rgba(255,255,255,.07);padding:10px 12px;margin-bottom:8px;font-size:13px;color:#b4b4bb}' +
+    '#dk-tab .chat time{display:block;font:500 11px "JetBrains Mono",monospace;color:#71717a;margin-bottom:2px}' +
+    '#dk-tab .empty{padding:44px 18px;text-align:center;border-radius:22px;border:1px dashed rgba(255,255,255,.14);color:#9a9aa4;font-size:14px;line-height:1.5}' +
+    '#dk-tab .empty b{display:block;color:#f4f4f5;font-size:16px;margin-bottom:4px}' +
+    '@media(max-width:480px){#dk-tab .acts button{font-size:12.5px}}';
+
+  function css() {
+    if (document.getElementById('dk-css')) return;
+    var s = document.createElement('style'); s.id = 'dk-css'; s.textContent = CSS; document.head.appendChild(s);
+  }
+
+  function when(iso) {
+    var d = new Date(iso); if (isNaN(d)) return '';
+    var t = d.toTimeString().slice(0, 5);
+    return d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' ' + t;
+  }
+  function dirOf(p) { var t = String(p.type == null ? '' : p.type).toLowerCase(); if (/sell/.test(t) || t === '1') return 'sell'; if (/buy/.test(t) || t === '0') return 'buy'; return ''; }
+  function mineFor(sig) {
+    var sym = String(sig.symbol || '').toUpperCase();
+    return poss.filter(function (p) { var ps = String(p.symbol || '').toUpperCase(); return ps && sym && (ps === sym || ps.indexOf(sym) === 0 || sym.indexOf(ps) === 0) && dirOf(p) === sig.direction; });
+  }
+  function money(n) { n = Number(n) || 0; return (n >= 0 ? '+' : '−') + '$' + Math.abs(n).toFixed(2); }
+
+  // group the signal-linked messages by signal, newest signal activity first
+  function groups() {
+    var map = {}, order = [];
+    msgs.forEach(function (m) {
+      if (!m.signal) return;
+      var id = m.signal.id;
+      if (!map[id]) { map[id] = { sig: m.signal, list: [] }; order.push(id); }
+      map[id].list.push(m);
+    });
+    var out = order.map(function (id) { var g = map[id]; g.list.sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); }); g.last = Date.parse(g.list[0].at); g.hold = mineFor(g.sig); return g; });
+    out.sort(function (a, b) { return (b.hold.length ? 1 : 0) - (a.hold.length ? 1 : 0) || b.last - a.last; });
+    return out;
+  }
+  function suggested(g) {
+    var s = {};
+    g.list.slice(0, 3).forEach(function (m) { (m.kinds || []).forEach(function (k) { s[k] = m; }); });
+    return s;
+  }
+  function eventHTML(m) {
+    var ks = m.kinds || [], cls = '', chips = '';
+    if (ks.indexOf('sl_hit') >= 0) { cls = 'k-sl'; chips += '<span class="chip r">Stop hit</span>'; }
+    if (ks.indexOf('tp_hit') >= 0) { cls = cls || 'k-tp'; chips += '<span class="chip g">' + (m.tps && m.tps.length ? 'TP' + m.tps.join(' & ') + ' hit' : 'Target hit') + (m.pips ? ' · ' + (m.pips > 0 ? '+' : '') + m.pips + ' pips' : '') + '</span>'; }
+    if (ks.indexOf('partials') >= 0) { cls = cls || 'k-act'; chips += '<span class="chip v">Take partials</span>'; }
+    if (ks.indexOf('move_be') >= 0) { cls = cls || 'k-act'; chips += '<span class="chip v">Break even</span>'; }
+    if (ks.indexOf('move_sl') >= 0) { cls = cls || 'k-act'; chips += '<span class="chip v">Stop to ' + esc(m.price) + '</span>'; }
+    if (ks.indexOf('close_all') >= 0) { cls = cls || 'k-act'; chips += '<span class="chip v">Close</span>'; }
+    if (m.conditional) chips += '<span class="chip">if you hold</span>';
+    return '<div class="ev ' + cls + '"><span class="dot"></span><div><div class="w"><span>' + esc(when(m.at)) + '</span>' + chips + '</div><div class="t">' + esc(m.text) + '</div></div></div>';
+  }
+  function btn(g, kind, label, sub, danger) {
+    var key = g.sig.id + ':' + kind, isArm = armed === key, s = suggested(g), sug = !!s[kind];
+    var holding = g.hold.length > 0, txt = isArm ? 'Tap again to confirm' : label;
+    return '<button type="button" data-a="' + kind + '" data-s="' + esc(g.sig.id) + '"' + (holding ? '' : ' disabled') + ' class="' + (isArm ? 'arm ' : '') + (sug && !isArm ? 'sug ' : '') + (danger ? 'danger' : '') + '">' + esc(txt) + (sub && !isArm ? '<small>' + esc(sub) + '</small>' : isArm ? '<small>' + esc(g.sig.symbol) + ' ' + esc(g.sig.direction.toUpperCase()) + '</small>' : '') + '</button>';
+  }
+  function card(g) {
+    var s = g.sig, h = g.hold, pl = h.reduce(function (a, p) { return a + (Number(p.profit) || 0); }, 0), lots = h.reduce(function (a, p) { return a + (Number(p.volume) || 0); }, 0);
+    var sg = suggested(g), stopMsg = sg.move_sl, st = busy[s.id];
+    var you = h.length
+      ? '<div class="you"><span>You\'re in · <b>' + lots.toFixed(2) + ' lots</b></span><span class="pl ' + (pl >= 0 ? 'up' : 'dn') + '">' + money(pl) + '</span></div>'
+      : '<div class="you"><span>' + (posOk ? 'You\'re not in this trade' : 'Checking your trades…') + '</span></div>';
+    var shown = expanded[s.id] ? g.list : g.list.slice(0, 3);
+    var more = g.list.length > 3 ? '<button type="button" class="more" data-more="' + esc(s.id) + '">' + (expanded[s.id] ? 'Show less' : 'Show ' + (g.list.length - 3) + ' earlier') + '</button>' : '';
+    return '<div class="tc' + (h.length ? ' mine' : '') + '"><div class="top"><div class="sym"><b>' + esc(s.symbol) + '</b><span class="dir ' + esc(s.direction) + '">' + esc(String(s.direction).toUpperCase()) + '</span></div><span class="st">' + esc(s.status || '') + '</span></div>' + you +
+      '<div class="acts">' + btn(g, 'move_be', 'Break even', sg.move_be ? 'Trader asked' : '') + btn(g, 'partials', 'Take partials', sg.partials ? 'Trader asked · half' : 'Closes half') +
+      (stopMsg && stopMsg.price ? btn(g, 'move_sl', 'Move stop', 'To ' + stopMsg.price) : '') + btn(g, 'close_all', 'Close trade', sg.close_all ? 'Trader asked' : '', true) + '</div>' +
+      (st ? '<div class="res' + (st.bad ? ' bad' : '') + '">' + esc(st.msg) + '</div>' : '') +
+      '<div class="tl">' + shown.map(eventHTML).join('') + '</div>' + more + '</div>';
+  }
+
+  function panel() {
+    var hs = groups(), loose = msgs.filter(function (m) { return !m.signal; }).slice(0, 8);
+    var al = alerts === null ? '' :
+      '<div class="al"><span><b>Alert me on trader updates</b>A push each time the trader says partials, break even, move stop or close on a trade you are in.</span><button type="button" class="sw" role="switch" aria-label="Alert me on trader updates" aria-checked="' + (alerts ? 'true' : 'false') + '" data-al></button></div>';
+    var body = hs.length ? '<div class="grid">' + hs.map(card).join('') + '</div>' :
+      '<div class="empty"><b>' + (loaded ? 'No trade updates yet' : 'Loading the desk…') + '</b>' + (loaded ? 'When the trader posts an update on a trade (partials, break even, a new stop, close) it appears here with one-tap buttons.' : errorText) + '</div>';
+    var chat = loose.length ? '<h4>From the channel</h4>' + loose.map(function (m) { return '<div class="chat"><time>' + esc(when(m.at)) + '</time>' + esc(m.text) + '</div>'; }).join('') : '';
+    return '<div class="hd"><b>Trader desk</b><span class="live">Live</span></div>' + al + body + chat;
+  }
+
+  // ── mounting ────────────────────────────────────────────────────────────
+  function rowEl() {
+    var b = Array.prototype.filter.call(document.querySelectorAll('button'), function (e) { return e.textContent.trim() === 'Active Trades' && !e.closest('[data-s2-nav]'); })[0];
+    if (!b) return null;
+    var row = b.parentElement;
+    var sig = Array.prototype.filter.call(row.children, function (e) { return e.textContent.trim() === 'Signals'; })[0];
+    return sig ? row : null;
+  }
+  function pill(row) {
+    var p = document.getElementById('dk-pill');
+    var tpl = Array.prototype.filter.call(row.children, function (e) { return e.textContent.trim() === 'Stats'; })[0] || row.children[1];
+    if (!p) {
+      p = document.createElement('button'); p.type = 'button'; p.id = 'dk-pill'; p.className = tpl.className.replace(/\bmem-chip-on\b|\bactive\b/g, '');
+      p.addEventListener('click', function (e) { e.stopPropagation(); toggle(true); });
+      var after = Array.prototype.filter.call(row.children, function (e) { return e.textContent.trim() === 'Active Trades'; })[0];
+      row.insertBefore(p, after ? after.nextSibling : null);
+      row.addEventListener('click', function (e) { if (on && !e.target.closest('#dk-pill')) toggle(false); }, true);
+    }
+    var n = on ? 0 : unread();
+    p.className = p.className.replace(/\bon\b/g, '').trim() + (on ? ' on' : '');
+    p.innerHTML = 'Desk' + (n ? '<i>' + n + '</i>' : '');
+    row.classList.add('dk-row'); row.classList.toggle('dk-on', on);
+    return p;
+  }
+  function apply() {
+    css();
+    var row = rowEl(), tab = document.getElementById('dk-tab');
+    if (!row || !signedIn || hidden) { if (tab) tab.remove(); var p0 = document.getElementById('dk-pill'); if (p0 && (!row || hidden)) p0.remove(); return; }
+    pill(row);
+    if (!on) {
+      if (tab) tab.remove();
+      Array.prototype.forEach.call(document.querySelectorAll('[data-dk-hide]'), function (e) { e.removeAttribute('data-dk-hide'); });
+      return;
+    }
+    // hide everything that follows the pill row, show the desk in its place
+    var sib = row.nextElementSibling;
+    while (sib) { if (sib.id !== 'dk-tab') sib.setAttribute('data-dk-hide', ''); sib = sib.nextElementSibling; }
+    if (!tab) { tab = document.createElement('div'); tab.id = 'dk-tab'; row.parentNode.insertBefore(tab, row.nextSibling); tab.addEventListener('click', onClick); }
+    else if (tab.previousElementSibling !== row) row.parentNode.insertBefore(tab, row.nextSibling);
+    var scroller = window.scrollY, html = panel();
+    if (tab.__html !== html) { tab.innerHTML = html; tab.__html = html; if (window.scrollY !== scroller) window.scrollTo(0, scroller); }
+  }
+  var raf = 0;
+  function schedule() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; try { apply(); } catch (e) { window.__dkErr = String(e && e.stack || e); } }); }
+
+  function toggle(v) {
+    on = v; armed = '';
+    if (on) { try { localStorage.setItem(SEEN, String(Date.now())); } catch (e) {} loadFeed(); loadPos(); loadAlerts(); }
+    schedule();
+  }
+
+  function onClick(e) {
+    var el = e.target.closest('button'); if (!el) return;
+    if (el.hasAttribute('data-al')) { setAlerts(!alerts); return; }
+    if (el.hasAttribute('data-more')) { var id = el.getAttribute('data-more'); expanded[id] = !expanded[id]; render(); return; }
+    var a = el.getAttribute('data-a'), sid = el.getAttribute('data-s');
+    if (a && sid) act(sid, a);
+  }
+  function render() { var t = document.getElementById('dk-tab'); if (t) t.__html = ''; schedule(); }
+  function say(id, msg, bad) { busy[id] = { msg: msg, bad: !!bad }; render(); }
+
+  function act(sid, kind) {
+    var g = groups().filter(function (x) { return x.sig.id === sid; })[0]; if (!g || !g.hold.length) return;
+    var key = sid + ':' + kind;
+    if (armed !== key) { armed = key; delete busy[sid]; render(); setTimeout(function () { if (armed === key) { armed = ''; render(); } }, 6000); return; }
+    armed = ''; say(sid, 'Working…');
+    var price = suggested(g).move_sl && suggested(g).move_sl.price;
+    call('getFxRelayerPositions', {}).then(function (r) {
+      if (r.__status === 402) { say(sid, 'Subscribe to use the desk.', true); return; }
+      if (!r.positions) { say(sid, r.error || 'Could not read your open trades.', true); return; }
+      poss = r.positions; posOk = true;
+      var hit = mineFor(g.sig);
+      if (!hit.length) { say(sid, 'No open ' + g.sig.symbol + ' ' + g.sig.direction.toUpperCase() + ' trade on your account.', true); return; }
+      var done = 0, fails = [], i = 0;
+      (function next() {
+        if (i >= hit.length) { say(sid, fails.length ? (done ? 'Done on ' + done + ', but: ' : '') + fails[0] : 'Done on ' + done + ' trade' + (done > 1 ? 's' : '') + '.', !!fails.length && !done); loadPos(); return; }
+        var p = hit[i++], body, fn;
+        if (kind === 'move_be') { fn = 'setBreakeven'; body = { ticket: p.ticket }; }
+        else if (kind === 'close_all') { fn = 'closeFxRelayerPosition'; body = { ticket: p.ticket }; }
+        else if (kind === 'move_sl') { fn = 'setPositionStop'; body = { ticket: p.ticket, sl: price }; }
+        else { var half = Math.floor(Number(p.volume) / 2 * 100 + 1e-9) / 100; if (!(half >= 0.01)) { fails.push('A trade is too small for partials.'); return next(); } fn = 'closeFxRelayerPosition'; body = { ticket: p.ticket, close_volume: half }; }
+        call(fn, body).then(function (x) { if (x.error || (x.__status && x.__status >= 400)) fails.push(x.error || 'That did not go through.'); else done++; next(); }).catch(function () { fails.push('Connection problem.'); next(); });
+      })();
+    }).catch(function () { say(sid, 'Connection problem.', true); });
+  }
+
+  function loadFeed() {
+    if (!signedIn || hidden || !tok()) return;
+    call('deskFeed', {}).then(function (r) {
+      if (r.__status === 402 || r.__status === 401) { hidden = true; schedule(); return; }
+      if (Array.isArray(r.messages)) { msgs = r.messages; loaded = true; schedule(); }
+      else if (!loaded) { errorText = 'Could not load the desk. Pull to refresh.'; schedule(); }
+    }).catch(function () { if (!loaded) { errorText = 'Connection problem.'; schedule(); } });
+  }
+  function loadPos() {
+    if (!signedIn || hidden || !tok()) return;
+    call('getFxRelayerPositions', {}).then(function (r) { if (r.positions) { poss = r.positions; posOk = true; schedule(); } }).catch(function () {});
+  }
+  function loadAlerts() {
+    call('pushNotify', { action: 'prefs' }).then(function (r) { if (r && r.prefs) { alerts = r.prefs.desk_updates !== false; schedule(); } }).catch(function () {});
+  }
+  function setAlerts(v) {
+    alerts = v; render();
+    call('pushNotify', { action: 'setPrefs', prefs: { desk_updates: v } }).then(function (r) { if (r && r.prefs) { alerts = r.prefs.desk_updates !== false; render(); } }).catch(function () {});
+  }
+
+  function start(u) {
+    if (!u || !u.id || signedIn) return; signedIn = true;
+    setTimeout(loadFeed, 2000);
+    feedTimer = setInterval(function () { if (!document.hidden) loadFeed(); }, 30000);
+    posTimer = setInterval(function () { if (on && !document.hidden) loadPos(); }, 8000);
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+    schedule();
+    try { if (/[?&]desk=1/.test(location.search)) { var t0 = setInterval(function () { if (rowEl()) { clearInterval(t0); toggle(true); } }, 400); setTimeout(function () { clearInterval(t0); }, 10000); } } catch (e) {}
+  }
+  var f = window.fetch; if (!f) return;
+  window.fetch = function (input) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    var p = f.apply(this, arguments);
+    if (/\/entities\/User\/me(\?|$)/.test(url)) p.then(function (r) { r.clone().json().then(start).catch(function () {}); }, function () {});
+    return p;
+  };
+  try {
+    var xo = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (m, url) {
+      var self = this, u = String(url || '');
+      if (/\/entities\/User\/me(\?|$)/.test(u)) this.addEventListener('load', function () { try { start(JSON.parse(self.responseText)); } catch (e) {} });
+      return xo.apply(this, arguments);
+    };
+  } catch (e) {}
+})();
