@@ -18,7 +18,7 @@
 // forgiving pattern. A message that matches nothing is "chatter" and is still
 // shown in the feed; it just has no button.
 
-export type DeskKind = 'be_hit' | 'tp_hit' | 'sl_hit' | 'partials' | 'move_be' | 'move_sl' | 'close_all' | 'wait' | 'chatter';
+export type DeskKind = 'close_if' | 'add_entry' | 'be_hit' | 'tp_hit' | 'sl_hit' | 'partials' | 'move_be' | 'move_sl' | 'close_all' | 'wait' | 'chatter';
 
 export type DeskRead = {
   kinds: DeskKind[];
@@ -58,7 +58,11 @@ export function classifyDeskMessage(raw: any): DeskRead {
   if (be && !mp) kinds.add('move_be');
 
   if (/partial|close some (?:entries|trades|positions)|take some (?:profit|off)|secure.{0,20}profit/.test(low)) kinds.add('partials');
-  if (/close (?:all|everything|the trade|it all|now)|trade closed|exit (?:now|the trade)/.test(low)) kinds.add('close_all');
+  // "if price goes past 3570 close": a standing instruction with a level, not an order to close right now
+  const ci = low.match(/(?:if|when)\s+(?:the\s+)?price\s+(?:goes|moves|breaks|closes|passes|is|gets)?\s*(?:past|above|below|through|over|under)\s*(\d{3,6}(?:[.,]\d+)?)[^.\n]{0,20}\bclose\b/) || low.match(/\bclose\b[^.\n]{0,12}(?:if|when)\s+(?:the\s+)?price\s+(?:goes|moves|breaks|closes|passes|is|gets)?\s*(?:past|above|below|through|over|under)\s*(\d{3,6}(?:[.,]\d+)?)/);
+  if (ci) { price = num(ci[1]); kinds.add('close_if'); }
+  else if (/close (?:all|everything|the trade|it all|now|out)|trade closed|exit (?:now|the trade)|^\s*close\W*$|^\s*close\s+(?:it|them|trade|trades|position|positions)\W*$/.test(low)) kinds.add('close_all');
+  if (/(?:take|add|enter|open|look for)\s+(?:some\s+)?(?:more|another|extra|additional)\s+(?:entr(?:y|ies)|trades?|positions?)|more entries|add(?:ing)?\s+(?:more\s+)?entries/.test(low)) kinds.add('add_entry');
   if (/wait for (?:price|entry|the entry|recovery)|wait for price to reach/.test(low)) kinds.add('wait');
 
   const pm = low.match(/([+-]?\d+(?:[.,]\d+)?)\s*pips/);

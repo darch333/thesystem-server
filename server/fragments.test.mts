@@ -65,4 +65,12 @@ t("an edit after the signal was made changes nothing", !r.composed && /not chang
 
 // the day's other messages are not pieces
 t("chatter is nothing", readPiece("GLM Forwarding") === null && readPiece("Make sure your SL is at BE") === null);
+
+const { classifyDeskMessage: cl } = await import("../app/shared/desk/classify.ts");
+t("CLOSE with an emoji is a close", cl("CLOSE ❌").kinds.includes("close_all"), cl("CLOSE ❌"));
+t("if price goes past 3570 close is a standing instruction, not a close now", cl("If price goes past 3570 close").kinds.includes("close_if") && !cl("If price goes past 3570 close").kinds.includes("close_all") && cl("If price goes past 3570 close").price === 3570, cl("If price goes past 3570 close"));
+t("take more entries", cl("take more entries").kinds.includes("add_entry") && cl("Add more entries here").kinds.includes("add_entry"));
+t("partials and move stop still read", cl("take partials").kinds.includes("partials") && cl("move SL to 3560").kinds.includes("move_sl"));
+t("chatter stays chatter", cl("good morning").kinds.join() === "chatter");
+t("closing price words are not a close", !cl("the candle closed above").kinds.includes("close_all"));
 console.log(bad ? `${bad} FAILED` : "all ok"); process.exit(bad ? 1 : 0);

@@ -50,7 +50,7 @@ export default async function (req: Request) {
         pips: m.pips ?? null,
         conditional: !!m.conditional,
         link: m.link || '',
-        ...(() => { const d = deskInfo(dn, s?.origin_chat_id || m.chat_id, s ? s.origin_thread_id : m.thread_id); return { desk: d.key, trader: d.name, logo: d.logo }; })(),
+        ...(() => { const d = deskInfo(dn, s?.origin_chat_id || m.chat_id, s ? s.origin_thread_id : m.thread_id); return { desk: d.key, trader: d.name, logo: d.logo, sub: d.sub }; })(),
         signal: s ? { id: s.id, pair: s.pair, symbol: s.broker_symbol || s.pair, direction: String(s.direction || '').toLowerCase(), status: s.status } : null,
       });
       if (out.length >= 60) break;
@@ -61,7 +61,7 @@ export default async function (req: Request) {
       if (!s.origin_chat_id || !signalVisible(s, access, user.id)) continue;
       const d = deskInfo(dn, s.origin_chat_id, s.origin_thread_id);
       if (d.hidden) continue;
-      if (!deskMap.has(d.key)) deskMap.set(d.key, { key: d.key, name: d.name, logo: d.logo });
+      if (!deskMap.has(d.key)) deskMap.set(d.key, { key: d.key, name: d.name, logo: d.logo, sub: d.sub });
     }
     return Response.json({ ok: true, messages: out, desks: [...deskMap.values()] });
   } catch (e: any) {

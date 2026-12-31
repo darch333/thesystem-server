@@ -27,5 +27,6 @@ export function deskInfo(n: DeskNames, chat: any, thread: any) {
   const own = String(n.overrides[cid + (tid ? `:${tid}` : '')] || n.overrides[cid] || '').trim();
   // one desk per channel: its topics share the channel's desk unless one was named on purpose (e.g. Corvax)
   const name = own || base;
-  return { hidden: own === '__hide__', key: cid + (tid && n.overrides[cid + ':' + tid] ? `:${tid}` : ''), name, base, logo: 'c' + cid.replace(/[^0-9]/g, '') };
+  const sub = (topic ? topic.replace(/\s*\(([^)]*)\)\s*$/, ' · $1') : '') || 'Signals';
+  return { sub, hidden: own === '__hide__', key: cid + (tid && n.overrides[cid + ':' + tid] ? `:${tid}` : ''), name, base, logo: 'c' + cid.replace(/[^0-9]/g, '') };
 }

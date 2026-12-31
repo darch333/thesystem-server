@@ -6,7 +6,7 @@
    Remove the script tag in index.html to remove it. */
 (function () {
   var APP = '6a74f2003f7b0b8c2e11b5c5', SEEN = 'sys:desktab:seen';
-  var pick = (function () { try { return localStorage.getItem('sys:desktab:pick') || ''; } catch (e) { return ''; } })(), msgs = [], deskList = [], poss = [], posOk = false, on = false, hidden = false, signedIn = false, alerts = null, busy = {}, armed = '', expanded = {}, loaded = false, errorText = '';
+  var pick = (function () { try { return localStorage.getItem('sys:desktab:pick') || ''; } catch (e) { return ''; } })(), subPick = '', justOff = false, msgs = [], deskList = [], poss = [], posOk = false, on = false, hidden = false, signedIn = false, alerts = null, busy = {}, armed = '', expanded = {}, loaded = false, errorText = '';
   var feedTimer = null, posTimer = null; window.__dk = function () { return { signedIn: signedIn, hidden: hidden, row: !!rowEl() }; };
 
   function tok() { try { return localStorage.getItem('base44_access_token') || localStorage.getItem('token') || ''; } catch (e) { return ''; } }
@@ -20,10 +20,19 @@
 
   var CSS = '' +
     '[data-dk-hide]{display:none!important}' +
-    '#dk-pill{position:relative}' +
-    '#dk-pill.on{background:#f2f2f5!important;color:#0b0b0d!important;border-color:#f2f2f5!important}' +
-    '.dk-row.dk-on>button:not(#dk-pill){background:transparent!important;color:#9a9aa4!important;border-color:rgba(255,255,255,.09)!important}' +
-    '#dk-pill i{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;border-radius:999px;background:#8b5cf6;color:#fff;font:700 11px/18px "Space Grotesk",system-ui;text-align:center;padding:0 5px;font-style:normal}' +
+    '[data-dk-nsig]{display:none!important}' +
+    '#dk-seg{position:relative;display:flex;width:100%;max-width:360px;margin-top:20px;padding:4px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}' +
+    '#dk-seg .th{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:#f2f2f5;transition:transform .28s cubic-bezier(.3,.8,.3,1)}' +
+    '#dk-seg.on .th{transform:translateX(100%)}' +
+    '#dk-seg button{position:relative;z-index:1;flex:1;min-height:42px;border:0;background:transparent;color:#9a9aa4;font:600 14px "Space Grotesk",system-ui;cursor:pointer;border-radius:999px;transition:color .2s}' +
+    '#dk-seg button.a{color:#0b0b0d}' +
+    '#dk-seg i{position:absolute;top:2px;right:14px;min-width:18px;height:18px;border-radius:999px;background:#8b5cf6;color:#fff;font:700 11px/18px "Space Grotesk",system-ui;text-align:center;padding:0 5px;font-style:normal}' +
+    '#dk-tab{animation:dkr .28s cubic-bezier(.3,.8,.3,1)}@keyframes dkr{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}' +
+    '[data-dk-left]{animation:dkl .28s cubic-bezier(.3,.8,.3,1)}@keyframes dkl{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}' +
+    '#dk-tab .sub{position:relative;margin:0 0 14px;max-width:360px}' +
+    '#dk-tab .sub select{appearance:none;-webkit-appearance:none;width:100%;min-height:46px;padding:0 44px 0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#f4f4f5;font:600 14px "Space Grotesk",system-ui}' +
+    '#dk-tab .sub:after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;border-right:2px solid #9a9aa4;border-bottom:2px solid #9a9aa4;transform:translateY(-70%) rotate(45deg);pointer-events:none}' +
+    '#dk-tab .sub option{background:#17171c;color:#f4f4f5}' +
     '#dk-tab{margin-top:16px;color:#f4f4f5;font-family:"Space Grotesk",system-ui,sans-serif}' +
     '#dk-tab .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}' +
     '#dk-tab .hd b{font-size:20px;letter-spacing:-.01em}' +
@@ -144,9 +153,9 @@
   function groups() {
     var map = {}, order = [];
     msgs.forEach(function (m) {
-      if (!m.signal || dkey(m) !== cur()) return;
+      if (!m.signal || dkey(m) !== cur() || (subPick && (m.sub || 'Signals') !== subPick)) return;
       var id = m.signal.id;
-      if (!map[id]) { map[id] = { sig: m.signal, list: [] }; order.push(id); }
+      if (!map[id]) { map[id] = { sig: m.signal, list: [], sub: m.sub || 'Signals' }; order.push(id); }
       map[id].list.push(m);
     });
     var out = order.map(function (id) { var g = map[id]; g.list.sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); }); g.last = Date.parse(g.list[0].at); g.hold = mineFor(g.sig); return g; });
@@ -158,6 +167,12 @@
     g.list.slice(0, 3).forEach(function (m) { (m.kinds || []).forEach(function (k) { s[k] = m; }); });
     return s;
   }
+  function subsOf() {
+    var k = cur(), set = {};
+    msgs.forEach(function (m) { if (dkey(m) === k) set[m.sub || 'Signals'] = 1; });
+    deskList.forEach(function (d) { if (dkey({ name: d.name }) === k) set[d.sub || 'Signals'] = 1; });
+    return Object.keys(set).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });
+  }
   function cur() { var d = desks(); if (!d.length) return ''; return d.filter(function (x) { return x.key === pick; }).length ? pick : d[0].key; }
   function eventHTML(m) {
     var ks = m.kinds || [], cls = '', chips = '';
@@ -167,6 +182,8 @@
     if (ks.indexOf('partials') >= 0) { cls = cls || 'k-act'; chips += '<span class="chip v">Take partials</span>'; }
     if (ks.indexOf('move_be') >= 0) { cls = cls || 'k-act'; chips += '<span class="chip v">Break even</span>'; }
     if (ks.indexOf('move_sl') >= 0) { cls = cls || 'k-act'; chips += '<span class="chip v">Stop to ' + esc(m.price) + '</span>'; }
+    if (ks.indexOf('close_if') >= 0) { cls = cls || 'k-act'; chips += '<span class="chip v">Close if price passes ' + esc(m.price) + '</span>'; }
+    if (ks.indexOf('add_entry') >= 0) { cls = cls || 'k-act'; chips += '<span class="chip v">More entries</span>'; }
     if (ks.indexOf('close_all') >= 0) { cls = cls || 'k-act'; chips += '<span class="chip v">Close</span>'; }
     if (m.conditional) chips += '<span class="chip">if you hold</span>';
     return '<div class="ev ' + cls + '"><span class="dot"></span><div><div class="w"><span>' + esc(when(m.at)) + '</span>' + chips + '</div><div class="t">' + esc(m.text) + '</div></div></div>';
@@ -199,10 +216,17 @@
       '<div class="al"><span><b>Alert me on trader updates</b>A push each time a trader says partials, break even, move stop or close on a trade you are in.</span><button type="button" class="sw" role="switch" aria-label="Alert me on trader updates" aria-checked="' + (alerts ? 'true' : 'false') + '" data-al></button></div>';
     var tabs = ds.length > 1 ? '<div class="tabs">' + ds.map(function (d) { return '<button type="button" class="tb' + (d.key === key ? ' on' : '') + '" data-d="' + esc(d.key) + '">' + badge(d.name, true, d.logo) + esc(d.name) + (d.n ? '<em>' + d.n + '</em>' : '') + '</button>'; }).join('') + '</div>' : '';
     var head = key ? '<div class="dh">' + badge(dcur.name, false, dcur.logo) + '<div><b>' + esc(dcur.name) + '</b><span>' + (hs.length ? hs.length + ' trade' + (hs.length > 1 ? 's' : '') + ' with updates' : 'Waiting for the trader') + '</span></div></div>' : '';
-    var body = hs.length ? '<div class="grid h">' + hs.map(function (g, i) { return card(g, i === 0); }).join('') + '</div>' :
+    var subs = subsOf(), dd = subs.length > 1 ? '<div class="sub"><select data-sub aria-label="Channel topic"><option value="">All topics</option>' + subs.map(function (x) { return '<option value="' + esc(x) + '"' + (x === subPick ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' : '';
+    var bodyHtml = '';
+    if (hs.length) {
+      if (!subPick && subs.length > 1) {
+        subs.forEach(function (sb) { var part = hs.filter(function (g) { return g.sub === sb; }); if (part.length) bodyHtml += '<h4>' + esc(sb) + '</h4><div class="grid h">' + part.map(function (g) { return card(g, g === hs[0]); }).join('') + '</div>'; });
+      } else bodyHtml = '<div class="grid h">' + hs.map(function (g, i) { return card(g, i === 0); }).join('') + '</div>';
+    }
+    var body = hs.length ? bodyHtml :
       '<div class="calm">' + (key ? badge(dcur.name, false, dcur.logo) : '') + '<b>' + (loaded ? (key ? 'Waiting for ' + esc(dcur.name) : 'No trade updates yet') : 'Loading the desk…') + '</b>' + (loaded ? 'When the trader posts an update on a trade (partials, break even, a new stop, close) it shows up here with one-tap buttons.' : errorText) + '</div>';
     var chat = loose.length ? '<h4>From the channel</h4>' + loose.map(function (m) { return '<div class="chat"><time>' + esc(when(m.at)) + '</time>' + esc(m.text) + '</div>'; }).join('') : '';
-    return al + tabs + head + body + chat;
+    return al + tabs + head + dd + body + chat;
   }
 
   // ── mounting ────────────────────────────────────────────────────────────
@@ -214,35 +238,41 @@
     return sig ? row : null;
   }
   function pill(row) {
-    var p = document.getElementById('dk-pill');
-    var tpl = Array.prototype.filter.call(row.children, function (e) { return e.textContent.trim() === 'Stats'; })[0] || row.children[1];
-    if (!p) {
-      p = document.createElement('button'); p.type = 'button'; p.id = 'dk-pill'; p.className = tpl.className.replace(/\bmem-chip-on\b|\bactive\b/g, '');
-      p.addEventListener('click', function (e) { e.stopPropagation(); toggle(true); });
-      var after = Array.prototype.filter.call(row.children, function (e) { return e.textContent.trim() === 'Active Trades'; })[0];
-      row.insertBefore(p, after ? after.nextSibling : null);
-      row.addEventListener('click', function (e) { if (on && !e.target.closest('#dk-pill')) toggle(false); }, true);
-    }
-    var n = on ? 0 : unread();
-    p.className = p.className.replace(/\bon\b/g, '').trim() + (on ? ' on' : '');
-    p.innerHTML = 'Desk' + (n ? '<i>' + n + '</i>' : '');
+    var seg = document.getElementById('dk-seg');
+    if (!seg) {
+      seg = document.createElement('div'); seg.id = 'dk-seg';
+      seg.innerHTML = '<span class="th"></span><button type="button" data-sg="s">Signals</button><button type="button" data-sg="d">Desk</button>';
+      row.parentNode.insertBefore(seg, row);
+      seg.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        if (b.getAttribute('data-sg') === 'd') toggle(true);
+        else { if (on) toggle(false); var ns = Array.prototype.filter.call(row.children, function (x) { return x.textContent.trim() === 'Signals' && x.tagName === 'BUTTON'; })[0]; if (ns) ns.click(); }
+      });
+      row.addEventListener('click', function (e) { if (on && !e.target.closest('#dk-seg')) toggle(false); }, true);
+    } else if (seg.nextElementSibling !== row) row.parentNode.insertBefore(seg, row);
+    Array.prototype.forEach.call(row.children, function (x) { if (x.tagName === 'BUTTON' && x.textContent.trim() === 'Signals') x.setAttribute('data-dk-nsig', ''); });
+    seg.classList.toggle('on', on);
+    var n = on ? 0 : unread(), btns = seg.querySelectorAll('button');
+    btns[0].className = on ? '' : 'a'; btns[1].className = on ? 'a' : '';
+    btns[1].innerHTML = 'Desk' + (n ? '<i>' + n + '</i>' : '');
     row.classList.add('dk-row'); row.classList.toggle('dk-on', on);
-    return p;
+    return seg;
   }
   function apply() {
     css();
     var row = rowEl(), tab = document.getElementById('dk-tab');
-    if (!row || !signedIn || hidden) { if (tab) tab.remove(); var p0 = document.getElementById('dk-pill'); if (p0 && (!row || hidden)) p0.remove(); return; }
+    if (!row || !signedIn || hidden) { if (tab) tab.remove(); var p0 = document.getElementById('dk-seg'); if (p0 && (!row || hidden)) p0.remove(); return; }
     pill(row);
     if (!on) {
       if (tab) tab.remove();
-      Array.prototype.forEach.call(document.querySelectorAll('[data-dk-hide]'), function (e) { e.removeAttribute('data-dk-hide'); });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-dk-hide]'), function (e) { e.removeAttribute('data-dk-hide'); if (justOff) { e.setAttribute('data-dk-left', ''); setTimeout(function () { e.removeAttribute('data-dk-left'); }, 320); } });
+      justOff = false;
       return;
     }
     // hide everything that follows the pill row, show the desk in its place
     var sib = row.nextElementSibling;
     while (sib) { if (sib.id !== 'dk-tab') sib.setAttribute('data-dk-hide', ''); sib = sib.nextElementSibling; }
-    if (!tab) { tab = document.createElement('div'); tab.id = 'dk-tab'; row.parentNode.insertBefore(tab, row.nextSibling); tab.addEventListener('click', onClick); }
+    if (!tab) { tab = document.createElement('div'); tab.id = 'dk-tab'; row.parentNode.insertBefore(tab, row.nextSibling); tab.addEventListener('click', onClick); tab.addEventListener('change', function (e) { if (e.target && e.target.hasAttribute('data-sub')) { subPick = e.target.value; render(); } }); }
     else if (tab.previousElementSibling !== row) row.parentNode.insertBefore(tab, row.nextSibling);
     var scroller = window.scrollY, html = panel();
     if (tab.__html !== html) { tab.innerHTML = html; tab.__html = html; if (window.scrollY !== scroller) window.scrollTo(0, scroller); }
@@ -251,7 +281,8 @@
   function schedule() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; try { apply(); } catch (e) { window.__dkErr = String(e && e.stack || e); } }); }
 
   function toggle(v) {
-    on = v; armed = '';
+    if (on && !v) justOff = true;
+    on = v; armed = ''; subPick = '';
     if (on) { try { localStorage.setItem(SEEN, String(Date.now())); } catch (e) {} loadFeed(); loadPos(); loadAlerts(); }
     schedule();
   }
