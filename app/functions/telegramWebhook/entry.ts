@@ -144,6 +144,22 @@ export default async function(req) {
     // is_topic_message / message_thread_id set and the text in message.text.
     // Private DMs and edits are ignored. The shared parser rejects
     // non-signal text, so group chat noise is skipped.
+    // An edited post in a channel that sends its signals in pieces replaces that piece in its draft.
+    const editedPost = update?.edited_channel_post || (update?.edited_message && (update.edited_message.chat?.type === "supergroup" || update.edited_message.chat?.type === "group") ? update.edited_message : null);
+    if (editedPost && typeof (editedPost.text ?? editedPost.caption) === "string") {
+      try {
+        const svcE = createClientFromRequest(req).asServiceRole;
+        const tcE = await svcE.entities.TelegramConfig.filter({ config_key: "main" }, { limit: 1 });
+        const tidE = editedPost.message_thread_id != null ? String(editedPost.message_thread_id) : "";
+        const fmtE = String((tidE && tcE.items?.[0]?.topic_formats?.[`${editedPost.chat.id}:${tidE}`]) || (!tidE ? (await svcE.entities.SignalChannel.filter({ chat_id: String(editedPost.chat.id) }, { limit: 1 })).items?.[0]?.format : "") || "");
+        if (fmtE === "fragments") {
+          const { assemble } = await import("../../shared/signals/fragments.ts");
+          const r: any = await assemble(svcE, { chatId: String(editedPost.chat.id), threadId: editedPost.message_thread_id, messageId: String(editedPost.message_id), text: String(editedPost.text ?? editedPost.caption), edited: true });
+          if (r.composed) await storeSignal(createClientFromRequest(req), r.composed, String(r.messageId), editedPost.chat.id, editedPost.message_thread_id, { composed: true });
+          return Response.json({ ok: true, edit: r.composed ? "signal_made" : (r.note || "kept") }, { status: 200 });
+        }
+      } catch (e: any) { console.warn("telegramWebhook: edited post check failed", e?.message); }
+    }
     const post = update?.channel_post || (update?.message?.chat?.type === "supergroup" || update?.message?.chat?.type === "group" ? update.message : null);
     if (!post) {
       branchLog("skipped", "not_a_channel_or_group_post", { update_type: kind, ...anyCtx });
@@ -247,7 +263,7 @@ export default async function(req) {
     const base44 = createClientFromRequest(req);
     const result = await storeSignal(base44, text, String(messageId), post.chat?.id, post.message_thread_id);
 
-    await deskRecord(!!result.ok && !result.duplicate);
+    await deskRecord(!!result.ok && !result.duplicate && !(result as any).flushed);
 
     if (!result.ok) {
       // Rejected: log the reason loudly so nothing that looked like a signal

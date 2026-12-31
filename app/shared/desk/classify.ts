@@ -18,7 +18,7 @@
 // forgiving pattern. A message that matches nothing is "chatter" and is still
 // shown in the feed; it just has no button.
 
-export type DeskKind = 'tp_hit' | 'sl_hit' | 'partials' | 'move_be' | 'move_sl' | 'close_all' | 'wait' | 'chatter';
+export type DeskKind = 'be_hit' | 'tp_hit' | 'sl_hit' | 'partials' | 'move_be' | 'move_sl' | 'close_all' | 'wait' | 'chatter';
 
 export type DeskRead = {
   kinds: DeskKind[];
@@ -48,12 +48,13 @@ export function classifyDeskMessage(raw: any): DeskRead {
   // an incoming / upcoming target is not a hit
   if (/incoming|almost|close to|about to/.test(low) && !/smashed again|hit again/.test(low) && kinds.has('tp_hit') && /incoming/.test(low)) kinds.delete('tp_hit');
 
+  if (/\bbe\s*hit\b|\bhit\s*be\b|stopped\s*(?:at|out at)\s*(?:be\b|break\s*-?\s*even)/.test(low)) kinds.add('be_hit');
   if (/\bsl\s*hit\b|\bhit\s*sl\b|stopped\s*out|stop\s*loss\s*hit/.test(low)) kinds.add('sl_hit');
 
   // stop moves
   const mp = low.match(/(?:move|set|put|trail)\s*(?:the\s*)?(?:sl|stop(?:\s*loss)?)\s*(?:to|at)\s*(\d{3,6}(?:[.,]\d+)?)/);
   if (mp) { price = num(mp[1]); kinds.add('move_sl'); }
-  const be = /(?:move|set|put|take)\s*(?:the\s*)?(?:sl|stop(?:\s*loss)?)?\s*(?:to\s*)?(?:be\b|break\s*-?\s*even|entry)|set\s*be\b|\bbe\b\s*now|risk[\s-]*free/.test(low);
+  const be = /(?:move|set|put|take)\s*(?:the\s*)?(?:sl|stop(?:\s*loss)?)?\s*(?:to\s*)?(?:be\b|break\s*-?\s*even|entry)|set\s*be\b|\bbe\b\s*now|risk[\s-]*free|\bsl\s*(?:is\s*)?(?:at|to|on)\s*(?:be\b|break\s*-?\s*even)/.test(low);
   if (be && !mp) kinds.add('move_be');
 
   if (/partial|close some (?:entries|trades|positions)|take some (?:profit|off)|secure.{0,20}profit/.test(low)) kinds.add('partials');

@@ -482,12 +482,13 @@ export async function tradeAlertsFor(svc: any, opts: any = {}) {
 const KIND_TEXT: Record<string, (r: any) => string> = {
   close_all: () => 'Trader says close the trade',
   sl_hit: () => 'Stop hit',
+  be_hit: () => 'Stopped at break even',
   move_sl: (r) => (r.price ? `Trader moved the stop to ${r.price}` : 'Trader moved the stop'),
   move_be: () => 'Trader says move your stop to break even',
   partials: () => 'Trader says take partials',
   tp_hit: (r) => `${(r.tps || []).length ? `TP${(r.tps || []).join(' & ')}` : 'Target'} hit${r.pips ? ` · ${r.pips > 0 ? '+' : ''}${r.pips} pips` : ''}`,
 };
-const KIND_ORDER = ['close_all', 'sl_hit', 'move_sl', 'move_be', 'partials', 'tp_hit'];
+const KIND_ORDER = ['close_all', 'sl_hit', 'be_hit', 'move_sl', 'move_be', 'partials', 'tp_hit'];
 
 export function deskUpdateText(read: any): string {
   const kinds = (read?.kinds || []).filter((k: string) => KIND_TEXT[k]);

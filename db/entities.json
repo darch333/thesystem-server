@@ -6223,6 +6223,11 @@
     "type": "string",
     "enum": null,
     "default": null
+   },
+   "format": {
+    "type": "string",
+    "enum": null,
+    "default": null
    }
   }
  },
@@ -7465,6 +7470,54 @@
     "default": null
    },
    "posted_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   }
+  }
+ },
+ "SignalDraft": {
+  "table": "e_signal_draft",
+  "required": [
+   "chat_id"
+  ],
+  "fields": {
+   "chat_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "thread_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "parts": {
+    "type": "object",
+    "enum": null,
+    "default": null
+   },
+   "status": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "signal_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "last_message_id": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "updated_at": {
+    "type": "string",
+    "enum": null,
+    "default": null
+   },
+   "emitted_at": {
     "type": "string",
     "enum": null,
     "default": null

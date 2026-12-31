@@ -162,6 +162,7 @@
   function eventHTML(m) {
     var ks = m.kinds || [], cls = '', chips = '';
     if (ks.indexOf('sl_hit') >= 0) { cls = 'k-sl'; chips += '<span class="chip r">Stop hit</span>'; }
+    if (ks.indexOf('be_hit') >= 0) { cls = 'k-sl'; chips += '<span class="chip r">Break even hit</span>'; }
     if (ks.indexOf('tp_hit') >= 0) { cls = cls || 'k-tp'; chips += '<span class="chip g">' + (m.tps && m.tps.length ? 'TP' + m.tps.join(' & ') + ' hit' : 'Target hit') + (m.pips ? ' · ' + (m.pips > 0 ? '+' : '') + m.pips + ' pips' : '') + '</span>'; }
     if (ks.indexOf('partials') >= 0) { cls = cls || 'k-act'; chips += '<span class="chip v">Take partials</span>'; }
     if (ks.indexOf('move_be') >= 0) { cls = cls || 'k-act'; chips += '<span class="chip v">Break even</span>'; }

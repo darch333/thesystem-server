@@ -239,7 +239,7 @@ async function sameSetup(base44, signal) {
 // Shared store-or-skip logic used by both the manual ingestSignal function
 // and the Telegram webhook. Dedupes on telegram_message_id, then creates.
 // `base44` must be a service-role client (signals are broadcast content).
-export async function storeSignal(base44, rawMessage, telegramMessageId, chatId, threadId) {
+export async function storeSignal(base44, rawMessage, telegramMessageId, chatId, threadId, opts: { composed?: boolean } = {}) {
   // A channel can be marked with a strict post format (see signals/formats.ts):
   // there only a post that matches the format is taken, and nothing else is.
   let channelFormat = "";
@@ -261,6 +261,20 @@ export async function storeSignal(base44, rawMessage, telegramMessageId, chatId,
   }
   // Reader order: the topic's exact format, then the normal reader, then the catch-all that takes ANY layout carrying
   // an entry, a stop loss and a take profit that make sense for the side.
+  // A trader who posts one signal in many short messages (format "fragments"): the pieces are kept in a draft and a
+  // normal bare-gold signal is only made once the draft is complete (see signals/fragments.ts).
+  let flushed = false, fromFragments = false;
+  if (channelFormat === "fragments" && opts.composed) { channelFormat = "bare_gold"; fromFragments = true; }
+  else if (channelFormat === "fragments") {
+    const { assemble } = await import("./signals/fragments.ts");
+    const r: any = await assemble(base44.asServiceRole, { chatId: String(chatId), threadId, messageId: String(telegramMessageId), text: String(rawMessage || "") });
+    if (!r.composed) return { ok: false, reason: "fragment_pending", errors: [r.note || "piece kept"], looks_like_signal: false };
+    rawMessage = r.composed;
+    telegramMessageId = r.messageId || telegramMessageId;
+    flushed = !!r.flushed;
+    channelFormat = "bare_gold";
+    fromFragments = true;
+  }
   const goldOnly = channelFormat === "bare_gold" || channelFormat === "limit_orders";
   let parsed: any = (channelFormat && parseByFormat(channelFormat, rawMessage)) || null;
   if (!parsed?.ok) {
@@ -562,5 +576,9 @@ export async function storeSignal(base44, rawMessage, telegramMessageId, chatId,
   // this can never fail the ingest.
   await notifyDeskSignal(base44.asServiceRole, created).catch(() => null);
 
-  return { ok: true, id: created.id, archived_previous: rotation.archived, broker_symbol: brokerSymbol, signal: created };
+  if (fromFragments) {
+    try { const { linkDraft } = await import("./signals/fragments.ts"); await linkDraft(base44.asServiceRole, String(chatId), threadId, String(created.id)); } catch {}
+  }
+
+  return { ok: true, id: created.id, archived_previous: rotation.archived, broker_symbol: brokerSymbol, signal: created, ...(flushed ? { flushed: true } : {}) };
 }

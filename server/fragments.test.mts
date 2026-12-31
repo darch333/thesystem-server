@@ -1,0 +1,68 @@
+// The interactive desk's saving side: every channel message kept, read, and linked to its signal.
+import { PGlite } from "@electric-sql/pglite";
+import fs from "node:fs";
+import { entities as makeEntities } from "./store.ts";
+import { assemble, readPiece, foldPieces, compose } from "../app/shared/signals/fragments.ts";
+import { classifyDeskMessage } from "../app/shared/desk/classify.ts";
+
+let bad = 0; const t = (n: string, ok: boolean, x?: any) => { if (!ok) bad++; console.log(ok ? "ok  " : "FAIL", n, ok ? "" : JSON.stringify(x)?.slice(0, 300)); };
+const meta = JSON.parse(fs.readFileSync("db/entities.json", "utf8")); const rls = JSON.parse(fs.readFileSync("db/rls.json", "utf8"));
+const pg = new PGlite(); await pg.exec(fs.readFileSync("db/schema.sql", "utf8"));
+for (const [, m] of Object.entries<any>(meta)) await pg.exec(`CREATE TABLE IF NOT EXISTS ${m.table} (id text PRIMARY KEY, created_date timestamptz NOT NULL DEFAULT now(), updated_date timestamptz NOT NULL DEFAULT now(), created_by text, created_by_id text, is_sample boolean NOT NULL DEFAULT false, data jsonb NOT NULL DEFAULT '{}'::jsonb)`);
+const db: any = { query: (s: string, p?: any[]) => pg.query(s, p) };
+const ents: any = makeEntities(db, meta, rls, { service: true } as any);
+const svc = { entities: ents }; const rowsOf = (p: any) => (Array.isArray(p) ? p : p?.items || []);
+
+
+const chat = "-100GLM"; let id = 100; let T = Date.parse("2026-12-31T13:40:00Z");
+const send = async (text: string, extra: any = {}) => assemble(svc, { chatId: chat, messageId: String(++id), text, now: (T += 20_000), ...extra });
+const ev = async () => rowsOf(await ents.SignalDraft.filter({ chat_id: chat }));
+
+t("reads a price piece", JSON.stringify(readPiece("TP 1 3558")?.tps) === '{"tp1":3558}');
+t("targets word with no price is not a piece", readPiece("TP 1 SMASHED") === null && readPiece("BE HIT") === null && readPiece("FULL TP INCOMING") === null);
+t("entry zone piece", JSON.stringify(readPiece("@3570-3564")?.zone) === "[3564,3570]" && JSON.stringify(readPiece("ENTRY @3562-3559")?.zone) === "[3559,3562]");
+t("stop piece, three ways", readPiece("SL 3572")?.sl === 3572 && readPiece("SL - 3572")?.sl === 3572 && readPiece("let's move SL to 3565 for a bit more room")?.sl === 3565);
+
+// The signal as GLM posted it on the day: READY SIGNAL / SELL GOLD / @3570-3564 / SL 3572 / TP 1 3558 / TP 2 ...
+let r: any = await send("READY SIGNAL"); t("ready signal alone: nothing yet", !r.composed, r);
+r = await send("SELL GOLD"); t("direction alone: nothing yet", !r.composed, r);
+r = await send("@3570-3564"); t("entry alone: nothing yet", !r.composed, r);
+r = await send("SL 3572"); t("stop alone: nothing yet", !r.composed, r);
+r = await send("TP 1 3558"); t("one target is not enough yet", !r.composed, r);
+r = await send("TP 2 3555");
+t("second target completes it", !!r.composed && r.composed === "3564 - 3570\nSell\nSL - 3572\nTP1 - 3558\nTP2 - 3555", r);
+t("the composed text is a valid signal", (await import("../app/shared/signals/formats.ts")).parseBareGold(r.composed).ok);
+const made = r.messageId;
+await ents.SignalDraft.update((await ev())[0].id, { signal_id: "sigX" });
+const sigX = await ents.Signal.create({ id: "sigX", telegram_message_id: chat + ":" + made, origin_chat_id: chat, pair: "XAUUSD", direction: "sell", entry_min: 3564, entry_max: 3570, stop_loss: 3572, tp1: 3558, tp2: 3555, status: "active" });
+r = await send("TP 3 3550");
+t("a later target joins the signal already made", !r.composed && /added tp3/.test(r.note), r);
+t("and is saved on the signal", (await ents.Signal.get(sigX.id)).tp3 === 3550);
+r = await send("TP 1 SMASHED"); t("an update message is not a piece and makes nothing new", !r.composed, r);
+r = await send("READY SIGNAL"); t("ready signal starts a fresh draft", !r.composed && (await ev()).filter((d: any) => d.status === "open").length === 1, r);
+
+// Targets first, entry next, stop given later as "move SL"
+let r2: any = await send("TP 1 3557\nTP 2 3554\nTP 3 3550"); t("three targets in one post: no entry yet", !r2.composed, r2);
+r2 = await send("ENTRY @3562-3559"); t("entry arrives: still no stop", !r2.composed, r2);
+r2 = await send("let's move SL to 3565 for a bit more room");
+t("side is worked out from the levels (targets below entry = sell)", !!r2.composed && /\nSell\n/.test(r2.composed) && /SL - 3565/.test(r2.composed), r2);
+
+// One-target signal released by the next non-price message
+await send("READY SIGNAL"); await send("BUY GOLD"); await send("@3500-3496"); await send("SL 3490");
+r = await send("TP 1 3510"); t("one target waits", !r.composed, r);
+r = await send("TP 1 SMASHED");
+t("next non-price post releases it", !!r.composed && r.flushed === true && /Buy/.test(r.composed) && /TP1 - 3510/.test(r.composed), r);
+
+// Edited stop replaces the old one before the signal is made
+await send("READY SIGNAL"); await send("SELL GOLD"); await send("@3570-3564");
+const slId = String(id + 1); await send("SL 3562");
+r = await send("TP 1 3558"); r = await send("TP 2 3555", {});
+t("a wrong stop is refused, the draft waits", !r.composed && /stop is not above/.test(r.note || ""), r);
+r = await send("SL 3572 (fixed)", { edited: true, messageId: slId });
+t("editing the stop post fixes it and completes the signal", !!r.composed && /SL - 3572/.test(r.composed), r);
+r = await send("SL 3580", { edited: true, messageId: String(id) });
+t("an edit after the signal was made changes nothing", !r.composed && /not changed|not part/.test(r.note || ""), r);
+
+// the day's other messages are not pieces
+t("chatter is nothing", readPiece("GLM Forwarding") === null && readPiece("Make sure your SL is at BE") === null);
+console.log(bad ? `${bad} FAILED` : "all ok"); process.exit(bad ? 1 : 0);
