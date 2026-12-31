@@ -218,3 +218,9 @@ html:has(.st-frame-full) .bk-dock,html:has(.st-frame-full) .mem-tab-panel{displa
 @media (max-width:899px){
   html[data-design="bank"][data-s2] .cp-orderbar{bottom:calc(env(safe-area-inset-bottom) + 62px - (var(--st-gapg,0px) * 0.5))!important}
 }
+
+@media (max-width:899px){
+  .studio-root .st-topbar .st-symbol{flex:0 0 auto!important;min-width:62px;overflow:visible!important}
+  .studio-root .st-topbar .st-symbol > .st-price:first-child{overflow:visible!important;text-overflow:clip!important;font-size:13px}
+  .studio-root .st-topbar .st-symbol > .st-price:nth-child(2){display:none!important}
+}
