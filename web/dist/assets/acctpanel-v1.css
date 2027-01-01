@@ -1,0 +1,7 @@
+/* MT5 accounts dropdown: full width under the bar, rows fill it, names readable. */
+.acct-panel-fix{z-index:60;max-height:70vh;overflow-y:auto;overflow-x:hidden;box-sizing:border-box}
+.acct-panel-fix .mem-title{font-size:17px;line-height:1.25;white-space:normal}
+.acct-panel-fix button{box-sizing:border-box;width:100%;max-width:100%}
+.acct-panel-fix .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-panel-fix > div.max-h-72{max-height:none;overflow:visible}
+.acct-panel-fix > button:last-child{position:static;display:flex;flex-wrap:nowrap;white-space:normal;line-height:1.3;min-height:44px;border-top:1px solid rgba(255,255,255,.08)}
