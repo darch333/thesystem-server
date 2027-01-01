@@ -1,0 +1,47 @@
+{
+  "name": "Engagement Push",
+  "description": "Three times a day in daylight (10:17, 15:17 and 19:17 Irish time) sends each member at most one of: a motivational line, a come-back nudge if they have been away 3+ days, or a note that the desk is on a good run (only when the desk record really is positive). One per member per day, at most four per week, everyone with a live device whether paid or not, the owner included.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "17 10,15,19 * * *",
+      "one_time_date": null,
+      "timezone": "Europe/Dublin",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "engagement_push",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "send_engagement": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "pushNotify",
+            "args": {
+              "action": "engage"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Send the engagement pushes",
+            "description": "One per member per day, at most four a week"
+          }
+        }
+      }
+    ]
+  }
+}

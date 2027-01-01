@@ -5,6 +5,7 @@ import { prefsFor, savePrefs, rowsOf, deviceLabel } from '../../shared/push/stor
 import { publish, flushDigests, notifyChallengeTrade, messageFor, tradeAlertsFor, TRADE_KINDS } from '../../shared/push/events.ts';
 import { sendSundayReset } from '../../shared/push/weekly.ts';
 import { runNewsAlerts, sendNewsTest } from '../../shared/push/news.ts';
+import { runEngagement } from '../../shared/push/engage.ts';
 import { OWNER_USER_ID } from '../../shared/access/owner.ts';
 import { fxGet } from '../../shared/fxrelayer/urls.ts';
 
@@ -182,6 +183,19 @@ export default async function (req: Request): Promise<Response> {
   if (action === 'sundayResetAll') {
     if (!owner) return Response.json({ ok: false, error: 'Owner only.' }, { status: 403 });
     return Response.json(await sendSundayReset(svc, {}));
+  }
+
+  // ── the engagement pushes (motivation, come-back, desk doing well) ────────
+  // engage      the scheduled pass: every member with a live device, at most one a day. body.dry_run counts only.
+  // engageTest  the owner's own devices only, one of each kind on request (body.kind), no claim written.
+  if (action === 'engage') {
+    if (!owner) return Response.json({ ok: false, error: 'Owner only.' }, { status: 403 });
+    return Response.json(await runEngagement(svc, { dryRun: body?.dry_run === true }));
+  }
+  if (action === 'engageTest') {
+    if (!owner) return Response.json({ ok: false, error: 'Owner only.' }, { status: 403 });
+    const kind = ['comeback', 'desk', 'quote'].includes(body?.kind) ? body.kind : 'quote';
+    return Response.json(await runEngagement(svc, { onlyUserId: OWNER_USER_ID, force: kind }));
   }
 
   // ── the owner's view: what has actually been sent, and what failed ────────
