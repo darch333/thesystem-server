@@ -63,11 +63,25 @@
           if (q === 'charcoal' || q === 'violet' || q === 'off') localStorage.setItem('system2:look', q);
         } catch (e) {}
         var loaded = false;
-        function on() {
-          var l = 'charcoal';
-          try { l = localStorage.getItem('system2:look') || 'charcoal'; } catch (e) {}
+        var allowed = false;
+        // The colour picked in Settings decides the look: Purple gives the violet look, Black the charcoal one,
+        // Anything else stays charcoal. ?look= still overrides on this device.
+        function apply() {
+          if (!allowed) return;
+          var l = 'charcoal', th = '';
+          try { l = localStorage.getItem('system2:look') || ''; th = localStorage.getItem('primecore:ui-theme') || ''; } catch (e) {}
+          if (!l) l = th === 'purple' ? 'violet' : 'charcoal';
           if (l === 'off') { document.documentElement.removeAttribute('data-s2'); return; }
           document.documentElement.setAttribute('data-s2', l === 'violet' ? 'violet' : 'charcoal');
+        }
+        window.addEventListener('primecore:ui-theme-changed', function () {
+          try { localStorage.removeItem('system2:look'); } catch (e) {}
+          apply();
+        });
+        function on() {
+          allowed = true;
+          apply();
+          if (document.documentElement.getAttribute('data-s2') === null && !loaded) { /* look off for the picked colour; stylesheet still loads below when needed */ }
           if (!loaded) {
             loaded = true;
             var k = document.createElement('link'); k.rel = 'stylesheet'; k.href = '/assets/system2-v3x.css?v=18';
